@@ -1,0 +1,43 @@
+@startuml
+hide circle
+skinparam classAttributeIconSize 0
+
+class Compte {
+  id : UUID
+  statut : StatutCompte
+  creeLe : Instant
+  modifieLe : Instant
+  changerStatut()
+}
+class IdentiteKeycloak {
+  issuer : String
+  subject : String
+}
+enum Role {
+  AGRICULTEUR
+  CONSEILLER_AGRICOLE
+  ADMINISTRATEUR
+}
+enum StatutCompte {
+  EN_ATTENTE
+  ACTIF
+  BLOQUE
+  DESACTIVE
+}
+class Droit <<proposition>>
+class Session <<projection Keycloak proposée>>
+class JournalAudit <<proposition>>
+
+Compte *-- IdentiteKeycloak
+Compte --> StatutCompte
+Compte --> "1" Role : tranche actuelle
+Role .. Droit : catalogue et droits à approuver
+Compte .. Session : consultation via Keycloak
+Compte .. JournalAudit : audit métier à implémenter
+
+note bottom of Compte
+  La proposition UML V1 autorise plusieurs rôles
+  et ajoute les attributs de profil et l’audit.
+  La cardinalité et les règles de cumul attendent l’approbation.
+end note
+@enduml

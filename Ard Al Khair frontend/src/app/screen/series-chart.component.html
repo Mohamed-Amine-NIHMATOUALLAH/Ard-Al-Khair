@@ -1,0 +1,16 @@
+<div class="series-controls" [class.below]="!plot().selectable && route()!=='mesures'">
+  @for(series of plot().series;track series.name){<button type="button" [attr.aria-pressed]="on(series,$index)" (click)="toggle(series,$index)"><i [style.background]="on(series,$index)?series.color:'transparent'"></i>{{series.name}}</button>}
+  @if(plot().threshold){<span>┄ Seuil d’irrigation (20 %)</span>}
+</div>
+<svg viewBox="0 0 636 200" role="img" [attr.aria-label]="'Évolution · '+plot().series[0].name">
+  <defs><linearGradient id="series-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" [attr.stop-color]="plot().series[0].color" stop-opacity=".21"/><stop offset="100%" [attr.stop-color]="plot().series[0].color" stop-opacity=".04"/></linearGradient></defs>
+  @for(t of ticks();track t){<line x1="52" x2="584" [attr.y1]="y(t)" [attr.y2]="y(t)"/><text x="42" [attr.y]="y(t)+4" text-anchor="end">{{t}}</text>}
+  @for(label of plot().labels;track label){<line [attr.x1]="x($index)" [attr.x2]="x($index)" y1="23" y2="169"/><text [attr.x]="x($index)" y="190" text-anchor="middle">{{label}}</text>}
+  @if(route()==='mesures'){@for(t of [10,14,18,22,26,30,34];track t){<text x="595" [attr.y]="y(t,true)+4">{{t}}</text>}}
+  @if(plot().threshold;as threshold){<line x1="52" x2="584" [attr.y1]="y(threshold)" [attr.y2]="y(threshold)" class="threshold"/>}
+  @for(series of showing();track series.name){
+    @if($first){<polygon [attr.points]="'52,169 '+points(series)+' 584,169'" fill="url(#series-fill)"/>}
+    <polyline [attr.points]="points(series)" fill="none" [attr.stroke]="series.color" stroke-width="2.2"/>
+    @for(v of series.values;track $index){<circle [attr.cx]="x($index)" [attr.cy]="y(v,series.right)" r="3.4" [attr.fill]="series.color" stroke="white" stroke-width="1.3"><title>{{plot().labels[$index]}} · {{series.name}} · {{v}} {{series.unit}}</title></circle>}
+  }
+</svg>

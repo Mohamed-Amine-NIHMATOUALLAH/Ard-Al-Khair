@@ -1,0 +1,331 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, Input, TemplateRef, ViewChild, OnDestroy, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { IconComponent } from '../icon.component';
+import { Page, sections } from '../pages';
+import { farmScreens } from './farm-data';
+import { irrigationScreens } from './irrigation-data';
+import { monitorScreens } from './monitor-data';
+import { otherScreens, weatherScreens } from './weather-data';
+import { SeriesChartComponent } from './series-chart.component';
+import { Panel } from './model';
+import { DemoState } from './demo-state';
+
+const screens = {...farmScreens,...irrigationScreens,...monitorScreens,...otherScreens,...weatherScreens};
+const options: Record<string,string[]> = {
+  Exploitation:['Ferme Al Atlas','Toutes','Exploitation Oued Zem','Domaine Al Ghazala','Ferme Al Amal','Domaine Tafilalet'],
+  Parcelle:['P-02','Toutes','P-01','P-03','P-04','P-05'],
+  Culture:['Toutes','Olivier','Tomate','Blé tendre','Vigne','Oranger','Maïs','Poivron','Pomme de terre'],
+  Période:['7 derniers jours','01 oct. 2026 – 15 nov. 2026','Période personnalisée','Novembre 2026','Octobre 2026','Toutes'],
+  État:['Tous','Saine','À surveiller','À risque'],
+  Source:['Toutes','ERA5-Land','SMAP','Données simulées'],
+  Variable:['Température','Humidité du sol','Précipitations','Humidité'],
+  Région:['Toutes','Région Meknès','Région Khouribga','Région Berkane','Région Agadir','Région Fès'],
+  'Trier par':['Plus récente','Nom','Superficie'],
+  Méthode:['Toutes','Goutte-à-goutte','Localisée'],
+  Résultat:['Tous','Saine','Mildiou de la tomate','Alternariose','Oïdium','Tache foliaire'],
+  'Type d’alerte':['Tous','Forte pluie','Chaleur intense','Vent violent','Gel','Sécheresse']
+};
+const tabLinks: Record<string,string> = {'Données & Capteurs':'capteurs','Diagnostic maladies':'diagnostic','Irrigation':'irrigation','Historique des interventions':'interventions'};
+const historyPages = new Set(['mesures','historique-meteo','diagnostics','irrigations']);
+
+@Component({
+  selector: 'app-screen',
+  standalone: true,
+  imports: [NgTemplateOutlet,FormsModule,RouterLink,IconComponent,SeriesChartComponent],
+  templateUrl: './screen.component.html',
+  styleUrl: './screen.component.scss'
+})
+export class ScreenComponent implements OnDestroy {
+  @Input() columnsLayout = '1fr';
+  @Input() areasLayout = 'none';
+  @ViewChild('card', {static:true}) card!: TemplateRef<{$implicit:Panel; area:string}>;
+  readonly page = inject(ActivatedRoute).snapshot.data['page'] as Page;
+  readonly screen = screens[this.page.slug];
+  readonly group = sections.find(section => section.id === this.page.group);
+  readonly filters: Record<string,string> = {};
+  readonly options = options;
+  readonly tab = signal(this.screen.tabs?.[0] ?? '');
+  readonly activeRow = signal<string[] | null>(null);
+  readonly status = signal('');
+  readonly modal = signal('');
+  readonly demo = inject(DemoState);
+  readonly imageUrl = signal('');
+  readonly fileName = signal('');
+  readonly automatic = signal(true);
+  readonly frequency = signal('Toutes les 24 heures');
+  confidence(): number {
+    return parseFloat((this.activeRow()?.[4] ?? '96,7').replace(',','.'));
+  }
+  readonly analyzed = signal(false);
+  readonly selectedDay = signal(18);
+  readonly monthOffset = signal(0);
+  readonly zoom = signal(1);
+  readonly refresh = signal(0);
+  readonly plot = signal('P-02');
+  readonly toggleSeries = signal(0);
+  readonly showsExport = historyPages.has(this.page.slug);
+  get monthDays(): number[] {
+    const month = new Date(2026, 10 + this.monthOffset(), 1);
+    const dayCount = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+    const padding = this.tab() === 'Semaine' ? 0 : (month.getDay() + 6) % 7;
+    const days = Array.from({length:dayCount},(_,index)=>index+1);
+    return this.tab() === 'Semaine' ? days.slice(14,21) : [...Array<number>(padding).fill(0), ...days];
+  }
+
+  setCalendarDay(day: number): void {
+    this.selectedDay.set(day);
+    const date = new Date(2026, 10 + this.monthOffset(), day);
+    this.form.date = [date.getFullYear(),date.getMonth()+1,date.getDate()].map(value=>String(value).padStart(2,'0')).join('-');
+  }
+
+  get title(): string {
+    return this.demo.modifiedNames()[this.page.slug] ?? this.page.title;
+  }
+
+  farmRows(panel: Panel): string[][] {
+    const rows = [...(panel.rows ?? []), ...(this.demo.additions()[this.page.slug] ?? [])];
+    const result = rows.filter(row =>
+      (!this.filters['Exploitation'] || this.filters['Exploitation'] === 'Toutes' || row[0] === this.filters['Exploitation']) &&
+      (!this.filters['Région'] || this.filters['Région'] === 'Toutes' || row[1] === this.filters['Région']));
+    if (this.filters['Trier par'] === 'Nom') return result.sort((a,b)=>a[0].localeCompare(b[0],'fr'));
+    if (this.filters['Trier par'] === 'Superficie') return result.sort((a,b)=>parseFloat(b[2])-parseFloat(a[2]));
+    return result;
+  }
+  readonly week = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  readonly forecasts = [['Dim. 15','24° / 12°','0 mm'],['Lun. 16','26° / 13°','0 mm'],['Mar. 17','24° / 12°','0 mm'],['Mer. 18','23° / 13°','2 mm'],['Jeu. 19','25° / 14°','0 mm'],['Ven. 20','24° / 13°','0 mm'],['Sam. 21','25° / 13°','0 mm']];
+  readonly form = {date:'2026-11-20',label:'',plot:'P-02',amount:28,method:'Goutte-à-goutte'};
+
+  adjustZoom(step: number): void {
+    this.zoom.update(value => Math.min(2, Math.max(1, value + step)));
+  }
+
+  changeMonth(step: number): void {
+    this.monthOffset.update(value => value + step);
+  }
+
+  get monthLabel(): string {
+    return new Intl.DateTimeFormat('fr',{month:'long',year:'numeric'}).format(new Date(2026,10+this.monthOffset(),1));
+  }
+
+  get columns(): string {
+    if (['tableau-de-bord','meteo','alertes'].includes(this.page.slug)) return 'three';
+    if (['parcelles','diagnostics','irrigations','mesures','interventions','supervision','simulation','capteurs','historique-meteo'].includes(this.page.slug)) return 'left-wide';
+    return '';
+  }
+
+  get panels(): Panel[] {
+    const tab = this.tab();
+    const panels = this.screen.panels;
+    if (this.page.slug === 'parcelles') return tab === 'Carte' ? panels.slice(0,2) : [{...panels[2],wide:true}];
+    if (tab === 'Culture & Productions') return panels.filter(panel=>panel.title === 'Culture actuelle');
+    if (tab === 'Sol & Caractéristiques') return panels.filter(panel=>panel.title === tab);
+    if (tab === 'Parcelles (5)') return panels.filter(panel=>panel.kind === 'table');
+    if (tab === 'Informations générales') return panels.filter(panel=>panel.title === tab);
+    if (this.page.slug === 'planification' && tab === 'Liste') return panels.filter(panel=>panel.kind !== 'calendar');
+    return panels;
+  }
+
+  get inlineChartTabs():boolean { return ['recalcul','irrigation','previsions-irrigation'].includes(this.page.slug); }
+  readonly dashboardModels = [
+    {title:'Diagnostic des maladies',detail:'Maladie détectée : Tache foliaire',annotation:'Confiance : 93 %',route:'diagnostic',icon:'Leaf'},
+    {title:'Irrigation intelligente',detail:'Besoin estimé : 18 mm',annotation:'Recommandation : Irriguer dans 2 jours',route:'irrigation',icon:'Droplet'},
+    {title:'Prévisions et risques',detail:'Risque de chaleur : Modéré',annotation:'Confiance : 87 %',route:'alertes',icon:'CloudSun'}
+  ];
+  readonly dashboardEvents = [
+    {title:'Diagnostic de maladie effectué',detail:'Parcelle P-03 – Tache foliaire (93 %)',state:'Réalisée',time:'Aujourd’hui à 10:24',icon:'Check'},
+    {title:'Recommandation d’irrigation générée',detail:'Parcelle P-01 – Irriguer dans 2 jours',state:'Planifiée',time:'Aujourd’hui à 08:17',icon:'Clock'},
+    {title:'Données de capteurs mises à jour',detail:'Parcelle P-02 – Humidité du sol : 22 %',state:'En attente',time:'Hier à 18:40',icon:'Radio'}
+  ];
+  readonly filterActions = ['mesures','diagnostics','irrigations','historique-meteo','irrigation','recalcul','previsions-irrigation','meteo','evolution-meteo','alertes'];
+  readonly rangeStart = signal('');
+  readonly rangeEnd = signal('');
+  get isCustomPeriod(): boolean { return this.filters['Période'] === 'Période personnalisée'; }
+
+  private inDateRange(header: string[] | undefined, row: string[]): boolean {
+    if (!this.isCustomPeriod || !header) return true;
+    const column = header.findIndex(text => text.startsWith('Date'));
+    if (column < 0) return true;
+    const match = row[column].match(/^(\d{1,2}) (oct|nov)\.? (\d{4})/);
+    if (!match) return true;
+    const iso = match[3]+'-'+(match[2]==='oct'?'10':'11')+'-'+match[1].padStart(2,'0');
+    return (!this.rangeStart() || iso>=this.rangeStart()) && (!this.rangeEnd() || iso<=this.rangeEnd());
+  }
+
+  setDate(value: string, start: boolean): void {
+    (start ? this.rangeStart : this.rangeEnd).set(value);
+    this.pageNumber.set(1);
+  }
+
+  value(label: string): string {
+    const histories = ['diagnostics','irrigations','historique-meteo','mesures'];
+    if (this.filters[label] !== undefined) return this.filters[label];
+    if (label === 'Période' && histories.includes(this.page.slug)) return '01 oct. 2026 – 15 nov. 2026';
+    if (label === 'Parcelle' && ['diagnostics','irrigations','cultures','interventions'].includes(this.page.slug)) return 'Toutes';
+    if (label === 'Culture' && ['diagnostic','irrigation','recalcul','previsions-irrigation','meteo','planification','evolution-meteo'].includes(this.page.slug)) return 'Tomate';
+    if (label === 'Culture' && ['mesures','capteurs','supervision','simulation'].includes(this.page.slug)) return 'Olivier';
+    return options[label]?.[0] ?? '';
+  }
+
+  changeFilter(label: string, value: string): void {
+    this.pageNumber.set(1);
+    this.filters[label] = value;
+    this.activeRow.set(null);
+    if (this.page.slug === 'parcelles' && label === 'Parcelle') this.plot.set(value);
+  }
+
+  tabRoute(tab: string): string | null {
+    return ['parcelle','parcelle-saine'].includes(this.page.slug) ? tabLinks[tab] ?? null : null;
+  }
+
+  readonly pageNumber = signal(1);
+  readonly pageSize = signal(10);
+  paginated(): boolean { return ['diagnostics','irrigations','historique-meteo'].includes(this.page.slug); }
+  visibleRows(panel: Panel): string[][] {
+    const rows = this.rowsFor(panel);
+    if (!this.paginated()) return rows;
+    const start = (this.pageNumber()-1)*this.pageSize();
+    return rows.slice(start,start+this.pageSize());
+  }
+  setPageSize(value: number): void {
+    this.pageSize.set(value);
+    this.pageNumber.set(1);
+  }
+
+  rowsFor(panel: Panel): string[][] {
+    const rows = panel === this.screen.panels.find(item=>item.kind === 'table')
+      ? [...(this.demo.additions()[this.page.slug] ?? []),...(panel.rows ?? [])] : (panel.rows ?? []);
+    return rows.filter(row => {
+      if (!this.inDateRange(panel.headers,row)) return false;
+      if (this.page.slug === 'interventions' && this.tab() !== 'Toutes' && panel.title === 'Liste des interventions' && row[1] !== this.tab()) return false;
+      return Object.entries(this.filters).every(([label,value]) => {
+        const index = panel.headers?.findIndex(header=>header === label || (label === 'Type d’alerte' && header === 'Type')) ?? -1;
+        return index < 0 || ['Tous','Toutes'].includes(value) || row[index] === value;
+      });
+    });
+  }
+
+  factsFor(panel: Panel): string[][] {
+    const row = this.activeRow();
+    const source = this.screen.panels.find(item=>item.kind === 'table');
+    if (row && source?.headers && /^(Détail|Comparaison)/.test(panel.title)) {
+      return source.headers.map((header,index)=>[header,row[index]]);
+    }
+    if (panel.title === 'Parcelle sélectionnée' && this.plot() !== 'P-02') {
+      const plots = this.screen.panels[2].rows ?? [];
+      const plot = plots.find(item => item[0] === this.plot());
+      if (plot) return [['Parcelle',plot[0]],['État',plot[3]],['Superficie',plot[1]],['Culture',plot[2]],['Exploitation','Ferme Al Atlas']];
+    }
+    return panel.rows ?? [];
+  }
+
+  selectRow(panel: Panel, row: string[]): void {
+    this.activeRow.set(row);
+    if (panel.title === 'Liste des parcelles') {
+      this.plot.set(row[0]);
+      this.tab.set('Carte');
+    }
+  }
+
+  get plotLinks(): boolean {
+    return this.plot() === 'P-02';
+  }
+
+  action(label: string): void {
+    if (label === 'Appliquer') {
+      this.status.set('Filtres appliqués.');
+      return;
+    }
+    if (/^(Ajouter|Nouvelle|Planifier|Modifier|Archiver|Supprimer)/.test(label)) {
+      this.modal.set(label);
+      return;
+    }
+    this.refresh.update(value=>value+1);
+    this.status.set(label.startsWith('Synchroniser') ? 'Synchronisation de démonstration terminée.' : 'Les données simulées ont été actualisées.');
+  }
+
+  save(): void {
+    const action = this.modal() || 'Planifier une irrigation';
+    if (action === 'Planifier une irrigation') {
+      this.demo.add(this.page.slug,[this.form.date,this.form.plot,'Tomate',this.form.amount+' mm',this.form.method,'Planifiée']);
+    } else if (action === 'Nouvelle intervention') {
+      this.demo.add(this.page.slug,[this.form.date,'Irrigation',this.form.plot,'Olivier',this.form.label,'Planifiée']);
+    } else if (action === 'Ajouter une culture') {
+      this.demo.add(this.page.slug,[this.form.label,'Ferme Al Atlas',this.form.plot,'—',this.form.date,'Planifiée','Saine']);
+    } else if (action === 'Ajouter une source') {
+      this.demo.add(this.page.slug,[this.form.label,'Simulée','Variable','Minute','2026','Démonstration','Disponible']);
+    } else if (action === 'Ajouter une exploitation') {
+      this.demo.add(this.page.slug,[this.form.label,'Région Meknès','0 ha','0','0','']);
+    } else if (action === 'Modifier') {
+      this.demo.rename(this.page.slug,this.form.label);
+    } else {
+      this.demo.archive(this.page.slug);
+      this.status.set('Action de démonstration enregistrée pour cette session.');
+      this.modal.set('');
+      return;
+    }
+    this.status.set('Enregistrement ajouté aux données de démonstration.');
+    this.modal.set('');
+    this.form.label = '';
+  }
+
+  setImage(file?: File): void {
+    if (!file) return;
+    if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 10*1024*1024) {
+      this.status.set('Choisissez un fichier PNG, JPEG ou WEBP de 10 Mo maximum.');
+      return;
+    }
+    if (this.imageUrl()) URL.revokeObjectURL(this.imageUrl());
+    this.imageUrl.set(URL.createObjectURL(file));
+    this.fileName.set(file.name);
+    this.analyzed.set(false);
+  }
+
+  analyze(): void {
+    this.analyzed.set(true);
+    this.status.set('Exemple de résultat affiché. L’analyse du fichier nécessite un service de diagnostic.');
+  }
+
+  ngOnDestroy(): void {
+    if (this.imageUrl()) URL.revokeObjectURL(this.imageUrl());
+  }
+
+  download(kind: 'csv' | 'xls'): void {
+    const panel = this.screen.panels.find(item=>item.kind === 'table');
+    if (!panel?.headers) return;
+    const rows = [panel.headers,...this.rowsFor(panel)];
+    const formatted = kind === 'csv'
+      ? rows.map(row=>row.map(cell=>'"'+cell.replaceAll('"','""')+'"').join(';')).join('\r\n')
+      : '<html><meta charset="utf-8"><table>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</td>').join('')+'</tr>').join('')+'</table></html>';
+    const url = URL.createObjectURL(new Blob(['\uFEFF',formatted],{type:kind === 'csv' ? 'text/csv;charset=utf-8' : 'application/vnd.ms-excel'}));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = this.page.slug+'.'+kind;
+    anchor.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+
+  chartDates(panel: Panel): string[] {
+    if (this.page.slug === 'historique-meteo' || this.page.slug === 'mesures') return ['01 oct.','08 oct.','15 oct.','22 oct.','04 nov.','15 nov.'];
+    if (panel.variant === 'meteo' || panel.variant === 'irrigation') return ['15 nov.','16 nov.','17 nov.','18 nov.','20 nov.','21 nov.'];
+    return ['10 nov.','11 nov.','12 nov.','13 nov.','14 nov.','15 nov.'];
+  }
+
+  points(panel: Panel, secondary = false): string {
+    const values = panel.values ?? [];
+    return values.map((value,index)=>{
+      const delta = this.refresh() % 3 + (this.screen.tabs?.indexOf(this.tab()) ?? 0);
+      const adjusted = secondary ? value * .52 + 2 : value + delta * Math.cos(index);
+      return (48 + index * 523 / Math.max(1,values.length-1))+','+(161-adjusted*3.6);
+    }).join(' ');
+  }
+
+  isBadge(value: string): boolean {
+    return /^(Saine|Active|Disponible|Réalisée|Validée|Planifiée|En cours|À surveiller|À risque|Modérée|Faible|Élevée)$/.test(value);
+  }
+}
+
+
+
+

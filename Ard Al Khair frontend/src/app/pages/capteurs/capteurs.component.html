@@ -1,0 +1,17 @@
+<app-screen #ui columnsLayout="1.5fr 1fr 1fr" areasLayout="'kpis kpis kpis' 'chart chart sensor' 'map list list'">
+  @if (ui.panels.includes(ui.screen.panels[0])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[0], area: 'kpis' }"/>
+  }
+  @if (ui.panels.includes(ui.screen.panels[1])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[1], area: 'chart' }"/>
+  }
+  @if (ui.panels.includes(ui.screen.panels[2])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[2], area: 'sensor' }"/>
+  }
+  @if (ui.panels.includes(ui.screen.panels[3])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[3], area: 'map' }"/>
+  }
+  @if (ui.panels.includes(ui.screen.panels[4])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[4], area: 'list' }"/>
+  }
+</app-screen>

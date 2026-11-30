@@ -1,0 +1,15 @@
+**
+!package.json
+!package-lock.json
+!angular.json
+!tsconfig.json
+!nginx.conf
+!src/
+!src/**
+**/.env
+**/.env.*
+**/.npmrc
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12

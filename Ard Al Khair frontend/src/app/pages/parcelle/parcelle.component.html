@@ -1,0 +1,35 @@
+<section class="detail" data-page="parcelle" (keydown.escape)="menu.set(false)">
+  <nav aria-label="Fil d’Ariane"><a routerLink="/tableau-de-bord" aria-label="Tableau de bord"><img [src]="assets+'crumb.png'" alt=""></a> › <a routerLink="/exploitations">Mes exploitations</a> › <a routerLink="/ferme">{{farm()?.name||'Exploitation indisponible'}}</a> › <b>Détail de la parcelle</b></nav>
+  @if(plot();as parcel){
+  <header><div class="identity"><h1>Parcelle {{code}}</h1><span class="badge">{{archived()?'Archivée':parcel.state}}</span></div>
+    <div class="meta"><a routerLink="/ferme"><img [src]="assets+'meta-pin.png'" alt="">{{farm()?.name||'Indisponible'}}</a><span><img [src]="assets+'meta-area.png'" alt="">Superficie : {{area}}</span><span><img [src]="assets+'meta-crop.png'" alt="">Culture : {{parcel.crop}}</span></div>
+    <div class="actions">@if(!archived()){<button (click)="open('edit')"><img [src]="assets+'edit.png'" alt="">Modifier</button><button (click)="open('archive')"><img [src]="assets+'archive.png'" alt="">Archiver</button>}@else{<button (click)="open('restore')">Restaurer</button>}
+      <button aria-label="Autres actions" [attr.aria-expanded]="menu()" (click)="menu.set(!menu())">⋮</button>
+      @if(menu()){<div class="menu"><a routerLink="/parcelles">Cartographie des parcelles</a><a routerLink="/parcelle-saine">État de la parcelle</a><button (click)="open('demo')">Données de démonstration</button></div>}
+    </div>
+  </header>
+  <div class="tabs" aria-label="Sections de la fiche">@for(tab of tabs;track tab){<button [class.active]="section()===$index" [attr.aria-pressed]="section()===$index" (click)="section.set($index)">@if($first){<svg viewBox="0 0 24 24"><path d="M2 2h8v8H2z M14 2h8v8h-8z M2 14h8v8H2z M14 14h8v8h-8z"/></svg>}@else{<img [src]="assets+icons[$index]+'.png'" alt="">}{{tab}}</button>}</div>
+  <div class="panels" [class.single]="section()!==0">
+  @if(section()===0){
+    <article class="map-card"><h2><img [src]="assets+'pin.png'" alt="">Localisation de la parcelle</h2><app-detail-map/></article>
+    <article class="info"><h2><img [src]="assets+'info.png'" alt="">Informations générales</h2><dl>@for(row of info;track row[0]){<div><dt><img [src]="assets+infoIcons[$index]+'.png'" alt="">{{row[0]}}</dt><dd [class.status]="$last">{{row[1]}}</dd></div>}</dl></article>
+  }
+  @if(section()===0||section()===1){
+    <article class="culture"><h2><img [src]="assets+'crop.png'" alt="">Culture actuelle</h2><div class="crop-body"><img class="olive" [src]="assets+'olivier.png'" alt="Olives sur une branche d’olivier"><dl>@for(row of culture;track row[0]){<div><dt>{{row[0]}}</dt><dd [class.status]="$last">{{row[1]}}</dd></div>}</dl></div></article>
+  }
+  @if(section()===0||section()===2){
+    <article class="soil"><h2><img [src]="assets+'soil.png'" alt="">Sol &amp; Caractéristiques</h2><dl title="Données statiques de démonstration">@for(row of soil;track row[0]){<div><dt><img [src]="assets+soilIcons[$index]+'.png'" alt="">{{row[0]}}</dt><dd>{{row[1]}}</dd></div>}</dl></article>
+  }
+  @if(section()===3){<article class="history"><h2>Historique des interventions</h2><ul>@for(row of history;track row[0]){<li><time>{{row[0]}}</time> · {{row[1]}} · {{row[4]}} · {{row[5]}}</li>}</ul><a routerLink="/interventions">Voir les interventions</a></article>}
+  </div>
+  }@else{<p>Parcelle indisponible.</p>}
+  <dialog #modal><form (ngSubmit)="apply()">
+    @switch(action()){
+      @case('edit'){<h2>Modifier la parcelle {{code}}</h2><label>Superficie (ha)<input required type="number" step="0.1" min="0.1" name="area" [(ngModel)]="draftArea"></label><label>État<select name="state" [(ngModel)]="draftState">@for(s of ['Saine','À surveiller','À risque'];track s){<option>{{s}}</option>}</select></label>}
+      @case('archive'){<h2>Archiver la parcelle {{code}} ?</h2><p>Elle sera retirée de la liste des parcelles actives de cette session de démonstration.</p>}
+      @case('restore'){<h2>Restaurer la parcelle {{code}} ?</h2>}
+      @case('demo'){<h2>Données de démonstration</h2><p>La carte est illustrative. Les valeurs agricoles et les estimations du sol proviennent du template.</p>}
+    }
+    <footer><button type="button" (click)="close()">{{action()==='demo'?'Fermer':'Annuler'}}</button>@if(action()!=='demo'){<button type="submit">{{action()==='edit'?'Enregistrer':'Confirmer'}}</button>}</footer>
+  </form></dialog>
+</section>

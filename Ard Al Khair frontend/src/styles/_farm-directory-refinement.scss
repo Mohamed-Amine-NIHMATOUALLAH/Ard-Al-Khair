@@ -1,0 +1,320 @@
+// Ajustements mesurés au format natif de la grille à trois colonnes.
+@media (min-width: 1501px) {
+  :root body app-root .shell.farm-directory-shell {
+    /* En-tête */
+    .topbar .section-title {
+      transform: translate(2px,0);
+    }
+
+    .topbar .section-title strong {
+      line-height: 25px;
+    }
+
+    .topbar .section-title small {
+      line-height: 19px;
+    }
+
+    .topbar .search {
+      transform: translateX(2px);
+      height: 39px;
+      border-radius: 10px;
+      border-color: #d3d7dc;
+      box-shadow: 0 0 1px 1px #d3d7dc55;
+    }
+
+    .topbar .search app-icon {
+      font-size: 26px;
+    }
+
+    .topbar .search input {
+      padding-left: 10px;
+    }
+
+    .topbar .language {
+      min-width: 100px;
+      width: 100px;
+      height: 39px;
+    }
+
+    .topbar .account .bell {
+      transform: translate(3px,-3px);
+    }
+
+    .topbar .account .bell::before {
+      left: -17px;
+      border-color: #e4e2e1;
+    }
+
+    .topbar .profile {
+      border-color: #e6e3e1;
+    }
+
+    .topbar .profile span {
+      line-height: 20px;
+    }
+
+    .topbar .nav-toggle {
+      transform: translate(-1px,-1px);
+    }
+
+    .section-title strong {
+      font-family: 'Roboto Condensed','Barlow Semi Condensed',sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .section-title small {
+      font-family: 'Roboto Condensed','Barlow Semi Condensed',sans-serif;
+      font-size: 17px;
+      font-weight: 400;
+    }
+
+    .search input {
+      font-family: 'Roboto Condensed','Barlow Semi Condensed',sans-serif;
+      font-size: 17px;
+      font-weight: 400;
+    }
+
+    .profile b {
+      font-family: 'Roboto Condensed','Barlow Semi Condensed',sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .profile small {
+      font-family: 'Roboto Condensed','Barlow Semi Condensed',sans-serif;
+      font-size: 17px;
+      font-weight: 400;
+    }
+
+    /* Navigation */
+    .sidebar {
+      background-color: #003a29;
+    }
+
+    .dashboard-nav-row a {
+      letter-spacing: -.2px;
+    }
+
+    .dashboard-nav-row button {
+      font-size: 21px;
+    }
+
+    .sidebar nav li a {
+      padding-left: 48px;
+    }
+
+    .sidebar nav ul {
+      margin-bottom: 13px;
+    }
+
+    .sidebar nav li a.selected {
+      border-radius: 9px;
+      min-height: 39px;
+    }
+
+    .dashboard-nav-row a {
+      font-family: 'Arial Narrow','Barlow Semi Condensed',sans-serif;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .sidebar nav li a {
+      font-family: 'Arial Narrow','Barlow Semi Condensed',sans-serif;
+      font-size: 17px;
+      font-weight: 500;
+    }
+
+    /* Filtres */
+    .filters {
+      transform: translate(-1px,-1px);
+    }
+
+    .filters label {
+      border-color: #d9dde1;
+      box-shadow: 0 0 1px 1px #d8dce150;
+      border-radius: 11px;
+    }
+
+    .filters select {
+      padding-left: 1px;
+    }
+
+    .filters input {
+      padding-left: 8px;
+    }
+
+    .filters app-icon {
+      font-size: 23px;
+    }
+
+    .filters label:has(select)::after {
+      right: 15px;
+      border-width: 0 2.5px 2.5px 0;
+    }
+
+    .filters select {
+      font-family: 'Calibri','Barlow Semi Condensed',sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .filters input {
+      font-family: 'Calibri','Barlow Semi Condensed',sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    /* Commandes */
+    .tools h1 {
+      gap: 14px;
+    }
+
+    .tools h1 small {
+      margin-left: -9px;
+    }
+
+    .tools .views {
+      transform: translateX(-2px);
+      border-color: #dadee0;
+      box-shadow: 0 0 2px #d9dcdd;
+    }
+
+    .views button:first-child {
+      flex: 1.1;
+    }
+
+    .tools .add {
+      min-width: 249px;
+    }
+
+    .tools h1 {
+      font-family: 'Calibri','Barlow Semi Condensed',sans-serif;
+      font-size: 29px;
+      font-weight: 700;
+    }
+
+    .tools h1 small {
+      font-family: 'Calibri','Barlow Semi Condensed',sans-serif;
+      font-size: 23px;
+      font-weight: 400;
+    }
+
+    .views button {
+      font-family: 'Calibri','Barlow Semi Condensed',sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .tools .add {
+      font-family: 'Calibri','Barlow Semi Condensed',sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    /* Informations */
+    .identity>img {
+      width: 39px;
+    }
+
+    .identity {
+      gap: 13px;
+    }
+
+    .identity .more {
+      padding: 5px;
+      transform: translateY(-3px);
+      font-size: 23px;
+    }
+
+    .facts {
+      grid-template-columns: 1.12fr .87fr .80fr auto;
+      padding-right: 12px;
+    }
+
+    .facts .detail {
+      padding-inline: 12px;
+    }
+
+    .facts small {
+      display: block;
+      padding-left: 24px;
+      line-height: 19px;
+    }
+
+    .facts b {
+      gap: 6px;
+      line-height: 23px;
+    }
+
+    .identity h2 {
+      line-height: 25px;
+    }
+
+    .identity p {
+      line-height: 19px;
+    }
+
+    /* Cartographie */
+    .map polygon {
+      fill: transparent;
+      stroke: #c1ff9e;
+      stroke-width: 2;
+    }
+
+    .map .north {
+      top: 12%;
+      height: 45px;
+      width: 23px;
+    }
+
+    .map .crop {
+      top: 10%;
+    }
+
+    .map[data-terrain='atlas'] .terrain {
+      max-width: none;
+      width: round(nearest,calc(100% + 0px),1px);
+      height: round(nearest,100%,1px);
+      left: 0px;
+      top: 0px;
+    }
+
+    .map[data-terrain='oued'] .terrain {
+      max-width: none;
+      width: round(nearest,calc(100% + 0px),1px);
+      height: round(nearest,100%,1px);
+      left: 0px;
+      top: 0px;
+    }
+
+    .map[data-terrain='ghazala'] .terrain {
+      max-width: none;
+      width: round(nearest,calc(100% + 1px),1px);
+      height: round(nearest,100%,1px);
+      left: -1px;
+      top: 0px;
+    }
+
+    .map[data-terrain='tafilalet'] .terrain {
+      max-width: none;
+      width: round(nearest,calc(100% + 2px),1px);
+      height: round(nearest,100%,1px);
+      left: 0px;
+      top: 0px;
+    }
+
+    .topbar .section-title {
+      transform: translate(3px,0px);
+    }
+
+    .topbar .search input {
+      font: 400 16px 'Roboto Condensed','Barlow Semi Condensed',sans-serif;
+    }
+
+    .topbar .profile span {
+      transform: translate(0px,0px);
+    }
+
+  }
+}

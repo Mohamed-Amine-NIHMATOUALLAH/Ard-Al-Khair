@@ -1,0 +1,20 @@
+<div #frame class="frame" (keydown)="key($event)">
+ <svg class="atlas" viewBox="0 0 942 446" preserveAspectRatio="none" tabindex="0" aria-label="Carte illustrative de Ferme Al Atlas. Flèches pour déplacer la vue agrandie, plus et moins pour zoomer, Début pour réinitialiser." (pointerdown)="start($event)" (pointermove)="move($event)" (pointerup)="end()" (pointercancel)="end()">
+  <g [attr.transform]="'translate('+(471+offset().x)+' '+(223+offset().y)+') scale('+zoom()+') translate(-471 -223)'">
+   <image href="assets/images/ferme-al-atlas/terrain.png" width="942" height="446" preserveAspectRatio="none"/>
+   @for(z of zones;track z.key){
+    <g role="button" tabindex="0" [attr.aria-pressed]="selected()===z.key" [attr.aria-label]="z.code?'Sélectionner '+z.code+' · '+z.key:'Sélectionner la zone '+z.key" (click)="choose(z.key)" (keydown.enter)="selected.set(z.key)" (keydown.space)="$event.preventDefault();selected.set(z.key)">
+     <title>{{z.code||'Zone sans identifiant'}} · Ferme Al Atlas (démonstration)</title>
+     <polygon [class.chosen]="selected()===z.key" [attr.points]="z.points" [attr.fill]="z.color"/>
+     @if(z.code){@if(z.key!=='west-south'){<rect [attr.x]="z.x-28" [attr.y]="z.y-12" width="56" height="24" rx="6"/>}<text [attr.x]="z.x" [attr.y]="z.y+7">{{z.code}}</text>}
+    </g>
+   }
+  </g>
+ </svg>
+ <button class="north" aria-label="Réinitialiser la vue" title="Réinitialiser la vue" (click)="reset()"><svg viewBox="0 0 18 22"><path d="m9 1 7 16-6-4v7H8v-7l-6 4Z"/></svg>N</button>
+ <button class="full" aria-label="Plein écran" (click)="fullscreen()"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+ <div class="zoom"><button aria-label="Zoom avant" [disabled]="zoom()>=4" (click)="resize(.5)">+</button><button aria-label="Zoom arrière" [attr.aria-disabled]="zoom()<=1" (click)="resize(-.5)">−</button></div>
+ <div class="scale" title="Échelle illustrative de la maquette"><span>0</span><span>{{(280/zoom()).toFixed(0)}}</span><span>{{(500/zoom()).toFixed(0)}} m</span><i></i></div>
+ @if(zone;as z){<div class="selection" aria-live="polite"><b>{{z.code||'Zone sans code'}}</b>@if(z.code){<button (click)="detail.emit(z.code)">Voir la fiche</button>}<button aria-label="Fermer la sélection" (click)="selected.set('')">×</button></div>}
+ @if(hint()){<span class="notice" role="status">Plein écran indisponible dans cette fenêtre.</span>}
+</div>

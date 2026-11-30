@@ -1,0 +1,343 @@
+openapi: 3.1.0
+info:
+  title: Access Service - Comptes personnels
+  version: 1.0.0
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/accounts/registration:
+    post:
+      summary: Inscrit ou synchronise le compte agriculteur du sujet courant
+      description: Requête sans corps. Un agriculteur en attente est activé si le JWT et UserInfo Keycloak attestent le même email actuel et le même sujet.
+      responses:
+        '200':
+          $ref: '#/components/responses/Statut'
+        '400':
+          description: Corps de requête fourni
+        '401':
+          description: Jeton manquant ou invalide
+        '403':
+          description: Client OAuth non autorisé
+        '503':
+          description: Vérification Keycloak indisponible
+  /api/v1/accounts/register:
+    post:
+      summary: Inscrit ou synchronise le sujet courant
+      description: Alias de registration. Requête sans corps.
+      responses:
+        '200':
+          $ref: '#/components/responses/Statut'
+        '400':
+          description: Corps de requête fourni
+        '401':
+          description: Jeton manquant ou invalide
+        '403':
+          description: Client OAuth non autorisé
+        '503':
+          description: Vérification Keycloak indisponible
+  /api/v1/accounts/me/status:
+    get:
+      summary: Retourne le statut personnel
+      responses:
+        '200':
+          $ref: '#/components/responses/Statut'
+        '401':
+          description: Jeton manquant ou invalide
+        '403':
+          description: Client OAuth non autorisé
+        '404':
+          description: Compte métier introuvable
+  /api/v1/accounts/me:
+    get:
+      summary: Retourne les informations du compte actif courant
+      responses:
+        '200':
+          description: Profil du compte courant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profil'
+        '401':
+          description: Jeton manquant ou invalide
+        '403':
+          description: Client OAuth ou état de compte non autorisé
+    patch:
+      summary: Modifie les champs autorisés du profil actif courant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version]
+              anyOf:
+                - required: [nom]
+                - required: [prenom]
+                - required: [telephone]
+              properties:
+                version:
+                  type: integer
+                  format: int64
+                  minimum: 0
+                nom:
+                  type: string
+                  maxLength: 100
+                prenom:
+                  type: string
+                  maxLength: 100
+                telephone:
+                  type: string
+                  maxLength: 32
+      responses:
+        '200':
+          description: Profil mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profil'
+        '400':
+          description: Requête ou champ non autorisé
+        '401':
+          description: Jeton manquant ou invalide
+        '403':
+          description: Client OAuth ou état de compte non autorisé
+        '409':
+          description: Version du profil obsolète
+  /api/v1/accounts/me/email-change:
+    post:
+      summary: Prépare le changement d’adresse dans Keycloak
+      description: Exige un compte actif et une authentification datant de cinq minutes au plus.
+      responses:
+        '200':
+          description: Action Keycloak à utiliser avec Authorization Code et PKCE
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [kcAction, correlationId]
+                properties:
+                  kcAction:
+                    const: UPDATE_EMAIL
+                  correlationId:
+                    type: string
+                    format: uuid
+        '401':
+          description: Jeton manquant ou invalide
+        '403':
+          description: Compte inactif, client interdit ou REAUTHENTICATION_REQUIRED
+        '409':
+          description: Adresse actuelle non attestée par Keycloak
+        '503':
+          description: Vérification Keycloak indisponible
+  /api/v1/accounts/me/email-change/confirm:
+    post:
+      summary: Synchronise la nouvelle adresse actuellement attestée par Keycloak
+      description: Présenter un nouveau JWT après la vérification Keycloak. Le corps indique uniquement la demande préparée et la version du profil.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [correlationId, version]
+              additionalProperties: false
+              properties:
+                correlationId: {type: string, format: uuid}
+                version: {type: integer, minimum: 0, format: int64}
+      responses:
+        '200':
+          description: Version courante du profil
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version]
+                properties:
+                  version: {type: integer, format: int64}
+        '400':
+          description: Demande invalide ou champ supplémentaire
+        '401':
+          description: Jeton manquant ou invalide
+        '403':
+          description: Client refusé, compte inactif ou REAUTHENTICATION_REQUIRED
+        '409':
+          description: EMAIL_CONFIRMATION_CONFLICT. Preuve obsolète, version incompatible, intention absente ou adresse dupliquée.
+        '503':
+          description: Vérification Keycloak indisponible
+  /api/v1/accounts:
+    get:
+      summary: Liste administrative paginée
+      parameters:
+        - in: query
+          name: page
+          schema: {type: integer, minimum: 0, default: 0}
+        - in: query
+          name: taille
+          schema: {type: integer, minimum: 1, maximum: 100, default: 25}
+        - in: query
+          name: statut
+          schema:
+            $ref: '#/components/schemas/Statut'
+        - in: query
+          name: role
+          schema:
+            $ref: '#/components/schemas/Role'
+        - in: query
+          name: recherche
+          schema: {type: string, maxLength: 100}
+          description: Recherche littérale insensible à la casse sur nom et prénom.
+      responses:
+        '200':
+          description: Page administrative
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [comptes, page, taille, total]
+                properties:
+                  comptes:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CompteAdministratif'
+                  page: {type: integer}
+                  taille: {type: integer}
+                  total: {type: integer, format: int64}
+        '400':
+          description: Filtre ou pagination invalide
+        '401':
+          description: Jeton manquant ou invalide
+        '403':
+          description: ACCOUNT_LIST absent ou compte inactif
+  /api/v1/accounts/{id}:
+    get:
+      summary: Consultation administrative d’un compte
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Compte administratif
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompteAdministratif'
+        '400':
+          description: Identifiant invalide
+        '401':
+          description: Jeton manquant ou invalide
+        '403':
+          description: ACCOUNT_READ absent ou compte inactif
+        '404':
+          description: Compte introuvable
+  /api/v1/roles:
+    get:
+      summary: Rôles et droits du catalogue V1
+      responses:
+        '200':
+          description: Liste des rôles et droits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [role, droits]
+                  properties:
+                    role:
+                      $ref: '#/components/schemas/Role'
+                    droits:
+                      type: array
+                      items: {type: string}
+        '401':
+          description: Jeton manquant ou invalide
+        '403':
+          description: ROLE_READ absent ou compte inactif
+  /api/v1/permissions:
+    get:
+      summary: Catalogue des codes de permissions
+      responses:
+        '200':
+          description: Codes de permissions V1
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {type: string}
+        '401':
+          description: Jeton manquant ou invalide
+        '403':
+          description: PERMISSION_READ absent ou compte inactif
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Statut:
+      description: État du compte courant
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [statut]
+            properties:
+              statut:
+                $ref: '#/components/schemas/Statut'
+          example:
+            statut: EN_ATTENTE
+  schemas:
+    Role:
+      type: string
+      enum: [AGRICULTEUR, CONSEILLER_AGRICOLE, ADMINISTRATEUR]
+    CompteAdministratif:
+      type: object
+      required: [id, role, statut, creeLe, modifieLe]
+      properties:
+        id: {type: string, format: uuid}
+        role:
+          $ref: '#/components/schemas/Role'
+        statut:
+          $ref: '#/components/schemas/Statut'
+        nom:
+          type: [string, 'null']
+        prenom:
+          type: [string, 'null']
+        creeLe: {type: string, format: date-time}
+        modifieLe: {type: string, format: date-time}
+    Statut:
+      type: string
+      enum: [EN_ATTENTE, ACTIF, BLOQUE, DESACTIVE]
+    Profil:
+      type: object
+      required: [id, role, statut, creeLe, modifieLe, profil, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: [AGRICULTEUR, CONSEILLER_AGRICOLE, ADMINISTRATEUR]
+        statut:
+          $ref: '#/components/schemas/Statut'
+        creeLe:
+          type: string
+          format: date-time
+        modifieLe:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int64
+        profil:
+          type: object
+          properties:
+            nom:
+              type: [string, 'null']
+            prenom:
+              type: [string, 'null']
+            telephone:
+              type: [string, 'null']

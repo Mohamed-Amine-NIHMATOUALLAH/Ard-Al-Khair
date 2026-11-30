@@ -1,0 +1,20 @@
+:host{display:block;color:#12131a;font:600 17px/1.2 'Arial Narrow','Barlow Semi Condensed',sans-serif}
+.upper,.lower,.indicators,.property-body{display:grid}.upper{grid-template-columns:minmax(0,687fr) minmax(0,642fr);gap:16px}.lower{grid-template-columns:minmax(0,702fr) minmax(0,626fr);gap:16px}
+article{min-width:0;border:1px solid #eeedeb;background:#fff;border-radius:13px;box-shadow:0 4px 9px #33281613,0 1px 3px #30251c12}
+h2{display:flex;align-items:center;gap:9px;margin:0;font:700 21px/1.15 'Arial Narrow',sans-serif;letter-spacing:-.6px}h2 img{height:31px;object-fit:contain}
+.map-card{padding:8px 11px 3px 9px}.map-card h2{height:38px;margin-left:4px}.property{padding:8px 15px 14px}.property h2{height:38px}.property-body{grid-template-columns:minmax(0,369fr) minmax(0,226fr);align-items:center;gap:16px;margin-top:5px}.photo{width:100%;border-radius:12px}
+dl{margin:0}dl div{display:flex;justify-content:space-between;align-items:center;height:33px;padding:0 10px}dl div:nth-child(even){background:#f9f8f8}dt{display:flex;align-items:center;gap:16px}dt img{width:28px;height:27px;object-fit:contain}dd{margin:0;text-align:right}.status{border-radius:12px;background:linear-gradient(105deg,#e5fcdc,#d3fac0);color:#0f4913;padding:4px 11px;font-size:15px}
+.indicators{grid-template-columns:318fr 326fr 332fr 323fr;gap:16px;margin:17px 0}.metric{display:flex;align-items:center;position:relative;gap:10px;padding:12px 14px;height:89px}.metric>img{width:48px;height:51px;object-fit:contain}.reading b{display:block;font-size:15px}.reading strong{display:block;margin-top:5px;font:700 29px/1 Calibri,sans-serif}.reading small{font-size:18px}.metric .status{display:flex;align-items:center;gap:3px;position:absolute;right:17px;bottom:17px;font-size:14px;padding:4px 9px}.metric .status img{width:13px}
+.chart{padding:7px 15px 12px}.recommend{padding:8px 16px 16px}.recommend h2{height:45px}.recommend h2 img{width:37px;height:34px}.recommend button{display:grid;grid-template-columns:50px minmax(90px,22%) 1fr;align-items:center;width:100%;min-height:50px;text-align:left;border:1px solid #eeedec;border-radius:10px;padding:0;background:#faf9f9;color:inherit;font:600 16px 'Arial Narrow',sans-serif;margin-top:11px;gap:13px}.recommend button+button{margin-top:17px}.recommend button img{width:49px;border-radius:9px}.recommend button:hover{border-color:#91bb88}
+dialog{border:1px solid #ddd;border-radius:12px;padding:20px;max-width:min(420px,94vw)}dialog p{margin:12px 0}dialog::backdrop{background:#18281b55}dialog a{text-decoration:underline}dialog button{padding:6px 12px}
+@media(max-width:1350px){.indicators{grid-template-columns:repeat(2,minmax(0,1fr))}.property-body{gap:7px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}dt{gap:5px}dl div{padding-inline:4px}.recommend button{grid-template-columns:40px 1fr}.recommend button span{grid-column:2}.metric .status{position:static;margin-left:auto}}
+@media(max-width:1100px){.upper,.lower{grid-template-columns:1fr}.property-body{grid-template-columns:minmax(0,1fr) minmax(0,226px)}.chart{margin-top:0}}
+@media(max-width:600px){.indicators,.property-body{grid-template-columns:1fr}.photo{max-width:226px}.indicators{gap:8px}.metric{height:73px}.recommend button{gap:7px}.metric .status{font-size:12px}}
+
+@media(min-width:1511px){
+  .upper{grid-template-columns:minmax(0,686fr) minmax(0,642fr)}
+  .map-card{padding-top:9px;padding-bottom:2px}
+  .property-body{grid-template-columns:minmax(0,1fr) 226px}
+  .reading b,.recommend button b{font-family:'Arial Narrow',sans-serif}
+  .recommend button{grid-template-columns:50px minmax(90px,20%) 1fr}
+}

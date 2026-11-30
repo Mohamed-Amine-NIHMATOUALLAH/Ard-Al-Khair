@@ -1,0 +1,11 @@
+<app-screen #ui columnsLayout="2fr 1fr" areasLayout="'list detail' 'list comparison'">
+  @if (ui.panels.includes(ui.screen.panels[0])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[0], area: 'list' }"/>
+  }
+  @if (ui.panels.includes(ui.screen.panels[1])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[1], area: 'detail' }"/>
+  }
+  @if (ui.panels.includes(ui.screen.panels[2])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[2], area: 'comparison' }"/>
+  }
+</app-screen>

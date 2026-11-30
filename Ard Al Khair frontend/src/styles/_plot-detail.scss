@@ -1,0 +1,12 @@
+/* Typographie spécifique à la fiche P-02 en disposition large. */
+@media(min-width:1511px){
+:root body app-root .shell.farm-directory-shell:has([data-page=parcelle]) .topbar .section-title { transform:translate(-2px,-2px) }
+:root body app-root .shell.farm-directory-shell:has([data-page=parcelle]) .topbar .section-title strong { font-family:"Calibri",sans-serif;font-size:25px;font-weight:700;letter-spacing:-.7px }
+:root body app-root .shell.farm-directory-shell:has([data-page=parcelle]) .topbar .section-title small { font-family:"Calibri",sans-serif;font-size:17px;font-weight:600; }
+:root body app-root .shell.farm-directory-shell:has([data-page=parcelle]) .topbar .profile span { font-family:"Calibri",sans-serif;font-size:17px;font-weight:700; }
+:root body app-root .shell.farm-directory-shell:has([data-page=parcelle]) .topbar .profile small { font-family:"Calibri",sans-serif;font-size:16px;font-weight:600; }
+:root body app-root .shell.farm-directory-shell:has([data-page=parcelle]) .detail nav { font-family:"Roboto Condensed",sans-serif;font-size:16px;font-weight:600;gap:13px }
+:root body app-root .shell.farm-directory-shell:has([data-page=parcelle]) .detail h1 { font-family:"Roboto Condensed",sans-serif;font-size:33px;font-weight:700;letter-spacing:-.8px;transform:translateY(-2px) }
+:root body app-root .shell.farm-directory-shell:has([data-page=parcelle]) .detail .meta { font-family:"Roboto Condensed",sans-serif;font-size:18px;font-weight:600; }
+:root body app-root .shell.farm-directory-shell:has([data-page=parcelle]) .detail .tabs button { font-family:"Roboto Condensed",sans-serif;font-size:19px;font-weight:700;letter-spacing:-.4px }
+}

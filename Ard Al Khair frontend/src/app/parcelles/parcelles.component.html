@@ -1,0 +1,35 @@
+<section data-page="parcelles">
+  <nav aria-label="Fil d’Ariane"><a routerLink="/tableau-de-bord" aria-label="Tableau de bord"><app-icon name="House"/></a> › <a routerLink="/exploitations">Exploitations &amp; Parcelles</a> › <strong>Cartographie des parcelles</strong></nav>
+  <header><img [src]="assets+'pin.png'" alt=""><div><h1>Cartographie des parcelles</h1><p>Visualisez, analysez et gérez géographiquement vos parcelles</p></div></header>
+  <div class="toolbar">@for(field of fields;track field){<label><img [src]="assets+icons[$index]+'.png'" alt="">{{field}} : <select [attr.aria-label]="field" (change)="filter(field,$any($event.target).value)">@for(o of options(field);track o[0]){<option [value]="o[0]" [selected]="filters[field]===o[0]">{{o[1]}}</option>}</select></label>}
+    <div class="modes">@for(mode of ['Carte','Liste'];track mode){<button [attr.aria-pressed]="tab===mode" [class.active]="tab===mode" (click)="tab=mode;editing=false"><img [src]="assets+(mode==='Carte'?'map-mode':'list-mode')+'.png'" alt="">{{mode}}</button>}</div>
+  </div>
+  @if(tab==='Carte'){
+  <div class="layout"><div class="map" #mapBox><div class="frame">
+    <svg class="atlas" viewBox="0 0 923 555" tabindex="0" aria-label="Carte illustrative des parcelles. Flèches pour déplacer la vue agrandie, plus et moins pour zoomer, Début pour recentrer." (keydown)="keyboard($event)" (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up()" (pointercancel)="up()">
+      <g #layer [attr.transform]="transform"><image [class.filtered]="!unrestricted" href="assets/images/cartographie/terrain.png" width="923" height="555"/>
+      @for(z of zones;track z.key){@if(visible(z)){<g role="button" tabindex="0" [attr.data-zone]="z.key" [attr.aria-label]="(z.code||'Zone sans code')+' · '+z.key" [attr.aria-pressed]="key===z.key" (click)="marker(z)" (keydown.enter)="select(z.code,z.key)" (keydown.space)="$event.preventDefault();select(z.code,z.key)">
+        <title>{{z.code||'Identifiant indisponible'}} · {{z.key}}</title><polygon [attr.points]="points(z)" [attr.fill]="z.color" [class.chosen]="key===z.key"/>
+        @if(z.code){<rect [attr.x]="z.x-27" [attr.y]="z.y-12" width="54" height="24" rx="7"/><text [attr.x]="z.x" [attr.y]="z.y+7">{{z.code}}</text>}
+      </g>}}
+      @if(editing){@for(point of draft;track $index){<circle tabindex="0" role="button" [attr.aria-label]="'Sommet '+($index+1)" [attr.cx]="point[0]" [attr.cy]="point[1]" r="4" (pointerdown)="down($event,$index)" (keydown)="keyboard($event,$index)"/>}}
+      </g>
+    </svg>
+    <div class="zoom"><button aria-label="Agrandir" (click)="resize(.25)">+</button><button aria-label="Réduire" (click)="resize(-.25)">−</button></div>
+    <button class="reset" aria-label="Recentrer la carte" (click)="reset()"><img [src]="assets+'recenter.png'" alt=""></button><button class="full" aria-label="Plein écran" (click)="fullscreen()"><img [src]="assets+'fullscreen.png'" alt=""></button>
+    <aside class="legend"><b>État des parcelles</b>@for(s of statuses;track s){<div><i></i>{{s}} ({{unrestricted?totals[$index]:count(s)}})</div>}</aside>
+    <div class="scale" title="Échelle illustrative"><span>0</span><span>{{(250/zoom).toFixed(0)}}</span><span>{{(500/zoom).toFixed(0)}} m</span><i></i></div>
+  </div></div>
+  <article><h2><img [src]="assets+'detail.png'" alt="">Parcelle sélectionnée</h2>
+    @if(key||code){<h3>{{code||'Zone sans code'}} @if(record;as plot){<small [class.warn]="plot.state!=='Saine'">{{plot.state}}</small>}
+    @if(code){<button class="more" aria-label="Autres actions" [attr.aria-expanded]="menu" (click)="menu=!menu">⋮</button>}</h3>
+    @if(menu){<a class="extra" [routerLink]="code==='P-02'?'/parcelle-saine':'/ferme'" [queryParams]="code==='P-02'?{}:{parcelle:code}">Voir l’état de la parcelle</a>}
+    <dl>@for(f of facts;track f[0]){<div><dt><img [src]="assets+f[0]+'.png'" alt="">{{f[1]}}</dt><dd>{{f[2]||'Indisponible'}}</dd></div>}</dl>
+    @if(code){<a class="details" [routerLink]="code==='P-02'?'/parcelle':'/ferme'" [queryParams]="code==='P-02'?{}:{parcelle:code}"><img [src]="assets+'eye.png'" alt="">Voir les détails</a>}
+    @if(editing){<p>Limites de démonstration · déplacez les sommets.</p><button (click)="finish(true)">Enregistrer</button> <button (click)="finish(false)">Annuler</button>}
+    @else if(key){<button class="edit" (click)="edit()"><img [src]="assets+'edit.png'" alt="">Modifier les limites</button>}
+    @else{<p>Géométrie indisponible.</p>}
+    }@else{<p>Aucune parcelle pour ces filtres.</p>}
+  </article></div>
+  }@else{<div class="list"><table><thead><tr>@for(h of ['Code','Superficie','Culture','État','Action'];track h){<th>{{h}}</th>}</tr></thead><tbody>@for(p of rows;track p.code){<tr><td>{{p.code}}</td><td>{{p.hectares.toFixed(1)}} ha</td><td>{{p.crop}}</td><td>{{p.state}}</td><td><button [attr.aria-label]="'Sélectionner '+p.code" (click)="select(p.code)">Voir sur la carte</button></td></tr>}@empty{<tr><td colspan="5">Aucune parcelle pour ces filtres.</td></tr>}</tbody></table></div>}
+</section>

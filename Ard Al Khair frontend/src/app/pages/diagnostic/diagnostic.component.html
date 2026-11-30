@@ -1,0 +1,11 @@
+<app-screen #ui columnsLayout="1.27fr 1fr" areasLayout="'upload result' 'history history'">
+  @if (ui.panels.includes(ui.screen.panels[0])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[0], area: 'upload' }"/>
+  }
+  @if (ui.panels.includes(ui.screen.panels[1])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[1], area: 'result' }"/>
+  }
+  @if (ui.panels.includes(ui.screen.panels[2])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[2], area: 'history' }"/>
+  }
+</app-screen>

@@ -1,0 +1,14 @@
+@media(min-width:1511px){
+:root body app-root [data-page=parcelle-saine] h1,
+:root body app-root [data-page=parcelle-saine] nav{font-family:'Roboto Condensed','Arial Narrow',sans-serif}
+:root body app-root [data-page=parcelle-saine] .tabs button{font-family:'Roboto Condensed','Arial Narrow',sans-serif}
+:root body app-root [data-page=parcelle-saine] .property h2,
+:root body app-root [data-page=parcelle-saine] .property dt,
+:root body app-root [data-page=parcelle-saine] .property dd{font-family:'Roboto Condensed','Arial Narrow',sans-serif}
+:root body app-root [data-page=parcelle-saine] .reading b,
+:root body app-root [data-page=parcelle-saine] .metric .status{font-family:'Calibri','Arial Narrow',sans-serif}
+:root body app-root [data-page=parcelle-saine] app-humidity-chart h2,
+:root body app-root [data-page=parcelle-saine] app-humidity-chart svg text{font-family:'Roboto Condensed','Arial Narrow',sans-serif}
+:root body app-root [data-page=parcelle-saine] .recommend h2,
+:root body app-root [data-page=parcelle-saine] .recommend button{font-family:'Calibri','Arial Narrow',sans-serif}
+}

@@ -1,0 +1,7 @@
+# Compte de service Keycloak
+
+Le realm livré définit un client confidentiel `ard-access-service`. L’audit des permissions effectives demande une instance Keycloak et une identité technique de test. RG-SEC-003 et RG-SEC-004 sont approuvées. Toute attribution opérationnelle doit être limitée aux permissions effectives mesurées dans Keycloak. Utiliser des permissions administratives granulaires pour limiter les utilisateurs et actions ciblés. Évaluer séparément les opérations d’invitation, de modification, de projection des rôles et de révocation. Un droit général `manage-users` nécessite une analyse explicite des opérations supplémentaires permises.
+
+Tester dans un realm isolé l’accès aux seules identités prévues et le refus de modification du realm, des clients, des fournisseurs d’identité, des privilèges techniques et des autres realms. Les API métier de la tranche livrée utilisent le sujet de Keycloak et refusent le client technique.
+
+La stratégie proposée écrit le résultat souhaité et un travail de réconciliation idempotent dans une transaction PostgreSQL. Un consommateur revalide l’état avant l’appel Keycloak et retente les erreurs récupérables. Pour un blocage, l’état SQL refuse immédiatement les opérations métier, puis le travail de réconciliation traite l’identité et ses sessions. Un échec persistant nécessite un opérateur, un identifiant de corrélation et un historique d’audit dépourvu de secrets. Le consommateur et le stockage de travaux restent à implémenter après approbation.

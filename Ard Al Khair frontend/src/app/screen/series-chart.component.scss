@@ -1,0 +1,4 @@
+:host{display:flex;flex-direction:column}
+.series-controls{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+.series-controls.below{order:1}.series-controls button,.series-controls span{font:600 14px 'Barlow Semi Condensed',sans-serif;color:#28372e;background:none;border:0;padding:4px}.series-controls i{display:inline-block;border:1px solid #bcc5c0;width:11px;height:11px;border-radius:3px;margin-right:6px}
+svg{width:100%;max-height:285px}line{stroke:#e3e7e5;stroke-width:.85}.threshold{stroke:#f18e27;stroke-width:1.5;stroke-dasharray:5 4}text{font:600 12px 'Barlow Semi Condensed',sans-serif;fill:#222a34}

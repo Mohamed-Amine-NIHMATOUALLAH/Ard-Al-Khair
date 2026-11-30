@@ -1,0 +1,483 @@
+@media (min-width: 1501px) {
+  /* Navigation latérale */
+  html body app-root .shell.dashboard-shell .sidebar {
+    background-image: url('/assets/images/dashboard/collines.png'),linear-gradient(120deg,#01362e,#032e28 45%,#01382f);
+    background-size: 100% auto,cover;
+    background-position: center bottom,center;
+  }
+
+  html body app-root .shell.dashboard-shell .dashboard-nav-row a {
+    font-weight: 400;
+    -webkit-text-stroke: .12px currentColor;
+  }
+
+  html body app-root .shell.dashboard-shell .dashboard-nav-row.here a {
+    font-weight: 700;
+  }
+
+  html body app-root .shell.dashboard-shell .dashboard-nav-row:not(.here) {
+    transform: translateY(-3px);
+  }
+
+  html body app-root .shell.dashboard-shell .dashboard-nav-row button {
+    font-size: 22px;
+  }
+
+  html body app-root .shell.dashboard-shell .dashboard-nav-row a {
+    font-family: 'Lato', 'Barlow Semi Condensed', sans-serif;
+    font-size: 17px;
+    font-weight: 400;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .dashboard-nav-row.here a {
+    font-family: 'Lato', 'Barlow Semi Condensed', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .dashboard-nav-row a[href='/exploitations'] {
+    font-size: 16px;
+    gap: 14px;
+  }
+
+  /* Météo */
+  html body app-root .shell.dashboard-shell .weather .weather-top h2 {
+    padding-top: 7px;
+  }
+
+  html body app-root .shell.dashboard-shell .weather .conditions {
+    margin-top: -10px;
+  }
+
+  html body app-root .shell.dashboard-shell .weather .conditions>div {
+    transform: translate(6px,-2px);
+  }
+
+  html body app-root .shell.dashboard-shell .weather .conditions strong {
+    font-size: 37px;
+    line-height: 41px;
+    margin: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .weather .conditions ul {
+    line-height: 25px;
+    padding-left: 21px;
+  }
+
+  html body app-root .shell.dashboard-shell .weather .conditions li {
+    height: 25px;
+  }
+
+  html body app-root .shell.dashboard-shell .weather .forecast {
+    margin-top: 9px;
+    grid-template-columns: 118fr 126fr 107fr;
+  }
+
+  html body app-root .shell.dashboard-shell .weather .forecast a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 0 8px;
+  }
+
+  html body app-root .shell.dashboard-shell .weather .forecast img {
+    height: 42px;
+    object-fit: contain;
+  }
+
+  html body app-root .shell.dashboard-shell .weather .forecast b {
+    line-height: 18px;
+  }
+
+  html body app-root .shell.dashboard-shell .weather h2 {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .conditions>div {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .conditions strong {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .conditions li {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .forecast b {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .forecast a {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 19px;
+    font-weight: 500;
+    -webkit-text-stroke: 0;
+  }
+
+  /* Résultats IA */
+  html body app-root .shell.dashboard-shell .models h2 {
+    gap: 13px;
+  }
+
+  html body app-root .shell.dashboard-shell .models small {
+    margin-left: -9px;
+    font-weight: 400;
+  }
+
+  html body app-root .shell.dashboard-shell .models>a {
+    margin-left: 1px;
+    grid-template-columns: 102px 1fr 18px;
+    line-height: 19px;
+  }
+
+  html body app-root .shell.dashboard-shell .models>a:nth-of-type(1) {
+    background: linear-gradient(115deg,#f7f3fd,#f4effb);
+    border-color: #ded1ff;
+  }
+
+  html body app-root .shell.dashboard-shell .models>a:nth-of-type(2) {
+    background: linear-gradient(115deg,#eaf3ff,#e8f0fc);
+    border-color: #c5daff;
+  }
+
+  html body app-root .shell.dashboard-shell .models>a:nth-of-type(3) {
+    background: linear-gradient(115deg,#fff6e9,#fff4e2);
+    border-color: #ffdc92;
+  }
+
+  html body app-root .shell.dashboard-shell .models>a .model-art {
+    transform: translateX(-5px);
+  }
+
+  html body app-root .shell.dashboard-shell .models>a:first-of-type .model-art {
+    transform: translateX(1px);
+  }
+
+  html body app-root .shell.dashboard-shell .models .arrow {
+    width: 11px;
+    height: 11px;
+    justify-self: center;
+  }
+
+  html body app-root .shell.dashboard-shell .models p {
+    font-weight: 400;
+    line-height: 19px;
+  }
+
+  html body app-root .shell.dashboard-shell .models h2 {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .models small {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 17px;
+    font-weight: 400;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .models h3 {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .models p {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 17px;
+    font-weight: 400;
+    -webkit-text-stroke: 0;
+  }
+
+  /* Interventions */
+  html body app-root .shell.dashboard-shell .jobs header {
+    margin-left: 6px;
+  }
+
+  html body app-root .shell.dashboard-shell .job {
+    min-height: 69.5px;
+  }
+
+  html body app-root .shell.dashboard-shell .job time {
+    font-weight: 400;
+    font-size: 16px;
+  }
+
+  html body app-root .shell.dashboard-shell .job .badge {
+    font-weight: 600;
+  }
+
+  html body app-root .shell.dashboard-shell .job h3 {
+    line-height: 22px;
+  }
+
+  html body app-root .shell.dashboard-shell .jobs .planning {
+    font-size: 16px;
+    padding-inline: 15px;
+  }
+
+  html body app-root .shell.dashboard-shell .jobs h2 {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .job h3 {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .job p {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .job time {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .job .badge {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    -webkit-text-stroke: 0;
+  }
+
+  /* KPI */
+  html body app-root .shell.dashboard-shell .kpi>span {
+    transform: translateY(-6px);
+  }
+
+  html body app-root .shell.dashboard-shell .kpi .growth {
+    padding: 3px 10px;
+    line-height: 20px;
+  }
+
+  html body app-root .shell.dashboard-shell .kpi strong {
+    line-height: 35px;
+  }
+
+  html body app-root .shell.dashboard-shell .kpi>span {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .kpi strong {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .kpi .growth {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    -webkit-text-stroke: 0;
+  }
+
+  /* Parcelles */
+  html body app-root .shell.dashboard-shell .donut {
+    background: radial-gradient(ellipse at 26% 32%,#fff1,transparent 55%,#0001),conic-gradient(#299c18 0 67%,#ffb100 67% 88%,#ff433e 88%);
+  }
+
+  html body app-root .shell.dashboard-shell .state li {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .donut span {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    -webkit-text-stroke: 0;
+  }
+
+  html body app-root .shell.dashboard-shell .donut strong {
+    font-family: 'Calibri', 'Barlow Semi Condensed', sans-serif;
+    font-size: 34px;
+    font-weight: 700;
+    -webkit-text-stroke: 0;
+  }
+
+  /* En-tête */
+  :root body app-root .shell.dashboard-shell .topbar {
+    display: grid;
+    grid-template-columns: 35px minmax(0,1fr) 312px 496px;
+    gap: 29px;
+    padding: 0 17px 0 22px;
+    background: linear-gradient(110deg,#fbf9f7,#faf8f6);
+  }
+
+  :root body app-root .shell.dashboard-shell .nav-toggle {
+    width: 35px;
+    padding: 0;
+    color: #005321;
+    transform: translateY(-1px);
+  }
+
+  :root body app-root .shell.dashboard-shell .nav-toggle app-icon {
+    font-size: 32px;
+  }
+
+  :root body app-root .shell.dashboard-shell .nav-toggle svg {
+    stroke-width: 2.2;
+  }
+
+  :root body app-root .shell.dashboard-shell .section-title {
+    gap: 12px;
+  }
+
+  :root body app-root .shell.dashboard-shell .section-title strong {
+    font: 700 25px/27px Calibri,sans-serif;
+  }
+
+  :root body app-root .shell.dashboard-shell .section-title small {
+    font: 400 18px/21px Calibri,sans-serif;
+  }
+
+  :root body app-root .shell.dashboard-shell .search {
+    height: 39px;
+    width: 312px;
+    transform: translate(-5px,-1px);
+    border: 1px solid #c7cbd1;
+    box-shadow: 0 1px 1px #0001;
+  }
+
+  :root body app-root .shell.dashboard-shell .search app-icon {
+    font-size: 24px;
+  }
+
+  :root body app-root .shell.dashboard-shell .search input {
+    font: 400 16px Calibri,sans-serif;
+    padding-left: 10px;
+  }
+
+  :root body app-root .shell.dashboard-shell .topbar .account {
+    width: 496px;
+    display: grid;
+    grid-template-columns: 102px 90px 72px minmax(0,1fr);
+    gap: 0;
+  }
+
+  :root body app-root .shell.dashboard-shell .language {
+    transform: translateY(-1px);
+    border-color: #c7cbd1;
+    box-shadow: 0 1px 1px #0001;
+  }
+
+  :root body app-root .shell.dashboard-shell .account .bell {
+    justify-self: end;
+    padding: 0;
+    width: 45px;
+    height: 46px;
+    margin-right: 3px;
+    transform: translateY(-5px);
+  }
+
+  :root body app-root .shell.dashboard-shell .account .bell::before {
+    content: '';
+    position: absolute;
+    left: -21px;
+    top: 7px;
+    height: 37px;
+    border-left: 1px solid #cccbd0;
+  }
+
+  :root body app-root .shell.dashboard-shell .notice-count {
+    right: 2px;
+    top: 2px;
+  }
+
+  :root body app-root .shell.dashboard-shell .account .bare[aria-label=Aide] {
+    padding: 0;
+    justify-self: center;
+  }
+
+  :root body app-root .shell.dashboard-shell .account .profile {
+    width: 100%;
+    min-width: 0;
+    padding: 0 0 0 20px;
+    height: 39px;
+    gap: 9px;
+    border-left: 1px solid #cdccd1;
+  }
+
+  :root body app-root .shell.dashboard-shell .profile b {
+    font: 700 16px/20px Calibri,sans-serif;
+  }
+
+  :root body app-root .shell.dashboard-shell .profile small {
+    font: 400 16px/20px Calibri,sans-serif;
+  }
+
+  :root body app-root .shell.dashboard-shell .profile app-icon {
+    font-size: 22px;
+    margin-left: auto;
+    width: 26px;
+  }
+
+  :root body app-root .shell.dashboard-shell .section-title {
+    transform: translateY(-2px);
+  }
+
+  :root body app-root .shell.dashboard-shell .section-title strong {
+    font: 700 25px/27px 'Calibri',sans-serif;
+  }
+
+  :root body app-root .shell.dashboard-shell .section-title small {
+    font: 400 17px/21px 'Calibri',sans-serif;
+  }
+
+  :root body app-root .shell.dashboard-shell .profile span {
+    transform: translateY(-2px);
+  }
+
+  :root body app-root .shell.dashboard-shell .profile b {
+    font: 700 16px/20px 'Calibri',sans-serif;
+  }
+
+  :root body app-root .shell.dashboard-shell .profile small {
+    font: 400 16px/20px 'Calibri',sans-serif;
+  }
+
+  :root body app-root .shell.dashboard-shell .search input {
+    font: 400 16px 'Calibri',sans-serif;
+  }
+
+}

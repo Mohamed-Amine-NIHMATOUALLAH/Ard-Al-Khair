@@ -1,0 +1,20 @@
+<app-screen #ui columnsLayout="1.2fr 1fr .94fr" areasLayout="'weather chart chart' 'forecast forecast detail' 'alert alert alert' 'history history history'">
+  @if (ui.panels.includes(ui.screen.panels[0])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[0], area: 'weather' }"/>
+  }
+  @if (ui.panels.includes(ui.screen.panels[1])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[1], area: 'chart' }"/>
+  }
+  @if (ui.panels.includes(ui.screen.panels[2])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[2], area: 'forecast' }"/>
+  }
+  @if (ui.panels.includes(ui.screen.panels[3])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[3], area: 'detail' }"/>
+  }
+  @if (ui.panels.includes(ui.screen.panels[4])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[4], area: 'alert' }"/>
+  }
+  @if (ui.panels.includes(ui.screen.panels[5])) {
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[5], area: 'history' }"/>
+  }
+</app-screen>

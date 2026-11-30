@@ -1,0 +1,41 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: access-service
+  datasource:
+    url: ${ACCESS_DB_URL}
+    username: ${ACCESS_DB_USER}
+    password: ${ACCESS_DB_PASSWORD}
+  flyway:
+    enabled: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  mvc:
+    problemdetails:
+      enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${ACCESS_OIDC_ISSUER}
+          jwk-set-uri: ${ACCESS_OIDC_JWKS}
+          audiences: ard-access-service
+          jws-algorithms: RS256
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

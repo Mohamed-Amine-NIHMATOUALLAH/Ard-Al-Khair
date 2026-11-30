@@ -1,0 +1,141 @@
+// Corrections optiques propres à la fiche en disposition large.
+@media (min-width: 1511px) {
+  :root body app-root [data-page=ferme] {
+    .crumb {
+      font-family: 'Roboto Condensed','Barlow Semi Condensed',sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .tabs button {
+      font-family: 'Arial Narrow','Barlow Semi Condensed',sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .map-panel h2 {
+      font-family: 'Arial Narrow','Barlow Semi Condensed',sans-serif;
+      font-size: 23px;
+      font-weight: 700;
+    }
+    .plots-panel h2 {
+      font-family: 'Roboto Condensed','Barlow Semi Condensed',sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .plots-panel td {
+      font-family: 'Roboto Condensed','Barlow Semi Condensed',sans-serif;
+      font-size: 17px;
+      font-weight: 500;
+    }
+    .plots-panel th {
+      font-family: 'Roboto Condensed','Barlow Semi Condensed',sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .plots-panel footer button {
+      font-family: 'Roboto Condensed','Barlow Semi Condensed',sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .plots-panel .badge {
+      font-family: 'Roboto Condensed','Barlow Semi Condensed',sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+    }
+    .general h2 {
+      font-family: 'Calibri','Barlow Semi Condensed',sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .general dt {
+      font-family: 'Calibri','Barlow Semi Condensed',sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+    }
+    .general dd {
+      font-family: 'Calibri','Barlow Semi Condensed',sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .distribution h2 {
+      font-family: 'Roboto Condensed','Barlow Semi Condensed',sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .distribution li {
+      letter-spacing: -.35px;
+      font-family: 'Roboto Condensed','Barlow Semi Condensed',sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .donut b {
+      font-family: 'Roboto Condensed','Barlow Semi Condensed',sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+    }
+    .ai h2 {
+      font-family: 'Calibri','Barlow Semi Condensed',sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .ai a {
+      font-family: 'Calibri','Barlow Semi Condensed',sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+    }
+    .ai strong {
+      font-family: 'Calibri','Barlow Semi Condensed',sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+    }
+  }
+}
+
+// Ajustements mesurés sur la fiche native de Ferme Al Atlas.
+@media (min-width: 1511px) {
+  :root body app-root:has([data-page=ferme]) .topbar .section-title { transform: translate(-2px, -2px); }
+  :root body app-root:has([data-page=ferme]) .topbar .section-title strong { font-family: 'Calibri', sans-serif; font-size: 24px; font-weight: 700;letter-spacing: -.65px; }
+  :root body app-root:has([data-page=ferme]) .topbar .section-title small { font-family: 'Calibri', sans-serif; font-size: 16px; font-weight: 600; }
+  :root body app-root:has([data-page=ferme]) .topbar .search input { font-family: 'Calibri', sans-serif; font-size: 15px; font-weight: 600; }
+  :root body app-root:has([data-page=ferme]) .topbar .profile span { font-family: 'Calibri', sans-serif; font-size: 16px; font-weight: 600; }
+  :root body app-root:has([data-page=ferme]) .topbar .profile small { font-family: 'Calibri', sans-serif; font-size: 15px; font-weight: 500; }
+  :root body app-root [data-page=ferme] .general dl { margin-top: 11px; }
+  :root body app-root [data-page=ferme] .general dt { font-family: 'Arial Narrow', sans-serif; font-size: 16px; font-weight: 600;gap: 12px; }
+  :root body app-root [data-page=ferme] .general dd { font-family: 'Arial Narrow', sans-serif; font-size: 16px; font-weight: 700; }
+  :root body app-root [data-page=ferme] .general h2 { font-family: 'Arial Narrow', sans-serif; font-size: 19px; font-weight: 700;gap: 9px; }
+  :root body app-root [data-page=ferme] .distribution .donut { max-width: 135px; transform: translateY(-6px); }
+  :root body app-root [data-page=ferme] .distribution-body { gap: 23px; margin-top: 13px; }
+  :root body app-root [data-page=ferme] .distribution li { font-family: 'Roboto Condensed', sans-serif; font-size: 14px; font-weight: 600;gap: 12px; letter-spacing: -.45px; }
+  :root body app-root [data-page=ferme] .donut span { font-family: 'Roboto Condensed', sans-serif; font-size: 20px; font-weight: 600; }
+  :root body app-root [data-page=ferme] .donut b { font-family: 'Roboto Condensed', sans-serif; font-size: 26px; font-weight: 700; }
+  :root body app-root [data-page=ferme] .distribution h2 { font-family: 'Roboto Condensed', sans-serif; font-size: 20px; font-weight: 700; }
+  :root body app-root [data-page=ferme] .history h2 { font-family: 'Calibri', sans-serif; font-size: 19px; font-weight: 700; }
+  :root body app-root [data-page=ferme] .activity { font-family: 'Calibri', sans-serif; font-size: 15px; font-weight: 600;gap: 10px; }
+  :root body app-root [data-page=ferme] .activity time { font-family: 'Calibri', sans-serif; font-size: 14px; font-weight: 600; }
+  :root body app-root [data-page=ferme] .activity:last-child { border-bottom: 0; }
+  :root body app-root [data-page=ferme] .activity:last-child .symbol { margin-top: 4px; }
+  :root body app-root [data-page=ferme] .crumb { font-family: 'Barlow Semi Condensed', sans-serif; font-size: 16px; font-weight: 700;gap: 12px; }
+  :root body app-root [data-page=ferme] .plots-panel td { font-family: 'Calibri', sans-serif; font-size: 16px; font-weight: 600; }
+  :root body app-root [data-page=ferme] .plots-panel th { font-family: 'Calibri', sans-serif; font-size: 16px; font-weight: 700; }
+  :root body app-root [data-page=ferme] .plots-panel .badge { font-family: 'Calibri', sans-serif; font-size: 15px; font-weight: 500; }
+  :root body app-root [data-page=ferme] .plots-panel footer button { font-family: 'Calibri', sans-serif; font-size: 15px; font-weight: 700; }
+}
+
+// Ajustements mesurés sur la fiche native de Ferme Al Atlas.
+@media (min-width: 1511px) {
+  :root body app-root [data-page=ferme] .ai a { position: relative; left: 0px; top: 0px; gap: 13px; }
+  :root body app-root [data-page=ferme] .ai a:last-child { border-bottom-color: transparent; }
+}
+
+@media (min-width: 1511px) {
+  :root body app-root [data-page=ferme] .scale {
+    width: 122px;
+    right: calc(2% + 1px);
+    bottom: calc(4% - 2px);
+    padding-inline: 6px;
+    font: 700 14px/17px 'Arial Narrow', sans-serif;
+  }
+  :root body app-root [data-page=ferme] .scale i {
+    border-bottom: 0;
+    background: linear-gradient(to right, #181818 25%, #b9e6b3 25% 47%, #181818 47%) bottom / 100% 2px no-repeat;
+  }
+}
