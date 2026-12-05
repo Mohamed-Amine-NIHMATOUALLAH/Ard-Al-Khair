@@ -48,3 +48,12 @@ _netrc
 _authinfo
 .npmrc
 /.github/.git/
+
+# Local Maven repositories
+.maven-codex-repo/
+.m2/
+
+# Raw validation evidence
+/Ard Al Khair Backend/docs/validation/evidence/
+*.exec
+
