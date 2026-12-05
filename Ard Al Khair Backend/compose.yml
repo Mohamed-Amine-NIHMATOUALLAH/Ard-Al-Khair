@@ -70,6 +70,7 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: docker
       ACCESS_DB_PASSWORD: ${ACCESS_DB_PASSWORD:?Définir ACCESS_DB_PASSWORD}
+      ACCESS_KEYCLOAK_CLIENT_SECRET: ${ACCESS_KEYCLOAK_CLIENT_SECRET:?Définir ACCESS_KEYCLOAK_CLIENT_SECRET}
       ACCESS_ADMIN_MFA_ACR: ${ACCESS_ADMIN_MFA_ACR:-ard-admin-mfa}
       ACCESS_OIDC_USERINFO: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/userinfo
       JAVA_TOOL_OPTIONS: -Duser.timezone=UTC

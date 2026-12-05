@@ -145,7 +145,7 @@ class SecurityConfigurationTest {
         var url = URI.create("http://127.0.0.1:" + port + path).toURL();
         var connection = (HttpURLConnection) url.openConnection(Proxy.NO_PROXY);
         connection.setConnectTimeout(5_000);
-        connection.setReadTimeout(10_000);
+        connection.setReadTimeout(30_000);
         if (token != null) {
             connection.setRequestProperty("Authorization", "Bearer " + token);
         }

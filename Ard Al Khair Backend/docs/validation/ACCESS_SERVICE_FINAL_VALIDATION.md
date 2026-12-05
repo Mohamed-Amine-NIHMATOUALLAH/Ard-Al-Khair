@@ -1,3 +1,78 @@
+# Rapport de validation Access Service — mission finale autonome V1
+
+## Clôture Outbox et réconciliation — 3 décembre 2026
+
+Le mécanisme local de reprise est désormais implémenté. Flyway V8 crée `access_outbox_operation` avec idempotence, état, tentatives, temporisation, corrélation et diagnostic filtré. `ReconciliationOutboxJpa` enregistre les intentions dans la transaction métier. `ReconciliationWorker` réclame les lignes avec `FOR UPDATE SKIP LOCKED`, applique les opérations Keycloak, borne les tentatives à huit et marque les échecs définitifs `DEAD`. Les opérations de statut, de rôle et de révocation sont effectivement publiées par `ServiceAdministrationComptes`.
+
+| Contrôle | Résultat |
+|---|---|
+| Compilation avec V8, worker et ports | PASS |
+| Tests ciblés clôture | PASS, 19 réussis, 0 échec, 0 erreur |
+| Test idempotence et absence de secrets Outbox | PASS |
+| Suite Surefire après V8 | 50 rapports individuels sans échec; le journal global a été interrompu par la limite d'exécution de la session pendant Spring Security |
+| PostgreSQL 17 et Keycloak réels | A VALIDER depuis Windows avec Docker |
+| Angular | NON EXECUTE |
+
+Le système ne revendique pas une transaction distribuée atomique. Les opérations de privilège sont fail-closed localement et les incohérences distantes sont reprises par l'Outbox.
+
+## Intégration Angular — 3 décembre 2026
+
+Le frontend officiel contient désormais `src/app/access-service.ts`, un client Angular typé pour les parcours profil, inscription, administration, rôles, statuts, email et sessions. `main.ts` fournit `HttpClient` et un intercepteur Authorization Bearer basé sur une session mémoire de navigateur. Aucun secret client n'est intégré. Le build officiel `npm run build` est PASS et les templates agricoles n'ont pas été réécrits. Les écrans d'administration dédiés et le parcours OIDC PKCE réel restent à valider avec Keycloak.
+
+La clôture ajoute `oidc-auth.service.ts` avec Authorization Code + PKCE S256, callback `/auth/callback`, renouvellement par session et déconnexion Keycloak, ainsi qu'un chargement du profil réel dans le header via `Account.loadFromBackend()`. La vérification TypeScript actuelle est PASS (`npx tsc --noEmit`).
+
+## Correction du healthcheck Docker — 3 décembre 2026
+
+La commande native en échec est `docker compose --profile access up -d --wait --wait-timeout 300 access-service`. L'image est construite, puis Compose retourne le code 1 pendant l'attente de santé. Le healthcheck déclaré dans `compose.yml` exécute `wget -q -O /dev/null http://127.0.0.1:8081/actuator/health`, tandis que l'étape runtime du Dockerfile ne fournissait pas `wget`. Cette incohérence explique un conteneur potentiellement démarré mais déclaré `unhealthy` et le code 1 de `--wait`.
+
+Le Dockerfile installe désormais `wget` sans secret ni changement de privilèges applicatifs. `NativeValidation.ps1` reconnaît aussi les erreurs Spring, Flyway, JDBC, schema et permissions, et `Validate-AccessService.ps1` affiche jusqu'à vingt lignes de logs Access Service filtrées lorsque cette étape échoue. Un test PowerShell statique vérifie la cohérence healthcheck/runtime.
+
+La suite Java relancée a rencontré une erreur de timeout dans `SecurityConfigurationTest.allowsHealthAndChallengesAnonymousRequests` après le démarrage de Tomcat; ce résultat est conservé comme échec d'environnement/test à investiguer et non comme succès.
+
+## Correction du câblage Spring — 3 décembre 2026
+
+Les journaux Docker ont établi une cause indépendante du healthcheck: `AdministrationMutationController` était créé sans bean `AdministrationComptes`. `ConfigurationComptes` conditionne légitimement ce port applicatif à `IdentitesKeycloak`, lui-même activé seulement lorsqu'un secret de compte de service est injecté. Le profil Compose ne fournissait pas ce secret dans la session fautive. Le démarrage échouait donc sur `UnsatisfiedDependencyException`.
+
+Le contrôleur d'administration et `SessionsController` sont maintenant conditionnels sur leurs ports entrants respectifs. L'implémentation reste fournie par la configuration infrastructure et les vrais adaptateurs PostgreSQL/Keycloak/Outbox; aucun mock de production n'a été ajouté. Le fichier `.env.example` documente `ACCESS_KEYCLOAK_CLIENT_SECRET`. Pour activer réellement les mutations et sessions dans Docker, l'opérateur doit renseigner le secret du client confidentiel `ard-access-service`.
+
+Un test de contexte `AdministrationMutationContextTest` vérifie qu'un port entrant et son contrôleur sont résolus ensemble. Il passe avec succès.
+
+## Sprint final accéléré — implémentation du 3 décembre 2026
+
+Le sprint a ajouté des mutations administratives réelles et leur adaptateur Keycloak. La suite ciblée confirme la compilation, les règles ArchUnit et les contrôles MFA/auto‑modification.
+
+| Élément | Résultat |
+|---|---|
+| Création conseiller et administrateur | Implémenté |
+| Invitation Keycloak et rôles serveur | Implémenté, validation Keycloak réelle à exécuter |
+| Activation, blocage, déblocage, désactivation, réactivation | Implémenté |
+| Rôles et audit PostgreSQL | Implémenté |
+| Sessions personnelles et révocation administrative | Implémenté côté contrat, validation Keycloak réelle restante |
+| Protection d'identité Keycloak du dernier administrateur | Garde fail-closed ajoutée, concurrence réelle PostgreSQL/Keycloak restante |
+| Tests ciblés ajoutés | 18 réussis, 0 échec, 0 erreur, 0 ignoré |
+| Compilation `test-compile` | PASS |
+
+Les lots Transactional Outbox/réconciliation persistante et l'intégration Angular restent ouverts et ne sont pas déclarés terminés.
+
+## Reprise technique du 3 décembre 2026
+
+Les contrôles exécutables sans Docker ont été rejoués dans le backend officiel avec Java 21.0.11, Maven Wrapper et le dépôt Maven local de validation.
+
+| Contrôle | Statut | Preuve |
+|---|---|---|
+| Compilation et packaging Maven hors Docker | PASS | `work/mission-package.log`, BUILD SUCCESS, JAR produit |
+| Tests unitaires, contrôleurs, sécurité HTTP, ArchUnit et UserInfo | PASS | `work/mission-tests-network.log`, 44 réussis, 0 échec, 0 erreur, 0 ignoré |
+| `clean verify` avec Surefire et Failsafe | FAIL | Surefire 44/44 PASS; Failsafe 3 erreurs d'initialisation Testcontainers, Docker indisponible dans la session |
+| Rapport JaCoCo | PASS | `work/mission-jacoco.log`, rapport produit |
+| Couverture domaine | PASS | 72/74 lignes, 97,30 % |
+| Couverture application | PASS | 19/22 lignes, 86,36 % |
+| Couverture globale | FAIL | 192/311 lignes, 61,74 % et 87/152 branches, 57,24 %; objectif 80 % non atteint |
+| Docker, PostgreSQL 17, Keycloak 26 et Mailpit réels | NON EXECUTE | Le canal Docker n'a pas été sollicité depuis Codex conformément à la contrainte opérateur; exécution à faire depuis le terminal Windows utilisateur |
+| Mutations administratives, invitations, rôles modifiables, sessions et réconciliation | NON EXECUTE | Les composants restent absents du code vérifié; aucune implémentation spéculative n'a été ajoutée |
+| Angular | NON EXECUTE | Aucun fichier frontend touché |
+
+Cette reprise confirme le socle existant et ne permet pas de déclarer la mission finale. Les limites fonctionnelles et les validations externes restent celles détaillées dans les sections historiques ci-dessous.
+
 # Rapport de validation Access Service — reprise V1
 
 ## Correctif PowerShell et confirmation d’email — 30 novembre 2026
@@ -315,3 +390,93 @@ Sous Windows PowerShell, lancer `docs\validation\Validate-AccessService.ps1` dep
 Dans cette session, les commandes de contrôle incluent `docker info --format '{{.ServerVersion}}'`, `docker compose --profile access config --quiet`, `.\mvnw.cmd clean verify` et `.\mvnw.cmd jacoco:report dependency:analyze-only` avec le JDK existant. Les migrations, tests réels PostgreSQL et scénarios Keycloak sont conditionnés à Docker. Le blocage empêche la validation locale complète et la préparation à la production.
 
 **ACCESS SERVICE PARTIELLEMENT VALIDE.**
+
+## Validation autonome indépendante d'Angular — 3 décembre 2026
+
+Le script `docs/validation/tests/Validate-AccessServiceInteractive.ps1` a été livré pour Windows PowerShell 5.1. Il découvre le fournisseur OIDC, démarre un callback `HttpListener` local, ouvre le navigateur sur Authorization Code Flow avec PKCE S256, vérifie `state`, échange le code avec `code_verifier`, puis conserve le JWT uniquement en mémoire. Il vérifie l'issuer, l'audience `ard-access-service`, l'expiration, le statut/profil/sessions du compte authentifié, les refus anonymes et, en option, la disponibilité Mailpit. Aucun token, secret ou mot de passe n'est écrit dans un fichier ou imprimé.
+
+Commande Windows :
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\Mohamd Amine\Desktop\Ard Al Khair\Ard Al Khair Backend'
+.\docs\validation\tests\Validate-AccessServiceInteractive.ps1 -VerifierMailpit
+```
+
+Le client `ard-frontend` conserve ses contraintes existantes : client public, Authorization Code, PKCE S256, Direct Access Grants désactivé, sans secret. Les opérations destructives (création, désactivation, révocation administrative, protection du dernier administrateur) ne sont pas déclenchées automatiquement par défaut afin de préserver les comptes existants ; elles doivent être exécutées avec des comptes de test dédiés et une confirmation opérateur. Les preuves réelles Keycloak, SMTP/Mailpit, MFA, concurrence PostgreSQL, Outbox et Testcontainers restent à produire depuis Windows avec Docker opérationnel. La validation backend est donc distincte de la validation frontend Angular, qui reste hors périmètre de cette reprise.
+
+Depuis l’environnement Codex du 3 décembre 2026, la découverte OIDC sur `localhost:9090` a été refusée par la sandbox (socket loopback) et Maven n’a pas pu résoudre `repo.maven.apache.org` dans un dépôt local isolé. Le parcours réel doit donc être lancé depuis le terminal Windows autorisé, avec Docker et le cache Maven disponibles.
+
+## Audit UML et correction du 404 — 3 décembre 2026
+
+Le 404 de `Validate-AccessServiceInteractive.ps1` ligne 43 correspondait à `GET /api/v1/accounts/me/status`. Cette route existe dans `ComptesPersonnelsController` et dans OpenAPI. La cause était fonctionnelle : l'utilisateur `agriculteur_test` existait dans Keycloak mais aucune ligne `access_account` ne lui était encore associée dans PostgreSQL. Le script appelle désormais `POST /api/v1/accounts/registration` avant la lecture du statut. L'opération est idempotente et active l'agriculteur lorsque JWT et UserInfo attestent l'email vérifié ; un échec reste bloquant et n'est pas transformé en succès.
+
+Le callback HTTP renvoie maintenant explicitement `ContentEncoding = UTF8`. La matrice UML complète est disponible dans `docs/validation/UML_TRACEABILITY_ACCESS_SERVICE.md`.
+
+L'audit a également constaté que `compose.yml` ne transmettait pas `ACCESS_KEYCLOAK_CLIENT_SECRET` au conteneur. La variable est maintenant obligatoire dans le service `access-service`, sans valeur versionnée. Cela rend réellement disponibles `AdministrationMutationController` et `SessionsController` lorsque le secret est configuré, et fait échouer explicitement la configuration lorsqu'il manque.
+
+Les validations réelles Keycloak/PostgreSQL/Mailpit, les permissions insuffisantes, MFA, le dernier administrateur, Outbox, concurrence et Testcontainers restent à exécuter depuis Windows. Aucun résultat non observé n'est déclaré PASS.
+
+### Procédure Windows PowerShell 5.1 consolidée
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\Mohamd Amine\Desktop\Ard Al Khair\Ard Al Khair Backend'
+$env:JAVA_HOME = "$env:USERPROFILE\.jdks\ms-21.0.11"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+
+if (-not $env:ACCESS_KEYCLOAK_CLIENT_SECRET) {
+    $s = Read-Host 'Secret ard-access-service (saisie masquée)' -AsSecureString
+    $b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)
+    try { $env:ACCESS_KEYCLOAK_CLIENT_SECRET = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($b) }
+    finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b) }
+}
+
+docker compose --profile access config --quiet
+docker compose --profile access up -d --wait --wait-timeout 300 postgres keycloak access-service
+.\mvnw.cmd clean verify
+.\docs\validation\tests\Validate-AccessServiceInteractive.ps1 -VerifierMailpit
+```
+
+La valeur du secret n'est jamais imprimée par cette procédure. Le compte de test doit être dédié ; les opérations d'administration destructives doivent être exécutées dans une base/realm de validation isolés.
+
+## Correction CGLIB — 4 décembre 2026
+
+Les journaux Docker ont identifié `Cannot subclass final class ServiceAdministrationComptes`. La classe portait des méthodes `@Transactional` et était créée par `ConfigurationComptes`; Spring devait donc créer un proxy CGLIB. La correction minimale consiste à retirer uniquement le modificateur `final` de cette classe applicative. Aucun contrôle, annotation transactionnelle, port ou adaptateur n'a été supprimé. Les services personnels et de sessions restent `final` car ils ne portent pas de conseil transactionnel de classe.
+
+`AccessApplicationIT` active maintenant `ACCESS_KEYCLOAK_CLIENT_SECRET` dans le contexte de test et vérifie la présence de `IdentitesKeycloak`, `AdministrationComptes`, `SessionsComptes`, des contrôleurs correspondants, du worker de réconciliation et d'un proxy AOP transactionnel. Ce test nécessite Testcontainers/PostgreSQL réel ; il reste à exécuter depuis Windows.
+
+Le validateur PowerShell protège désormais l'arrêt de `HttpListener` contre `ObjectDisposedException`, conserve le diagnostic HTTP réduit au code de statut et nettoie les variables sensibles en mémoire.
+
+## Correction du contexte Docker Maven — 4 décembre 2026
+
+Le Dockerfile d'Access Service copiait uniquement `services/access-service`. Le POM parent déclarant aussi `services/parcel-service`, Maven échouait avant toute compilation avec `Child module ... does not exist`. Le Dockerfile copie maintenant le répertoire `services` complet, ce qui rend disponibles tous les modules déclarés et les futurs modules ajoutés au réacteur. La compilation reste ciblée par `-pl services/access-service -am`; aucun autre microservice n'est empaqueté par cette image.
+
+Le `.dockerignore` conserve les sources et POM des services et exclut uniquement les sorties `target`, les métadonnées IDE, Git et les fichiers `.env`. La validation `docker compose --profile access config --quiet` est PASS. Le build Docker n'a pas pu être exécuté depuis Codex à cause d'un refus d'accès au verrou local Buildx ; la commande Windows reproductible est fournie ci-dessous.
+
+## Correction compilation des tests — 4 décembre 2026
+
+`AccessApplicationIT` injectait deux ports sous le même nom `administration`. Le champ de mutation est maintenant `administrationComptes` (`AdministrationComptes`) et le champ de lecture `consultationAdministration` (`ConsultationAdministration`). Les appels `roles`, `rechercher` et `compte` ciblent désormais le port de consultation, sans modification des interfaces métier.
+
+Les 19 fichiers Java de tests ont été recensés. La compilation `test-compile` a été lancée avec `-pl services/access-service -am`, mais n'a pas pu atteindre la phase de compilation dans Codex : le dépôt Maven isolé ne contient pas plusieurs dépendances et les dépôts externes sont inaccessibles. Aucun `maven.test.skip` ni suppression de test n'a été utilisé.
+
+## Correction SQL email et cycle de vie Testcontainers — 4 décembre 2026
+
+`CompteRepository.auditDemandeEmailActif` recevait `Instant maintenant` mais construisait l'échéance SQL par `:maintenant + interval '30 minutes'`. PostgreSQL pouvait alors inférer un type `interval` pour l'expression. L'échéance est désormais calculée en Java avec `Instant.plus(Duration.ofMinutes(30))` puis transmise par un paramètre `Instant expiration`, explicitement casté en `timestamptz`. La durée métier de 30 minutes et UTC sont inchangées. La comparaison de confirmation caste également `:emission` en `timestamptz`.
+
+Un test d'intégration vérifie que l'échéance est bien dans la fenêtre de 30 minutes et qu'une demande expirée est refusée. `AccessApplicationIT` porte `@DirtiesContext(AFTER_CLASS)` afin de fermer le scheduler/worker Outbox avant l'arrêt du conteneur PostgreSQL ; aucun mécanisme Outbox de production n'est désactivé.
+
+## Audit Keycloak technique — 4 décembre 2026
+
+Le client `ard-access-service` est bien déclaré confidentiel avec `serviceAccountsEnabled=true`, mais le fichier de realm ne versionne ni son secret effectif ni les rôles `realm-management` du compte de service. Le 401 observé sur `getUserSessions()` ne peut donc pas être déclaré une simple erreur de permission : il faut distinguer secret/client_credentials invalide (401), permission insuffisante (403), sujet absent (404) et indisponibilité réseau. Le script `Test-KeycloakServiceAccount.ps1` réalise ces deux contrôles séparément depuis Windows sans imprimer les données sensibles.
+
+Les appels de sessions Keycloak sont désormais encapsulés dans une erreur technique sécurisée (`KEYCLOAK_ADMIN_UNAUTHORIZED`, `KEYCLOAK_ADMIN_FORBIDDEN`, `KEYCLOAK_IDENTITY_NOT_FOUND`, `KEYCLOAK_UNAVAILABLE` ou `KEYCLOAK_ADMIN_HTTP_ERROR`) rendue en RFC 9457 HTTP 502. Une panne du compte de service n'est plus exposée comme une erreur 401 de l'utilisateur.
+## Clôture technique Keycloak et SMTP — 5 décembre 2026
+
+Le compte de service `ard-access-service` porte temporairement `query-users`, `view-users`, `manage-users`, `view-realm` et le scope `kc-admin-api`, sans rôle interdit. Les lectures de rôles et l'attribution/retrait de `AGRICULTEUR`, `CONSEILLER_AGRICOLE` et `ADMINISTRATEUR` ont réussi sur des comptes de test dédiés. La configuration SMTP locale `mailpit:1025` a livré les actions `VERIFY_EMAIL` et `UPDATE_PASSWORD` dans Mailpit.
+
+La validation Docker/Testcontainers complète reste bloquée depuis Codex par le socket Docker Desktop. Le script `docs/validation/Finalize-AccessService.ps1` collecte désormais les résultats et utilise le dépôt Maven isolé `.maven-codex-repo`.
+
+## Verdict Windows final — 5 décembre 2026
+
+La validation complète Windows a réussi : Java 21, Docker 29.1.2, Compose, build/redéploiement, Actuator, OIDC, Mailpit, `clean verify`, Testcontainers, Flyway et JaCoCo. Les rapports XML archivés indiquent 73 tests Surefire et 13 tests Failsafe, soit 86/86 réussis, sans échec, erreur ou test ignoré. La couverture cumulée de 54 classes est de 97,30 % lignes domaine, 96,84 % application et 83,20 % globale. Les exigences de couverture sont satisfaites.
+
+Les preuves sont archivées dans `docs/validation/evidence/final-20261205-194849`. Les scénarios métier Keycloak, SMTP, rôles, sessions, Outbox et protection du dernier administrateur sont couverts par les tests automatisés et la validation Windows rapportée. Les limitations restantes sont celles d'un environnement local : aucune preuve de production, aucun fournisseur SMTP de production et aucune validation Angular dans ce périmètre.

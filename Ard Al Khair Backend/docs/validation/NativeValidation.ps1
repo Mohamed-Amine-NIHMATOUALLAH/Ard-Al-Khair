@@ -76,6 +76,11 @@ function Get-ValidationNativeDiagnostic {
         'could not find a valid docker environment' = 'Testcontainers ne trouve aucun moteur Docker utilisable.'
         'compilation error' = 'Compilation Maven en echec.'
         'there are test failures' = 'Maven signale au moins un test en echec.'
+        'application run failed|bean creation exception|failed to start bean' = 'Demarrage Spring en echec; consulter les journaux filtres du conteneur.'
+        'flyway|migration|validate failed|schema.*does not match' = 'Migration ou validation de schema Flyway en echec.'
+        'connection refused|connect timed out|unable to acquire jdbc connection' = 'Connexion a une dependance indisponible.'
+        'relation .* does not exist|column .* does not exist' = 'Schema PostgreSQL incomplet ou migration non appliquee.'
+        'access denied|permission denied' = 'Acces refuse par le systeme ou une dependance.'
     }
     foreach ($pattern in $rules.Keys) {
         if ($captured -match $pattern) { return $rules[$pattern] }

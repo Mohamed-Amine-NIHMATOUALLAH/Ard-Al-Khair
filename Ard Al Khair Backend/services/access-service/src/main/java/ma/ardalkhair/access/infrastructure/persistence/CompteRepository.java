@@ -15,6 +15,49 @@ import org.springframework.data.jpa.repository.Query;
 interface CompteRepository extends JpaRepository<CompteEntity, UUID> {
     Optional<CompteEntity> findByIssuerAndKeycloakId(String issuer, String keycloakId);
 
+    @Modifying(clearAutomatically = true)
+    @Query(value = """
+            with nouveau as (
+                insert into access_account (id, issuer, keycloak_id, role, statut, created_at, updated_at, version)
+                values (:id, :issuer, :subject, :role, 'EN_ATTENTE', :maintenant, :maintenant, 0)
+                on conflict (issuer, keycloak_id) do nothing
+                returning id
+            )
+            insert into access_account_audit (actor_id, account_id, action, occurred_at, result, correlation_id)
+            select id, id, 'CREATE_ACCOUNT', :maintenant, 'SUCCESS', :correlation from nouveau
+            """, nativeQuery = true)
+    int createAdministrativeAccount(UUID id, String issuer, String subject, String role, Instant maintenant, UUID correlation);
+
+    @Modifying(clearAutomatically = true)
+    @Query(value = """
+            with modification as (
+                update access_account set statut = :statut, version = version + 1,
+                       updated_at = greatest(updated_at, :maintenant)
+                 where id = :id and statut <> :statut
+                returning id
+            )
+            insert into access_account_audit (actor_id, account_id, action, occurred_at, result, correlation_id)
+            select acteur.id, modification.id, 'CHANGE_STATUS', :maintenant, 'SUCCESS', :correlation
+              from modification cross join access_account acteur
+             where acteur.issuer = :acteurIssuer and acteur.keycloak_id = :acteurSubject
+            """, nativeQuery = true)
+    int updateAdministrativeStatus(UUID id, String statut, Instant maintenant, String acteurIssuer, String acteurSubject, UUID correlation);
+
+    @Modifying(clearAutomatically = true)
+    @Query(value = """
+            with modification as (
+                update access_account set role = :role, version = version + 1,
+                       updated_at = greatest(updated_at, :maintenant)
+                 where id = :id and role <> :role
+                returning id
+            )
+            insert into access_account_audit (actor_id, account_id, action, occurred_at, result, correlation_id)
+            select acteur.id, modification.id, 'CHANGE_ROLE', :maintenant, 'SUCCESS', :correlation
+              from modification cross join access_account acteur
+             where acteur.issuer = :acteurIssuer and acteur.keycloak_id = :acteurSubject
+            """, nativeQuery = true)
+    int updateAdministrativeRole(UUID id, String role, Instant maintenant, String acteurIssuer, String acteurSubject, UUID correlation);
+
     @Query("""
             select c from CompteEntity c
             where (:statut is null or c.statut = :statut)
@@ -35,14 +78,15 @@ interface CompteRepository extends JpaRepository<CompteEntity, UUID> {
                 where i.account_id = actif.id and i.expires_at < :maintenant
             ), intention as (
                 insert into access_email_change_intent (correlation_id, account_id, previous_email, expires_at)
-                select :correlationId, id, :emailActuel, :maintenant + interval '30 minutes' from actif
+                select :correlationId, id, :emailActuel, cast(:expiration as timestamptz) from actif
                 returning account_id
             )
             insert into access_account_audit (actor_id, account_id, action, occurred_at, result, correlation_id)
             select account_id, account_id, 'REQUEST_EMAIL_CHANGE', :maintenant, 'PREPARED', :correlationId
             from intention
             """, nativeQuery = true)
-    int auditDemandeEmailActif(String issuer, String subject, Instant maintenant, UUID correlationId, String emailActuel);
+    int auditDemandeEmailActif(String issuer, String subject, Instant maintenant, Instant expiration,
+                                UUID correlationId, String emailActuel);
 
     @Modifying(clearAutomatically = true)
     @Query(value = """
@@ -56,7 +100,7 @@ interface CompteRepository extends JpaRepository<CompteEntity, UUID> {
                         select 1 from access_email_change_intent i
                         where i.account_id = c.id and i.correlation_id = :correlation
                             and i.expires_at > :maintenant
-                            and i.expires_at - interval '30 minutes' <= :emission
+                            and i.expires_at - interval '30 minutes' <= cast(:emission as timestamptz)
                             and lower(i.previous_email) <> lower(cast(:email as varchar)))
                     and not exists (
                         select 1 from access_account_audit a

@@ -6,6 +6,7 @@ import ma.ardalkhair.access.application.port.in.VersionProfilIncompatible;
 import ma.ardalkhair.access.application.port.in.FournisseurIdentiteIndisponible;
 import ma.ardalkhair.access.application.port.in.ReauthentificationRequise;
 import ma.ardalkhair.access.application.port.in.ConfirmationEmailEnConflit;
+import ma.ardalkhair.access.application.port.in.ErreurKeycloakTechnique;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -45,5 +46,13 @@ class CompteProblemHandler {
     @ExceptionHandler(CompteIntrouvable.class)
     ProblemDetail compteIntrouvable() {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Compte métier introuvable.");
+    }
+
+    @ExceptionHandler(ErreurKeycloakTechnique.class)
+    ProblemDetail erreurKeycloak(ErreurKeycloakTechnique exception) {
+        var probleme = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
+                "Le fournisseur d'identité n'a pas pu traiter l'opération technique.");
+        probleme.setProperty("code", exception.code());
+        return probleme;
     }
 }

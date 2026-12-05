@@ -15,3 +15,6 @@
 | Administration, droits, sessions | Catalogue et conditions de la spécification complémentaire | A VALIDER | A VALIDER |
 
 Les rôles métier dans un JWT ne donnent aucun accès supplémentaire aux API implémentées. Chaque ressource personnelle est rattachée au sujet vérifié côté serveur.
+# Mise à jour de clôture Windows — 5 décembre 2026
+
+Le client technique `ard-access-service` utilise `query-users`, `view-users`, `manage-users`, `view-realm`, le scope `kc-admin-api` et les audiences Admin API nécessaires. Aucun `realm-admin`, `manage-realm`, `manage-clients` ou `impersonation` n'est attribué. Les mutations de comptes, les trois rôles métier et les sessions ont été exercés sur des comptes de test dédiés; les preuves XML sont archivées dans `docs/validation/evidence/final-20261205-194849`.

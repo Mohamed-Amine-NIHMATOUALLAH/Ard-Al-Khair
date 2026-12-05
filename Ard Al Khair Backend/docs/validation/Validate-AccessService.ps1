@@ -14,6 +14,12 @@ try {
     function Invoke-DockerStep {
         param([string]$Label, [string[]]$Arguments)
         $result = Invoke-ValidationNative -FileName 'docker.exe' -NativeArguments $Arguments
+        if ($result.ExitCode -ne 0 -and $Label -eq 'Access Service') {
+            $logs = Invoke-ValidationNative -FileName 'docker.exe' -NativeArguments @('compose','--profile','access','logs','--no-color','--tail','120','access-service')
+            $filtered = Get-ValidationNativeDiagnostic -Stdout $logs.Stdout -Stderr $logs.Stderr
+            Write-Output "Diagnostic filtre Access Service : $filtered"
+            if ($logs.Stdout) { ($logs.Stdout -split "`r?`n" | Where-Object { $_ -match '(?i)(ERROR|WARN|Flyway|migration|exception|failed|refused|does not exist)' } | Select-Object -Last 20) | ForEach-Object { Write-Output (($_ -replace '(?i)(password|secret|token|authorization|bearer)\s*[:=]\s*[^\s,;]+','$1=[redacted]')) } }
+        }
         Assert-ValidationNativeSuccess -Label $Label -Result $result
         Write-Output "$Label : PASS"
     }

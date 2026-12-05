@@ -1,6 +1,7 @@
 package ma.ardalkhair.access.infrastructure.persistence;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -28,7 +29,9 @@ class PreparationChangementEmailJpa implements PreparationChangementEmail {
             throw new ReauthentificationRequise();
         }
         UUID correlation = UUID.randomUUID();
-        if (repository.auditDemandeEmailActif(acteur.issuer(), acteur.subject(), maintenant, correlation, emailActuel) == 0) {
+        Instant expiration = maintenant.plus(Duration.ofMinutes(30));
+        if (repository.auditDemandeEmailActif(acteur.issuer(), acteur.subject(), maintenant, expiration,
+                correlation, emailActuel) == 0) {
             throw new AccesCompteRefuse();
         }
         return correlation;

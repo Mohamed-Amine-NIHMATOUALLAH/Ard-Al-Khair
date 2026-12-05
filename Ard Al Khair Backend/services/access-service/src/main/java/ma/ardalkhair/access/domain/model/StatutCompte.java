@@ -11,7 +11,7 @@ public enum StatutCompte {
             case EN_ATTENTE -> cible == ACTIF;
             case ACTIF -> cible == BLOQUE || cible == DESACTIVE;
             case BLOQUE -> cible == ACTIF || cible == DESACTIVE;
-            case DESACTIVE -> false;
+            case DESACTIVE -> cible == ACTIF;
         };
     }
 }

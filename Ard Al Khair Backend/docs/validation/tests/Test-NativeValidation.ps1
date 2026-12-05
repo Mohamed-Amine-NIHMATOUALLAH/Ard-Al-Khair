@@ -40,6 +40,13 @@ if ($message -match 'fixture-secret|fixture\.token\.secret') { throw 'Donnee sen
 Write-Output 'PASS code non nul, diagnostic et absence de secret'
 Assert-Equal 'Stop' ([string]$ErrorActionPreference) 'preference apres echec'
 
+$backendRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$dockerfile = Get-Content -Raw (Join-Path $backendRoot 'services\access-service\Dockerfile')
+$compose = Get-Content -Raw (Join-Path $backendRoot 'compose.yml')
+if ($compose -notmatch '(?s)access-service:.*?healthcheck:.*?wget') { throw 'Le healthcheck Access Service ne correspond pas au runtime.' }
+if ($dockerfile -notmatch '(?m)apt-get install -y --no-install-recommends wget') { throw 'Le runtime Access Service n installe pas wget requis par le healthcheck.' }
+Write-Output 'PASS healthcheck Access Service et dependance wget'
+
 $argument = 'C:\Dossier avec espaces\ "exemple" \'
 $spaced = Invoke-Fixture -Mode argument -Argument $argument
 Assert-ValidationNativeSuccess -Label 'argument' -Result $spaced

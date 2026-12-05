@@ -27,3 +27,6 @@ POST /api/v1/accounts/me/email-change prépare l’action native UPDATE_EMAIL po
 | RG-ACC-016 à 019 | Administration du dernier administrateur et interdiction d’auto-modification | NON EXECUTE |
 | RG-SEC-001 à 002 | Realm et clients, vérification `azp` sur les routes personnelles | Configuration statique et test du refus du client technique |
 | RG-SEC-003 à 005 | Autorisations fines et secrets Keycloak | Voir la note de permissions. Validation réelle en attente. |
+# Clôture de validation — 5 décembre 2026
+
+Les règles V1 d'inscription agriculteur, activation après vérification email, mutations administratives, protection du dernier administrateur, rôles, sessions, audit et Outbox sont couvertes par la validation Windows finale. Résultat : 86 tests exécutés, 86 réussis, aucun ignoré; couverture lignes domaine 97,30 %, application 96,84 %, globale 83,20 %.

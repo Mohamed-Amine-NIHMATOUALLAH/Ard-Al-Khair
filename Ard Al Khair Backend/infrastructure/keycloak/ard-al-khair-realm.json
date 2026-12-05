@@ -4,6 +4,14 @@
   "registrationAllowed": true,
   "verifyEmail": true,
   "resetPasswordAllowed": true,
+  "smtpServer": {
+    "host": "mailpit",
+    "port": "1025",
+    "from": "noreply@ard.example.test",
+    "ssl": "false",
+    "starttls": "false",
+    "auth": "false"
+  },
   "duplicateEmailsAllowed": false,
   "defaultSignatureAlgorithm": "RS256",
   "accessTokenLifespan": 300,

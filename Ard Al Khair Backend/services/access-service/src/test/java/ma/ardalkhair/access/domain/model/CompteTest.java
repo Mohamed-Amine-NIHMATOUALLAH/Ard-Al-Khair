@@ -36,8 +36,9 @@ class CompteTest {
         assertThat(desactive.role()).isEqualTo(compte.role());
         assertThat(desactive.creeLe()).isEqualTo(maintenant);
         assertThat(desactive.modifieLe()).isEqualTo(maintenant.plusSeconds(4));
-        assertThatThrownBy(() -> desactive.changerStatut(StatutCompte.ACTIF, maintenant.plusSeconds(5)))
-                .isInstanceOf(TransitionCompteInvalide.class);
+        var reactive = desactive.changerStatut(StatutCompte.ACTIF, maintenant.plusSeconds(5));
+        assertThat(reactive.estActif()).isTrue();
+        assertThat(reactive.version()).isEqualTo(desactive.version());
     }
 
     @ParameterizedTest

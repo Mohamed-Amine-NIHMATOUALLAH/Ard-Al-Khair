@@ -15,6 +15,13 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.context.ApplicationContext;
+import org.springframework.aop.support.AopUtils;
+import ma.ardalkhair.access.application.port.in.AdministrationComptes;
+import ma.ardalkhair.access.application.port.in.SessionsComptes;
+import ma.ardalkhair.access.application.port.out.IdentitesKeycloak;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -23,6 +30,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
 @ActiveProfiles("test")
+@TestPropertySource(properties = "ACCESS_KEYCLOAK_CLIENT_SECRET=test-context-secret")
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class AccessApplicationIT {
 
@@ -35,6 +44,29 @@ class AccessApplicationIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    ApplicationContext applicationContext;
+
+    @Autowired
+    AdministrationComptes administrationComptes;
+
+    @Autowired
+    SessionsComptes sessions;
+
+    @Autowired
+    IdentitesKeycloak identitesKeycloak;
+
+    @Test
+    void buildsKeycloakEnabledAdministrativeAndSessionGraph() {
+        assertThat(identitesKeycloak).isNotNull();
+        assertThat(administrationComptes).isNotNull();
+        assertThat(sessions).isNotNull();
+        assertThat(applicationContext.getBean("reconciliationWorker")).isNotNull();
+        assertThat(AopUtils.isAopProxy(administrationComptes)).isTrue();
+        assertThat(applicationContext.getBean("administrationMutationController")).isNotNull();
+        assertThat(applicationContext.getBean("sessionsController")).isNotNull();
+    }
 
     @Autowired
     ComptesPersonnels comptes;
@@ -98,7 +130,7 @@ class AccessApplicationIT {
     }
 
     @Autowired
-    ma.ardalkhair.access.application.port.in.ConsultationAdministration administration;
+    ma.ardalkhair.access.application.port.in.ConsultationAdministration consultationAdministration;
 
     @Autowired
     ma.ardalkhair.access.application.port.in.PreparationChangementEmail changementEmail;
@@ -107,17 +139,17 @@ class AccessApplicationIT {
     void controleLaLectureAdministrativeAvecLeRoleCourantEtSesFiltres() {
         var identite = new IdentiteKeycloak("https://issuer.example.test", "admin-read");
         var acteur = comptes.inscrireAgriculteur(identite, true);
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> administration.roles(identite))
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> consultationAdministration.roles(identite))
                 .isInstanceOf(ma.ardalkhair.access.application.port.in.AccesCompteRefuse.class);
         jdbc.update("update access_account set role = 'ADMINISTRATEUR', nom = 'Test%V1' where id = ?", acteur.id());
-        assertThat(administration.rechercher(identite, 0, 10, StatutCompte.ACTIF,
+        assertThat(consultationAdministration.rechercher(identite, 0, 10, StatutCompte.ACTIF,
                 Role.ADMINISTRATEUR, "%V1").comptes()).extracting(
                 ma.ardalkhair.access.application.port.in.ConsultationAdministration.Ligne::id).containsExactly(acteur.id());
-        assertThat(administration.compte(identite, acteur.id()).role()).isEqualTo(Role.ADMINISTRATEUR);
+        assertThat(consultationAdministration.compte(identite, acteur.id()).role()).isEqualTo(Role.ADMINISTRATEUR);
         var reserve = comptes.inscrireAgriculteur(new IdentiteKeycloak(identite.issuer(), "reserve-admin"), true);
         jdbc.update("update access_account set role = 'ADMINISTRATEUR' where id = ?", reserve.id());
         jdbc.update("update access_account set statut = 'BLOQUE' where id = ?", acteur.id());
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> administration.compte(identite, acteur.id()))
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> consultationAdministration.compte(identite, acteur.id()))
                 .isInstanceOf(ma.ardalkhair.access.application.port.in.AccesCompteRefuse.class);
     }
 
@@ -184,6 +216,24 @@ class AccessApplicationIT {
                 select count(*) from access_account_audit
                 where account_id = ? and action = 'CONFIRM_EMAIL_CHANGE'
                 """, Long.class, compte.id())).isEqualTo(1L);
+    }
+
+    @Test
+    void expireUneDemandeEmailApresTrenteMinutesEtRefuseSaConfirmation() {
+        var identite = new IdentiteKeycloak("https://issuer.example.test", "expired-email-change");
+        var compte = comptes.inscrireAgriculteur(identite, true);
+        var authentification = java.time.Instant.now().minusSeconds(5);
+        var correlation = changementEmail.preparer(identite, authentification, "initial@example.test");
+        assertThat(jdbc.queryForObject("""
+                select expires_at > now() and expires_at <= now() + interval '30 minutes' + interval '2 seconds'
+                from access_email_change_intent where correlation_id = ?
+                """, Boolean.class, correlation)).isTrue();
+        jdbc.update("update access_email_change_intent set expires_at = now() - interval '1 second' where correlation_id = ?",
+                correlation);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> confirmationEmail.confirmer(
+                identite, correlation, compte.version(), "expired@example.test",
+                java.time.Instant.now(), authentification))
+                .isInstanceOf(ma.ardalkhair.access.application.port.in.ConfirmationEmailEnConflit.class);
     }
 
     private boolean tenterConfirmation(ma.ardalkhair.access.domain.model.Compte compte, java.util.UUID correlation,
