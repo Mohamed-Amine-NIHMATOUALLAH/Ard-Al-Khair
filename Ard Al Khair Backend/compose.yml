@@ -6,6 +6,8 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Définir POSTGRES_ADMIN_PASSWORD}
       ACCESS_DB_PASSWORD: ${ACCESS_DB_PASSWORD:?Définir ACCESS_DB_PASSWORD}
+      PARCEL_DB_PASSWORD: ${PARCEL_DB_PASSWORD:?Définir PARCEL_DB_PASSWORD}
+      SENSOR_DB_PASSWORD: ${SENSOR_DB_PASSWORD:?Définir SENSOR_DB_PASSWORD}
       KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Définir KEYCLOAK_DB_PASSWORD}
     ports:
       - "127.0.0.1:5432:5432"
@@ -83,6 +85,56 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+    networks: [backend]
+
+  parcel-service:
+    profiles: [parcel]
+    build:
+      context: .
+      dockerfile: services/parcel-service/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      PARCEL_DB_PASSWORD: ${PARCEL_DB_PASSWORD:?Définir PARCEL_DB_PASSWORD}
+      PARCEL_OIDC_ISSUER: http://localhost:9090/realms/ard-al-khair
+      PARCEL_OIDC_JWKS: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
+      JAVA_TOOL_OPTIONS: -Duser.timezone=UTC
+    ports:
+      - "127.0.0.1:8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+    networks: [backend]
+
+  sensor-service:
+    profiles: [sensor]
+    build:
+      context: .
+      dockerfile: services/sensor-service/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SENSOR_DB_PASSWORD: ${SENSOR_DB_PASSWORD:?Définir SENSOR_DB_PASSWORD}
+      SENSOR_OIDC_ISSUER: http://localhost:9090/realms/ard-al-khair
+      SENSOR_OIDC_JWKS: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
+      JAVA_TOOL_OPTIONS: -Duser.timezone=UTC
+    ports:
+      - "127.0.0.1:8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8083/actuator/health"]
       interval: 5s
       timeout: 4s
       retries: 30

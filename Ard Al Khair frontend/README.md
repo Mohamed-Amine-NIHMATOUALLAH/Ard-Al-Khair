@@ -22,6 +22,10 @@ Ouvrir `http://localhost:4200`. Pour compiler le projet avec la configuration de
 
 ## Intégration Spring Boot
 
-Les valeurs de démonstration vivent dans les fichiers `*-data.ts`. Les futurs adaptateurs HTTP pourront transformer les DTO Spring Boot en modèles d’interface. Les filtres et actions s’exécutent actuellement côté navigateur. La planification, les historiques et le diagnostic utilisent des données d’exemple. L’image importée pour le diagnostic reste dans le navigateur.
+Les valeurs de démonstration vivent dans les fichiers `*-data.ts`. Les filtres et actions des écrans non raccordés s’exécutent côté navigateur. La planification, les historiques et le diagnostic utilisent des données d’exemple. L’image importée pour le diagnostic reste dans le navigateur.
+
+### Parcel Service
+
+La fiche **Ferme Al Atlas** est raccordée au CRUD du `parcel-service` : elle charge, crée, modifie et supprime les parcelles via `GET`, `POST`, `PUT` et `DELETE /api/v1/parcels`. Le service est protégé par Keycloak : le bouton de connexion utilise Authorization Code + PKCE du client `ard-frontend`. L’API est appelée via `/api` : proxy Angular en développement et reverse proxy Nginx dans Compose. Pour démarrer toute la pile, utiliser `docker compose --profile parcel up --build --wait` depuis la racine, avec l’environnement backend configuré. Les écrans cartographiques secondaires, diagnostics et cultures restent des données de démonstration.
 
 

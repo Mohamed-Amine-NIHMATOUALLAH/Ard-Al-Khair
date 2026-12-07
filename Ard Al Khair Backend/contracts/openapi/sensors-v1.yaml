@@ -1,0 +1,17 @@
+openapi: 3.1.0
+info: { title: Sensor Service API, version: 1.0.0 }
+servers: [{ url: http://localhost:8083 }]
+security: [{ bearerAuth: [] }]
+paths:
+  /api/v1/sensors:
+    get: { summary: Lister les capteurs du propriétaire connecté, responses: {'200': {description: Liste des capteurs}} }
+    post: { summary: Créer un capteur, responses: {'201': {description: Capteur créé}, '400': {description: Données invalides}} }
+  /api/v1/sensors/{id}:
+    get: { summary: Consulter un capteur, responses: {'200': {description: Capteur trouvé}, '404': {description: Introuvable}} }
+    put: { summary: Modifier un capteur avec sa version, responses: {'200': {description: Capteur modifié}, '409': {description: Conflit de version}} }
+    delete: { summary: Supprimer un capteur, responses: {'204': {description: Supprimé}} }
+  /api/v1/sensors/{id}/measurements:
+    get: { summary: Lister les mesures du capteur, responses: {'200': {description: Mesures}} }
+    post: { summary: Enregistrer une mesure, responses: {'201': {description: Mesure créée}} }
+components:
+  securitySchemes: { bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT } }

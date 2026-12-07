@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/ard_parcel_db
+    username: ard_parcel_user
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9090/realms/ard-al-khair
+          jwk-set-uri: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

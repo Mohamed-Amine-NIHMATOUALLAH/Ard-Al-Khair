@@ -57,3 +57,5 @@ _authinfo
 /Ard Al Khair Backend/docs/validation/evidence/
 *.exec
 
+# macOS
+.DS_Store

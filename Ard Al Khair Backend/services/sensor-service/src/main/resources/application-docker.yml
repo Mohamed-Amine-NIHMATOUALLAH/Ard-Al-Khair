@@ -1,0 +1,6 @@
+spring.datasource.url: jdbc:postgresql://postgres:5432/ard_sensor_db
+spring.datasource.username: ard_sensor_user
+spring.security.oauth2.resourceserver.jwt.issuer-uri: http://localhost:9090/realms/ard-al-khair
+spring.security.oauth2.resourceserver.jwt.jwk-set-uri: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
+springdoc.api-docs.enabled: true
+springdoc.swagger-ui.enabled: true

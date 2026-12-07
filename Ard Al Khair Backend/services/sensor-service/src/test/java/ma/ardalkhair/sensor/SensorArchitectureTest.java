@@ -1,0 +1,3 @@
+package ma.ardalkhair.sensor;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses; import com.tngtech.archunit.junit.*; import com.tngtech.archunit.lang.ArchRule;
+@AnalyzeClasses(packages="ma.ardalkhair.sensor") class SensorArchitectureTest { @ArchTest static final ArchRule domaineIndependant=noClasses().that().resideInAPackage("..domain..").should().dependOnClassesThat().resideInAnyPackage("org.springframework..","jakarta.persistence.."); @ArchTest static final ArchRule presentationSansJpa=noClasses().that().resideInAPackage("..presentation..").should().dependOnClassesThat().resideInAPackage("..infrastructure.persistence.."); }

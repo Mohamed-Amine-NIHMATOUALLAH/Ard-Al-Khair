@@ -12,6 +12,8 @@
     <packaging>pom</packaging>
     <modules>
         <module>services/access-service</module>
+        <module>services/parcel-service</module>
+        <module>services/sensor-service</module>
     </modules>
     <properties>
         <java.version>21</java.version>

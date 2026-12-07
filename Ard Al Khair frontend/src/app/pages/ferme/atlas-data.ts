@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-export interface AtlasPlot { code:string; hectares:number; crop:string; state:string; icon:string }
+export interface AtlasPlot { code:string; hectares:number; crop:string; state:string; icon:string; remoteId?:string; version?:number; name?:string; localisation?:string }
 export const cropShares = [
   {crop:'Olivier',ha:40,color:'#26980b'}, {crop:'Blé tendre',ha:30,color:'#ffbd00'},
   {crop:'Vigne',ha:18,color:'#b856dc'}, {crop:'Oranger',ha:12.5,color:'#ff9800'},
