@@ -113,3 +113,8 @@ export const mapZones: MapZone[] = [
     "points": "643,291 662,275 681,264 702,258 729,256 745,259 682,362"
   }
 ];
+
+// Only identified illustrative fields and the bounded central field can be assigned.
+export function assignable(zone: MapZone): boolean {
+  return Boolean(zone.code) || zone.key === 'centre-ouest';
+}

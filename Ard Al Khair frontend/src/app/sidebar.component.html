@@ -1,0 +1,37 @@
+    @if(ui.drawerOpen()){<button class="drawer-close" (click)="ui.closeDrawer()" [attr.aria-label]="ui.label('Fermer')">×</button>}
+    <a class="logo" routerLink="/tableau-de-bord">
+      @if(ui.rail()){
+        <svg class="logo-symbol" viewBox="6 14 59 54" role="img" aria-label="ARD AL KHAIR">
+          <image href="assets/images/dashboard/logo.png" width="204" height="71"/>
+        </svg>
+      } @else {<img src="assets/images/dashboard/logo.png" alt="ARD AL KHAIR">}
+    </a>
+    <nav [attr.aria-label]="ui.label('Navigation principale')" id="dashboard-nav" (scroll)="ui.hint.set(null)">
+      @for(item of ui.dashboardNav;track item.icon) {
+            <div class="nav-group">
+              <div class="dashboard-nav-row" [class.here]="ui.activeIcon()===item.icon"
+                   (pointerleave)="ui.hint.set(null)" (focusout)="ui.hint.set(null)">
+                @if(ui.rail() && item.children.length){
+                  <button class="rail-action" #trigger (pointerenter)="ui.showHint(trigger,ui.label(item.title))" (focus)="ui.showHint(trigger,ui.label(item.title))"
+                          (click)="ui.expandGroup(item.icon)" [attr.aria-label]="ui.label(item.title)" aria-expanded="false" [attr.aria-controls]="'sub-'+item.icon">
+                    <img [src]="'assets/images/dashboard/nav-'+item.icon+'.png'" alt="">
+                  </button>
+                } @else {
+                  <a #link [routerLink]="['/',item.route]" [attr.aria-current]="ui.current()?.slug===item.route?'page':null" (pointerenter)="ui.showHint(link,ui.label(item.title))" (focus)="ui.showHint(link,ui.label(item.title))">
+                    <img [src]="'assets/images/dashboard/nav-'+item.icon+'.png'" alt="">{{ui.label(item.title)}}
+                  </a>
+                  @if(item.children.length){
+                    <button class="sub-toggle" [id]="'toggle-'+item.icon" [attr.aria-controls]="'sub-'+item.icon"
+                            [attr.aria-expanded]="ui.dashboardGroup()===item.icon" [attr.aria-label]="ui.label('Sous-menu')+' '+ui.label(item.title)"
+                            (click)="ui.dashboardGroup.set(ui.dashboardGroup()===item.icon?'':item.icon)"><app-icon name="Chevron"/></button>
+                  }
+                }
+              </div>
+              @if(item.children.length){
+                <div class="submenu" [class.open]="ui.dashboardGroup()===item.icon && !ui.rail()" [id]="'sub-'+item.icon" [inert]="ui.dashboardGroup()!==item.icon || ui.rail()">
+                  <div><ul>@for(slug of item.children;track slug){<li><a [class.selected]="ui.current()?.slug===slug" [attr.aria-current]="ui.current()?.slug===slug?'page':null" [routerLink]="['/',slug]">{{ui.label(ui.findPage(slug)?.label)}}</a></li>}</ul></div>
+                </div>
+              }
+            </div>
+      }
+    </nav>

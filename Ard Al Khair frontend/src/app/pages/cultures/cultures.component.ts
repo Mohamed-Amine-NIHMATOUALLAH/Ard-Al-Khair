@@ -1,12 +1,14 @@
+import { StandardSelectDirective } from '../../standard-select.directive';
+import { LocalizePipe } from '../../localize.pipe';
 import { Component,ElementRef,computed,inject,signal,viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AtlasRecords } from '../ferme/atlas-data';
 import { FarmDirectory } from '../exploitations/farm-data';
 import { calendarBands,CropAssignment,CropRegister,plannedActions,species } from './crop-register';
 import { CropSummaryComponent } from './crop-summary.component';
 
-@Component({standalone:true,imports:[FormsModule,RouterLink,CropSummaryComponent],templateUrl:'./cultures.component.html',styleUrl:'./cultures.component.scss'})
+@Component({standalone:true,imports:[StandardSelectDirective,LocalizePipe,FormsModule,RouterLink,CropSummaryComponent],templateUrl:'./cultures.component.html',styleUrl:'./cultures.component.scss'})
 export class CulturesComponent {
  readonly register=inject(CropRegister);
  readonly directory=inject(FarmDirectory);
@@ -21,6 +23,11 @@ export class CulturesComponent {
  readonly states=['Saine','À surveiller','À risque'];
  readonly stages=['Croissance','Production','Développement','Floraison','Maturation','Récolte'];
  readonly filters=signal({farmId:'',plotCode:'',speciesId:'',state:''});
+ private readonly params=inject(ActivatedRoute).snapshot.queryParamMap;
+ ngOnInit(){
+   const farmId=this.params.get('exploitation'),plotCode=this.params.get('parcelle');
+   if(farmId==='atlas' && this.records.plots().some(p=>p.code===plotCode))this.filters.update(f=>({...f,farmId,plotCode:plotCode!}));
+ }
  readonly fields=[{key:'farmId',label:'Exploitation',image:'farm'},{key:'plotCode',label:'Parcelle',image:'plot'},{key:'speciesId',label:'Culture',image:'crop'},{key:'state',label:'État',image:'state'}] as const;
  readonly activeRows=computed(()=>this.register.rows().filter(r=>this.directory.farms().some(f=>f.id===r.farmId)&&this.records.plots().some(p=>p.code===r.plotCode)));
  readonly visible=computed(()=>this.activeRows().filter(r=>{
@@ -45,17 +52,18 @@ export class CulturesComponent {
  count(id:string){return new Set(this.visible().filter(r=>r.speciesId===id).map(r=>r.plotCode)).size;}
  image(id:string,big=false){return ['wheat','olive','grapes','active'].includes(id)?this.assets+id+(big?'':'-row')+'.png':'assets/images/ferme-al-atlas/'+id+'.png';}
  dateLabel(iso:string){if(!iso)return 'Indisponible';return new Intl.DateTimeFormat('fr-FR',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(iso+'T12:00:00'));}
+ scopedRows(){return this.activeRows().filter(r=>!this.filters().farmId||r.farmId===this.filters().farmId);}
  options(key:keyof ReturnType<typeof this.filters>){
   if(key==='farmId')return this.directory.farms().map(f=>[f.id,f.name]);
-  if(key==='plotCode')return this.filters().farmId && this.filters().farmId!=='atlas'?[]:this.records.plots().map(p=>[p.code,p.code]);
-  if(key==='speciesId')return species.map(s=>[s.id,s.name]);
-  return this.states.map(s=>[s,s]);
+  if(key==='plotCode')return (this.filters().farmId && this.filters().farmId!=='atlas'?[]:this.records.plots().map(p=>p.code)).map(code=>[code,code]);
+  if(key==='speciesId')return [...new Set(this.scopedRows().map(r=>r.speciesId))].map(id=>[id,this.name(id)]);
+  return [...new Set(this.scopedRows().map(r=>r.state))].map(s=>[s,s]);
  }
- filter(key:keyof ReturnType<typeof this.filters>,value:string){this.filters.update(f=>({...f,...(key==='farmId'?{plotCode:''}:{}),[key]:value}));}
+ filter(key:keyof ReturnType<typeof this.filters>,value:string){this.filters.update(f=>({...f,...(key==='farmId'?{plotCode:'',speciesId:'',state:''}:{}),[key]:value}));}
  reset(){this.filters.set({farmId:'',plotCode:'',speciesId:'',state:''});this.register.query.set('');}
  shift(n:number){this.month.update(m=>m+n);}
  open(mode:ReturnType<typeof this.mode>,record?:CropAssignment,note=''){
-  this.mode.set(mode);this.draft=record?{...record}:this.blank();this.message='';this.note=note;this.modal().nativeElement.showModal();
+  this.mode.set(mode);this.draft=record?{...record}:{...this.blank(),plotCode:this.filters().plotCode};this.message='';this.note=note;this.modal().nativeElement.showModal();
  }
  phase(speciesId:string,label:string){this.open('phase',this.visible().find(r=>r.speciesId===speciesId),label);}
  close(){this.modal().nativeElement.close();}
@@ -65,10 +73,11 @@ export class CulturesComponent {
   const r=this.draft;
   if(!this.directory.farms().some(f=>f.id===r.farmId)||r.farmId!=='atlas'||!this.records.plots().some(p=>p.code===r.plotCode)||!species.some(s=>s.id===r.speciesId)||!r.planted||Number.isNaN(Date.parse(r.planted))||!this.stages.includes(r.stage)||!this.states.includes(r.state)){this.message='Renseignez la parcelle, la culture, la date, le stade et l’état.';return;}
   if(this.register.rows().some(other=>other.id!==r.id&&other.farmId===r.farmId&&other.plotCode===r.plotCode)){this.message='Cette parcelle possède déjà une affectation active.';return;}
-  if(this.records.plots().find(p=>p.code===r.plotCode)?.crop!==this.name(r.speciesId)){this.message='La culture doit correspondre à la culture actuelle de la parcelle.';return;}
-  const prior=this.register.rows().find(row=>row.id===r.id);
-  this.register.save({...r,id:r.id||crypto.randomUUID(),variety:prior?.plotCode===r.plotCode&&prior?.speciesId===r.speciesId?prior.variety:null});this.close();
+  const plot=this.records.plots().find(p=>p.code===r.plotCode)!;
+  if(plot.crop==='Indisponible'){
+    this.records.plots.update(rows=>rows.map(p=>p.code===plot.code?{...p,crop:this.name(r.speciesId),icon:r.speciesId}:p));
+  }else if(plot.crop!==this.name(r.speciesId)){this.message='La culture doit correspondre à la culture actuelle de la parcelle.';return;}
+
+  this.register.save({...r,id:r.id||crypto.randomUUID(),variety:r.variety?.trim()||null});this.close();
  }
 }
-
-

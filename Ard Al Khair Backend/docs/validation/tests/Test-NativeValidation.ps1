@@ -40,7 +40,7 @@ if ($message -match 'fixture-secret|fixture\.token\.secret') { throw 'Donnee sen
 Write-Output 'PASS code non nul, diagnostic et absence de secret'
 Assert-Equal 'Stop' ([string]$ErrorActionPreference) 'preference apres echec'
 
-$backendRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$backendRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $dockerfile = Get-Content -Raw (Join-Path $backendRoot 'services\access-service\Dockerfile')
 $compose = Get-Content -Raw (Join-Path $backendRoot 'compose.yml')
 if ($compose -notmatch '(?s)access-service:.*?healthcheck:.*?wget') { throw 'Le healthcheck Access Service ne correspond pas au runtime.' }

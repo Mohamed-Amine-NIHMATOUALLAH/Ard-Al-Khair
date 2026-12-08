@@ -1,0 +1,4 @@
+@mixin shell($green:#005d12){display:flex;align-items:center;gap:7px;border:1px solid #e3ebe4;border-radius:7px;padding-left:10px;background:white;color:$green}
+@mixin field($green:#005d12){width:100%;border:0;padding:8px 5px;background:transparent;color:#26392d;font-weight:600}
+@mixin action($green:#005d12){border:1px solid #d8e9db;background:#fff;color:#175928;border-radius:6px;padding:8px 12px;font-weight:650;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-align:center}
+@mixin action-hover($green:#005d12){background:#e8f6e8}

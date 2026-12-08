@@ -1,3 +1,4 @@
+@use '../../parcelles/module-controls' as controls;
 :host{display:block;min-height:calc(100dvh - 69px);background:linear-gradient(120deg,#fff,#fafafa);color:#10121c;font:600 18px/1.2 'Arial Narrow','Barlow Semi Condensed',sans-serif}
 .cultures{padding:13px 16px 35px 22px}nav,header,.filters label,.summaries,h2,.with-icon,.buttons,.period,.heading,.tasks button,.calrow>b{display:flex;align-items:center}nav{gap:13px;height:28px;font-size:16px}nav img{width:24px}header{height:115px;gap:19px}header>img{width:60px}h1{font:700 35px/37px Calibri,sans-serif;letter-spacing:-.8px}header p{font-size:19px}.add{margin-left:auto;background:linear-gradient(105deg,#005216,#006117);color:white;border:0;border-radius:12px;height:48px;padding:0 23px;font-size:19px}.add span{margin-right:9px;font:26px Arial;vertical-align:middle}.filters,.summaries{display:grid;grid-template-columns:334fr 304fr 318fr 328fr;gap:20px}.filters label{min-width:0;height:48px;padding:0 16px;gap:14px;border:1px solid #d9dce1;border-radius:11px;background:#fff;box-shadow:0 1px 3px #2221}.filters img{width:32px}.filters select{background:transparent;border:0;min-width:0;flex:1;font-weight:700;color:inherit}.summaries{grid-template-columns:318fr 318fr 318fr 328fr;margin:23px 0 24px;gap:21px}
 article{min-width:0;border:1px solid #efeeec;background:white;box-shadow:0 4px 9px #35251612,0 1px 3px #271d1816;border-radius:13px}article h2{font:700 22px/1.2 'Arial Narrow',sans-serif;letter-spacing:-.55px;gap:10px}h2 img{height:34px;object-fit:contain}.list{padding:0 14px 17px}.list h2{height:49px}.list h2 span{margin-left:-4px}.scroll{width:100%;overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:17px;white-space:nowrap}th{height:38px;background:#f5f4f4}td{height:46px;border-bottom:1px solid #eae9e9}th,td{text-align:center;padding:0 5px}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th:first-child{padding-left:22px}.with-icon{gap:10px}.with-icon img{width:30px;height:33px;object-fit:contain}td:nth-child(6) .with-icon{justify-content:center}.pill{display:inline-block;padding:4px 14px;line-height:20px;border-radius:10px;background:#d5fbb1;color:#194515}.warn{background:#fff198;color:#a5560c}.risk{background:#ffd2d2;color:#a02020}.buttons{justify-content:center;gap:14px}.buttons button,.period button{background:none;border:0;padding:1px}.buttons img{height:26px}
@@ -20,3 +21,8 @@ dialog{width:min(420px,95vw);border:1px solid #dce2db;border-radius:14px;padding
   .list th:nth-child(5),.list td:nth-child(5){padding-left:30px}
   .tasks h2{height:60px}
 }
+
+@include controls.filters(".filters");
+
+:host { @include controls.menu; }
+@supports(appearance:base-select){:host :is(.toolbar,.filters) label select{appearance:base-select}}

@@ -1,3 +1,7 @@
+import { StandardSelectDirective } from '../../standard-select.directive';
+import { SoilFormComponent } from '../ferme/soil-form.component';
+import { currentSoil, emptySoil, textures, drainages, measures, origins, soilHistory, soilError } from '../ferme/soil';
+import { LocalizePipe } from '../../localize.pipe';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -6,7 +10,7 @@ import { AtlasRecords } from '../ferme/atlas-data';
 import { FarmDirectory, regionLabel } from '../exploitations/farm-data';
 import { DetailMapComponent } from './detail-map.component';
 
-@Component({standalone:true,imports:[FormsModule,RouterLink,DetailMapComponent],templateUrl:'./parcelle.component.html',styleUrl:'./parcelle.component.scss'})
+@Component({standalone:true,imports:[StandardSelectDirective,SoilFormComponent,LocalizePipe,FormsModule,RouterLink,DetailMapComponent],templateUrl:'./parcelle.component.html',styleUrl:'./parcelle.component.scss'})
 export class ParcelleComponent {
   private readonly records=inject(AtlasRecords);
   private readonly directory=inject(FarmDirectory);
@@ -25,7 +29,17 @@ export class ParcelleComponent {
   readonly icons=['','meta-crop','meta-area','calendar'];
   readonly infoIcons=['code','area','farm','location','date','status'];
   readonly soilIcons=['type','ph','organic','drainage','slope','irrigation'];
-  readonly soil=(this.screen.panels[3].rows??[]).map(([name,value])=>[name,value.replace(/(\d),(\d)/,'$1.$2')]);
+  draftSoil=emptySoil();
+  readonly soilError=soilError;
+  get soil(){
+    const s=currentSoil(this.plot());
+    const rows:string[][]=[['Type de sol',textures[s.texture]],['pH',s.ph?.toString()??'Non déterminé'],['Matière organique',s.organic===null?'Non déterminé':s.organic+' %'],['Drainage',drainages[s.drainage]],...(this.screen.panels[3].rows??[]).slice(4)];
+    for(const f of measures)if(f.key!=='ph' && f.key!=='organic' && s[f.key]!==null)rows.push([f.label,String(s[f.key])]);
+    rows.push(['Provenance',origins[s.origin]]);
+    if(s.date)rows.push(['Date de mesure',s.date]);
+    if(s.method)rows.push(['Méthode de mesure',s.method]);
+    return rows;
+  }
   draftArea=0;
   draftState='';
   get area(){return this.plot()?.hectares.toFixed(1)+' ha';}
@@ -39,15 +53,15 @@ export class ParcelleComponent {
     return [['Culture',this.plot()?.crop??'Indisponible'],...orchard.slice(1,4),['Densité de plantation','200 arbres/ha'],['État de la culture',this.plot()?.state??'Indisponible']];
   }
   open(action:'edit'|'archive'|'restore'|'demo'){
-    this.menu.set(false);this.action.set(action);this.draftArea=this.plot()?.hectares??0;this.draftState=this.plot()?.state??'Saine';this.modal().nativeElement.showModal();
+    this.menu.set(false);this.action.set(action);this.draftSoil={...currentSoil(this.plot())};this.draftArea=this.plot()?.hectares??0;this.draftState=this.plot()?.state??'Saine';this.modal().nativeElement.showModal();
   }
   close(){this.modal().nativeElement.close();}
   apply(){
     const record=this.plot();if(!record)return;
     switch(this.action()){
       case 'edit':
-        if(!Number.isFinite(this.draftArea)||this.draftArea<=0)return;
-        this.records.plots.update(rows=>rows.map(p=>p.code===record.code?{...p,hectares:this.draftArea,state:this.draftState}:p));break;
+        if(soilError(this.draftSoil)||!Number.isFinite(this.draftArea)||this.draftArea<=0)return;
+        this.records.plots.update(rows=>rows.map(p=>p.code===record.code?{...p,soilHistory:soilHistory(p,this.draftSoil),hectares:this.draftArea,state:this.draftState}:p));break;
       case 'archive':
         this.records.archivedPlots.update(rows=>[...rows,record]);this.records.plots.update(rows=>rows.filter(p=>p.code!==record.code));break;
       case 'restore':

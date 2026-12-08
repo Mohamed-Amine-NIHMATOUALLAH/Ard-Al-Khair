@@ -1,7 +1,9 @@
+import { StandardSelectDirective } from '../../standard-select.directive';
+import { LocalizePipe } from '../../localize.pipe';
 import { Component, computed, input, signal } from '@angular/core';
 import { ParcelHealthSnapshot } from './health-data';
 
-@Component({selector:'app-humidity-chart',standalone:true,templateUrl:'./humidity-chart.component.html',styleUrl:'./humidity-chart.component.scss'})
+@Component({imports:[StandardSelectDirective,LocalizePipe],selector:'app-humidity-chart',standalone:true,templateUrl:'./humidity-chart.component.html',styleUrl:'./humidity-chart.component.scss'})
 export class HumidityChartComponent {
   readonly readings=input.required<ParcelHealthSnapshot['humidity']>();
   readonly period=signal(7);

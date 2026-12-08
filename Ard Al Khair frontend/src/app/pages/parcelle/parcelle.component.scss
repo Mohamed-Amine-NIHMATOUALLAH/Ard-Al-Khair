@@ -1,3 +1,4 @@
+@use '../../parcelles/module-controls' as controls;
 :host{display:block;min-height:calc(100dvh - 69px);font:600 18px/1.2 'Arial Narrow','Barlow Semi Condensed',sans-serif;color:#111116;background:linear-gradient(125deg,#fff,#faf9f8)}
 .detail{padding:10px 16px 32px 22px}nav,header .identity,.meta,.meta>*,.actions,.actions button,.tabs,.tabs button,h2,dt{display:flex;align-items:center}
 nav{height:30px;gap:11px;font-size:16px}nav img{width:23px}nav b{font:700 16px 'Arial Narrow',sans-serif}
@@ -17,3 +18,5 @@ header{position:relative;border-left:4px solid #16671d;margin:22px 11px 24px 6px
 .soil h2,.soil dt,.soil dd{font-family:'Roboto Condensed','Arial Narrow',sans-serif;font-weight:600}
 
 @media(min-width:1511px){.crop-body .olive{transform:translateY(1px)}}
+
+:host{@include controls.menu;}

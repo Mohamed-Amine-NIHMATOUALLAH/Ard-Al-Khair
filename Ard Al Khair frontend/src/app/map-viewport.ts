@@ -26,8 +26,8 @@ export abstract class MapViewport {
     this.drag.moved=true;this.dragged=true;
     const svg=e.currentTarget as SVGSVGElement;
     svg.setPointerCapture(e.pointerId);
-    const r=svg.getBoundingClientRect();
-    this.offset.set(this.drag.origin);this.pan(dx*this.mapWidth/r.width,dy*this.mapHeight/r.height);
+    const matrix=svg.getScreenCTM();if(!matrix)return;
+    this.offset.set(this.drag.origin);this.pan(dx/matrix.a,dy/matrix.d);
   }
   end(){this.drag=undefined;}
   key(e:KeyboardEvent){

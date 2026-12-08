@@ -1,0 +1,19 @@
+@use '../screen/control-rules' as source;
+// Same shell and select declarations as ScreenComponent (Météo / Mesures).
+@mixin filters($container){
+ #{$container} label:has(select){@include source.shell;padding-inline:10px;min-width:0}
+ #{$container} label:has(select)::after{content:none}
+ #{$container} label select{@include source.field;min-width:0;appearance:auto;box-shadow:none;border-radius:0;cursor:pointer}
+ #{$container} label:has(select):focus-within{outline:3px solid #58ad69;outline-offset:2px}
+ #{$container} label select:focus-visible{outline:0}
+}
+
+@mixin menu{
+ @supports(appearance:base-select){
+  select,select::picker(select){appearance:base-select}
+  select::picker(select){position:fixed;inset:auto;inset-block-start:anchor(end);inset-inline-start:anchor(start);margin:4px 0;min-inline-size:anchor-size(inline);max-inline-size:calc(100vw - 16px);max-block-size:min(40dvh,320px);overflow:auto;position-try-fallbacks:flip-block;border:1px solid #dae7db;border-radius:10px;padding:8px;background:white;color:#26392d;box-shadow:0 4px 16px #17322524}
+  option{min-height:44px;padding:0 8px;border-radius:6px;align-items:center}
+  option:is(:hover,:focus-visible,:checked){background:#eaf5ec}
+  select::picker-icon{color:#175928}
+ }
+}

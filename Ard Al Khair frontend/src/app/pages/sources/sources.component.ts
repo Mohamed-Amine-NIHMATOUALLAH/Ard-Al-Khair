@@ -1,3 +1,4 @@
+import { LocalizePipe } from '../../localize.pipe';
 import { Component } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { IconComponent } from '../../icon.component';
@@ -5,7 +6,7 @@ import { ScreenComponent } from '../../screen/screen.component';
 
 @Component({
   standalone: true,
-  imports: [ScreenComponent, NgTemplateOutlet, IconComponent],
+  imports:[LocalizePipe,ScreenComponent, NgTemplateOutlet, IconComponent],
   styleUrl: './sources.component.scss',
   templateUrl: './sources.component.html'
 })

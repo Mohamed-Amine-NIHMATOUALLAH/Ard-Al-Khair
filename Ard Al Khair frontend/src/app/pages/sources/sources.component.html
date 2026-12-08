@@ -2,16 +2,16 @@
   <div class="sources">
     @for(source of sources; track source.name){
       <article>
-        <header><app-icon [name]="source.icon"/><div><h2>{{source.name}}</h2><small>{{source.description}}</small></div><span>Disponible</span></header>
+        <header><app-icon [name]="source.icon"/><div><h2>{{ (source.name) | localize }}</h2><small>{{ (source.description) | localize }}</small></div><span>{{ 'Disponible' | localize }}</span></header>
         <dl>
-          <div><dt><app-icon name="Calendar"/>Période couverte</dt><dd>{{source.period}}</dd></div>
-          <div><dt><app-icon name="Clock"/>Dernière synchronisation</dt><dd>15 nov. 2026 – {{source.time}}</dd></div>
-          <div><dt><app-icon name="Table"/>Variables principales</dt><dd>{{source.variables}}</dd></div>
-          <div><dt><app-icon name="Check"/>Qualité des données</dt><dd><span [class.warn]="source.quality==='Acceptable'">{{source.quality}}</span></dd></div>
+          <div><dt><app-icon name="Calendar"/>{{ 'Période couverte' | localize }}</dt><dd>{{ (source.period) | localize }}</dd></div>
+          <div><dt><app-icon name="Clock"/>{{ 'Dernière synchronisation' | localize }}</dt><dd>{{ '15 nov. 2026 –' | localize }} {{ (source.time) | localize }}</dd></div>
+          <div><dt><app-icon name="Table"/>{{ 'Variables principales' | localize }}</dt><dd>{{ (source.variables) | localize }}</dd></div>
+          <div><dt><app-icon name="Check"/>{{ 'Qualité des données' | localize }}</dt><dd><span [class.warn]="source.quality==='Acceptable'">{{ (source.quality) | localize }}</span></dd></div>
         </dl>
       </article>
     }
   </div>
   <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[2], area: 'catalogue' }"/>
-  <aside><app-icon name="Help"/>Données de démonstration. ERA5-Land et SMAP désignent les sources externes prévues. Les capteurs virtuels utilisent des simulations locales.</aside>
+  <aside><app-icon name="Help"/>{{ 'Données de démonstration. ERA5-Land et SMAP désignent les sources externes prévues. Les capteurs virtuels utilisent des simulations locales.' | localize }}</aside>
 </app-screen>

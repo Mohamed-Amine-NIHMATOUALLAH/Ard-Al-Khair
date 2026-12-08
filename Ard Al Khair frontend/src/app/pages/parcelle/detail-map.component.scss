@@ -5,3 +5,9 @@ button,.scale,.selection{background:#fff;border:1px solid #e2e2e1;color:#091018;
 .healthy .atlas{aspect-ratio:664/248}.healthy .full{right:2%;width:38px;height:37px}.healthy .north,.healthy .zoom{left:2%}.healthy .scale{width:131px;height:29px;right:2%;bottom:4%}
 
 @media(min-width:601px){.healthy .zoom{bottom:6%;left:2%}.healthy .zoom button{width:35px;height:35px}.healthy .north{width:35px;height:54px}}
+
+.atlas g[role=button]:focus{outline:none}
+.atlas g[role=button]:focus-visible polygon{stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 2px #174d24)}
+.atlas g[role=button] polygon{transition:stroke-width .12s,fill-opacity .12s}
+.atlas g[role=button] rect,.atlas g[role=button] text{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.atlas g[role=button] polygon{transition:none}}

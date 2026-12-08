@@ -1,3 +1,4 @@
+import { LocalizePipe } from '../localize.pipe';
 import { Component, computed, input, signal } from '@angular/core';
 
 interface Series { name:string; color:string; values:number[]; unit:string; right?:boolean }
@@ -7,7 +8,7 @@ const line = (name:string,color:string,unit:string,values:number[],right=false):
 const soil = (values:number[]) => line('Humidité du sol','#168217','%',values);
 const temp = (name:string,color:string,values:number[])=>line(name,color,'°C',values);
 
-@Component({
+@Component({imports:[LocalizePipe],
   selector:'app-series-chart',
   standalone:true,
   templateUrl:'./series-chart.component.html',

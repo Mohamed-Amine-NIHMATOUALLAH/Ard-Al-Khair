@@ -1,0 +1,24 @@
+<app-icon name="Search" class="search-glass" aria-hidden="true"/>
+<input #field [value]="query()" (input)="type(field.value)" (click)="opened.set(!!query().trim())"
+       autocomplete="off" [placeholder]="locale.text('Rechercher...')" [attr.aria-label]="locale.text('Rechercher une page')"
+       [attr.aria-controls]="opened()?'dashboard-search-panel':null">
+@if(query()){
+  <button type="button" class="search-clear" (click)="clear()" [attr.aria-label]="locale.text('Effacer la recherche')">×</button>
+}
+@if(opened()){
+  <section class="popover search-results" id="dashboard-search-panel" aria-labelledby="dashboard-search-heading">
+    <h2 id="dashboard-search-heading">{{locale.text('Résultats de recherche')}}</h2>
+    @for(page of results();track page.slug){
+      <a #link [routerLink]="['/',page.slug]" (click)="type('')">
+        <app-icon [name]="page.icon" aria-hidden="true"/>
+        <div><strong>{{page.title}}</strong><small>{{page.category}}</small></div>
+        <app-icon class="search-chevron" name="Chevron" aria-hidden="true"/>
+      </a>
+    } @empty {
+      <div class="search-empty" role="status">
+        <app-icon name="Search" aria-hidden="true"/><strong>{{locale.text('Aucun résultat trouvé')}}</strong>
+        <small>{{locale.text('Essayez un autre mot-clé.')}}</small>
+      </div>
+    }
+  </section>
+}

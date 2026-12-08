@@ -1,19 +1,19 @@
 <div class="frame" [class.healthy]="healthy()" #frame (keydown)="key($event)">
-  <svg class="atlas" [attr.viewBox]="'0 0 '+mapWidth+' '+mapHeight" tabindex="0" aria-label="Carte illustrative. Flèches pour déplacer la vue agrandie, plus et moins pour zoomer, Début pour recentrer." (pointerdown)="start($event)" (pointermove)="move($event)" (pointerup)="end()" (pointercancel)="end()">
+  <svg class="atlas" [attr.viewBox]="'0 0 '+mapWidth+' '+mapHeight" tabindex="0" [attr.aria-label]="'Carte illustrative. Flèches pour déplacer la vue agrandie, plus et moins pour zoomer, Début pour recentrer.' | localize" (pointerdown)="start($event)" (pointermove)="move($event)" (pointerup)="end()" (pointercancel)="end()">
     <g [attr.transform]="transform"><image [attr.href]="healthy()?'assets/images/parcelle-saine/terrain.png':'assets/images/detail-p02/terrain.png'" [attr.width]="mapWidth" [attr.height]="mapHeight"/>
       @for(z of zones;track z.key){
-        <g role="button" tabindex="0" [attr.aria-label]="'Sélectionner '+z.code" [attr.aria-pressed]="(selected()||'centre')===z.key" (click)="choose(z.key)" (keydown.enter)="selected.set(z.key)" (keydown.space)="$event.preventDefault();selected.set(z.key)">
-          <title>{{z.code}} · zone illustrative</title>
+        <g role="button" tabindex="0" [attr.aria-label]="('Sélectionner '+z.code) | localize" [attr.aria-pressed]="(selected()||'centre')===z.key" (click)="choose(z.key)" (keydown.enter)="selected.set(z.key)" (keydown.space)="$event.preventDefault();selected.set(z.key)">
+          <title>{{ (z.code) | localize }} {{ '· zone illustrative' | localize }}</title>
           <polygon [class.primary]="(selected()||'centre')===z.key" [attr.fill]="z.color" [attr.points]="z.points"/>
-          <rect [attr.x]="z.x-22" [attr.y]="z.y-10" width="44" height="19" rx="5"/><text [attr.x]="z.x" [attr.y]="z.y+5">{{z.code}}</text>
+          <rect [attr.x]="z.x-22" [attr.y]="z.y-10" width="44" height="19" rx="5"/><text [attr.x]="z.x" [attr.y]="z.y+5">{{ (z.code) | localize }}</text>
         </g>
       }
     </g>
   </svg>
-  <button class="north" aria-label="Recentrer la carte" (click)="reset()"><svg viewBox="0 0 18 22"><path d="m9 1 7 16-6-4v7H8v-7l-6 4Z"/></svg>N</button>
-  <button class="full" aria-label="Plein écran" (click)="fullscreen()"><img src="assets/images/cartographie/fullscreen.png" alt=""></button>
-  <div class="zoom"><button aria-label="Agrandir" (click)="resize(.5)">+</button><button aria-label="Réduire" (click)="resize(-.5)">−</button></div>
-  <div class="scale" title="Échelle illustrative"><span>0</span><span>{{(100/zoom()).toFixed(0)}}</span><span>{{(250/zoom()).toFixed(0)}} m</span><i></i></div>
-  @if(active;as z){<div class="selection">{{z.code}} @if(z.code!=='P-02'){<a routerLink="/ferme" [queryParams]="{parcelle:z.code}">Voir la fiche</a>}<button aria-label="Fermer la sélection" (click)="selected.set('')">×</button></div>}
-  @if(hint()){<span class="selection" role="status">Plein écran indisponible.</span>}
+  <button class="north" [attr.aria-label]="'Recentrer la carte' | localize" (click)="reset()"><svg viewBox="0 0 18 22"><path d="m9 1 7 16-6-4v7H8v-7l-6 4Z"/></svg>{{ 'N' | localize }}</button>
+  <button class="full" [attr.aria-label]="'Plein écran' | localize" (click)="fullscreen()"><img src="assets/images/cartographie/fullscreen.png" alt=""></button>
+  <div class="zoom"><button [attr.aria-label]="'Agrandir' | localize" (click)="resize(.5)">+</button><button [attr.aria-label]="'Réduire' | localize" (click)="resize(-.5)">−</button></div>
+  <div class="scale" [attr.title]="'Échelle illustrative' | localize"><span>0</span><span>{{ ((100/zoom()).toFixed(0)) | localize }}</span><span>{{ ((250/zoom()).toFixed(0)) | localize }} {{ 'm' | localize }}</span><i></i></div>
+  @if(active;as z){<div class="selection">{{ (z.code) | localize }} @if(z.code!=='P-02'){<a routerLink="/ferme" [queryParams]="{parcelle:z.code}">{{ 'Voir la fiche' | localize }}</a>}<button [attr.aria-label]="'Fermer la sélection' | localize" (click)="selected.set('')">×</button></div>}
+  @if(hint()){<span class="selection" role="status">{{ 'Plein écran indisponible.' | localize }}</span>}
 </div>

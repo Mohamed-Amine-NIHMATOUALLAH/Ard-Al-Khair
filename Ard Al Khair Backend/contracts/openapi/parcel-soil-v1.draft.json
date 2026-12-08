@@ -1,0 +1,389 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Parcel Service — contrat proposé, non publié",
+    "version": "0.1.0",
+    "description": "Les relations texture/total et rétention hydrique sont contrôlées par le domaine. Aucune route HTTP parcellaire déployée."
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/v1/plots/{plotId}/soil-analyses": {
+      "parameters": [
+        {
+          "name": "plotId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "listSoilHistory",
+        "description": "Révisions de la plus récente à la plus ancienne. Tableau vide pour une parcelle sans analyse.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Réponse JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Revision"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Valeur ou combinaison invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification requise",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission refusée pour cette exploitation",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Parcelle indisponible",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La révision a changé",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "appendSoilAnalysis",
+        "description": "Vérifier le droit d’écriture sur la parcelle. Ajouter atomiquement une révision si expectedRevision correspond à la dernière version (0 à la création).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expectedRevision",
+                  "analysis"
+                ],
+                "properties": {
+                  "expectedRevision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "analysis": {
+                    "$ref": "#/components/schemas/Soil"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Réponse JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Revision"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Valeur ou combinaison invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentification requise",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission refusée pour cette exploitation",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Parcelle indisponible",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La révision a changé",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Soil": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sand": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "% masse",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "silt": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "% masse",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "clay": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "% masse",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "ph": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "pH",
+            "minimum": 0,
+            "maximum": 14
+          },
+          "depth": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "cm",
+            "exclusiveMinimum": 0
+          },
+          "organic": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "% masse",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "ec": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "dS/m",
+            "minimum": 0
+          },
+          "capacity": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "% volumique",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "wilting": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "% volumique",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "density": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "g/cm³",
+            "exclusiveMinimum": 0
+          },
+          "texture": {
+            "type": "string",
+            "enum": [
+              "UNKNOWN",
+              "SAND",
+              "SILT",
+              "CLAY",
+              "LOAM",
+              "SANDY_LOAM",
+              "CLAY_LOAM",
+              "SILTY_CLAY_LOAM"
+            ]
+          },
+          "drainage": {
+            "type": "string",
+            "enum": [
+              "UNKNOWN",
+              "POOR",
+              "MODERATE",
+              "GOOD"
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "LAB",
+              "ESTIMATE"
+            ]
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "texture",
+          "drainage",
+          "origin"
+        ]
+      },
+      "Revision": {
+        "type": "object",
+        "required": [
+          "revision",
+          "recordedAt",
+          "analysis"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "analysis": {
+            "$ref": "#/components/schemas/Soil"
+          }
+        }
+      }
+    }
+  }
+}

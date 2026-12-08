@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ScreenComponent } from '../../screen/screen.component';
+import { InterventionScreenComponent } from './intervention-screen.component';
 
 @Component({
   standalone: true,
-  imports: [ScreenComponent, NgTemplateOutlet],
+  imports: [InterventionScreenComponent, NgTemplateOutlet],
   templateUrl: './interventions.component.html'
 })
 export class InterventionsComponent {}

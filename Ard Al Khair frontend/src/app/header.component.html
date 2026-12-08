@@ -1,0 +1,54 @@
+      <button class="bare nav-toggle" (click)="ui.toggleSidebar()" [attr.aria-label]="ui.label('Basculer la navigation')" aria-controls="dashboard-nav" [attr.aria-expanded]="ui.compact()?ui.drawerOpen():!ui.rail()"><app-icon name="Menu"/></button>
+      <div class="section-title">
+        @if(ui.current(); as page){
+          <img class="header-home" [src]="ui.headerIcon()" alt=""><div><strong>{{ui.label(page.label)}}</strong><small>{{ui.label(page.slug==='tableau-de-bord'?'Vue d’ensemble de votre exploitation':page.description)}}</small></div>
+        }
+      </div>
+      <app-dashboard-search/>
+      <div class="account" (keydown.tab)="ui.accountTab($event)">
+          <div class="language-picker">
+            <button class="language" data-trigger="language" aria-haspopup="menu" [attr.aria-expanded]="ui.menu()==='language'"
+                [attr.aria-controls]="ui.menu()==='language'?'language-options':null" [attr.aria-label]="ui.label('Langue')+' · '+ui.i18n.selected().toUpperCase()"
+                (click)="ui.openLanguage()" (keydown.arrowdown)="$event.preventDefault();ui.openLanguage()">
+              <img [src]="'assets/images/account/'+ui.i18n.selected()+'.svg'" alt="">{{ui.i18n.selected().toUpperCase()}}<app-icon name="Chevron"/>
+            </button>
+            @if(ui.menu()==='language'){
+              <div class="popover language-options" role="menu" id="language-options" [attr.aria-label]="ui.label('Langue')" (keydown)="ui.languageKeys($event)">
+                @for(l of ui.languages;track l.code){
+                  <button role="menuitemradio" [attr.aria-checked]="ui.i18n.selected()===l.code" (click)="ui.selectLanguage(l.code)">
+                    <img [src]="'assets/images/account/'+l.code+'.svg'" alt=""><span [lang]="l.code">{{l.name}}</span>
+                    <small>{{l.code.toUpperCase()}}</small>@if(ui.i18n.selected()===l.code){<app-icon name="Check"/>}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        <ng-template #alertsContent><a routerLink="/alertes">{{ui.label('Consulter les alertes climatiques')}}</a></ng-template>
+        <div class="header-command">
+          <button class="bare bell" (click)="ui.toggleMenu('alerts')" [attr.data-trigger]="'alerts'" [attr.aria-controls]="ui.menu()==='alerts'?'dashboard-account':null" [attr.aria-expanded]="ui.menu()==='alerts'" [attr.aria-label]="ui.label('Notifications, 3 alertes')"><b class="notice-count" aria-hidden="true">{{ui.noticeCount}}</b><img src="assets/images/dashboard/header-bell.png" alt=""></button>
+          @if(ui.menu()==='alerts'){<div class="popover account-popover command-menu alerts-menu" id="dashboard-account">
+            <ng-container [ngTemplateOutlet]="alertsContent"/>
+          </div>}
+        </div>
+        <ng-template #helpContent><span>{{ui.label('Données de démonstration.')}}</span><a routerLink="/sources">{{ui.label('Consulter les sources')}}</a></ng-template>
+        <div class="header-command">
+          <button class="bare" (click)="ui.toggleMenu('help')" [attr.data-trigger]="'help'" [attr.aria-controls]="ui.menu()==='help'?'dashboard-account':null" [attr.aria-expanded]="ui.menu()==='help'" [attr.aria-label]="ui.label('Aide')"><img width="32" src="assets/images/dashboard/header-help.png" alt=""></button>
+          @if(ui.menu()==='help'){<div class="popover account-popover command-menu help-menu" id="dashboard-account">
+            <ng-container [ngTemplateOutlet]="helpContent"/>
+          </div>}
+        </div>
+        <button class="profile bare" (click)="ui.toggleMenu('profile')" [attr.data-trigger]="'profile'" [attr.aria-controls]="ui.menu()==='profile'?'dashboard-account':null" [attr.aria-expanded]="ui.menu()==='profile'" [attr.aria-label]="ui.label('Profil')+' · '+ui.account.profile().name">
+            <img class="avatar" [src]="ui.avatar()" (error)="ui.failedPhoto.set(ui.account.profile().photoUrl)" alt="">
+            <span><b dir="auto">{{ui.account.profile().name}}</b><small>{{ui.label(ui.account.profile().roleLabel)}}</small></span>
+          <app-icon name="Chevron"/></button>
+        @if(ui.menu()==='profile'){
+          <div class="popover account-popover profile-options" id="dashboard-account">
+                  <div class="account-identity"><strong dir="auto">{{ui.account.profile().name}}</strong><small>{{ui.label(ui.account.profile().roleLabel)}}</small></div>
+                  @for(action of ui.accountActions;track action.key){
+                    <button class="personal-action" [class.sign-out]="action.key==='logout'" (click)="ui.openPanel(action.key)">
+                      <app-icon [name]="action.icon"/>{{ui.label(action.label)}}
+                    </button>
+                  }
+          </div>
+        }
+      </div>

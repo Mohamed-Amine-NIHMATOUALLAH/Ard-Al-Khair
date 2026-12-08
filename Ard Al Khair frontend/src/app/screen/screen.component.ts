@@ -1,18 +1,19 @@
+import { ScreenDirectory } from './screen-directory';
+import { FarmDirectory } from '../pages/exploitations/farm-data';
+import { AtlasRecords } from '../pages/ferme/atlas-data';
+import { StandardSelectDirective } from '../standard-select.directive';
+import { LocalizePipe } from '../localize.pipe';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, Input, TemplateRef, ViewChild, OnDestroy, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IconComponent } from '../icon.component';
 import { Page, sections } from '../pages';
-import { farmScreens } from './farm-data';
-import { irrigationScreens } from './irrigation-data';
-import { monitorScreens } from './monitor-data';
-import { otherScreens, weatherScreens } from './weather-data';
 import { SeriesChartComponent } from './series-chart.component';
 import { Panel } from './model';
 import { DemoState } from './demo-state';
 
-const screens = {...farmScreens,...irrigationScreens,...monitorScreens,...otherScreens,...weatherScreens};
+
 const options: Record<string,string[]> = {
   Exploitation:['Ferme Al Atlas','Toutes','Exploitation Oued Zem','Domaine Al Ghazala','Ferme Al Amal','Domaine Tafilalet'],
   Parcelle:['P-02','Toutes','P-01','P-03','P-04','P-05'],
@@ -33,7 +34,7 @@ const historyPages = new Set(['mesures','historique-meteo','diagnostics','irriga
 @Component({
   selector: 'app-screen',
   standalone: true,
-  imports: [NgTemplateOutlet,FormsModule,RouterLink,IconComponent,SeriesChartComponent],
+  imports:[StandardSelectDirective,LocalizePipe,NgTemplateOutlet,FormsModule,RouterLink,IconComponent,SeriesChartComponent],
   templateUrl: './screen.component.html',
   styleUrl: './screen.component.scss'
 })
@@ -42,10 +43,30 @@ export class ScreenComponent implements OnDestroy {
   @Input() areasLayout = 'none';
   @ViewChild('card', {static:true}) card!: TemplateRef<{$implicit:Panel; area:string}>;
   readonly page = inject(ActivatedRoute).snapshot.data['page'] as Page;
-  readonly screen = screens[this.page.slug];
+  readonly screen = inject(ScreenDirectory).get(this.page.slug);
   readonly group = sections.find(section => section.id === this.page.group);
   readonly filters: Record<string,string> = {};
-  readonly options = options;
+  readonly farmDirectory=inject(FarmDirectory);
+  readonly plotDirectory=inject(AtlasRecords);
+  get options():Record<string,string[]>{
+    const available=this.plotDirectory.plots().map(p=>p.code);
+    const headers=this.screen.panels.find(p=>p.kind==='table');
+    const cultureIndex=headers?.headers?.indexOf('Culture')??-1;
+    const crops=new Set(this.plotDirectory.plots().map(p=>p.crop));
+    if(cultureIndex>=0)for(const row of headers?.rows??[])if(row[cultureIndex])crops.add(row[cultureIndex]);
+    return {...options,Exploitation:[...this.farmDirectory.farms().map(f=>f.name),'Toutes'],
+      Parcelle:[...available.filter(c=>c==='P-02'),'Toutes',...available.filter(c=>c!=='P-02')],Culture:['Toutes',...crops]};
+  }
+  ngOnInit(){
+    const query=this.routeParams;
+    const code=query.get('parcelle');
+    if(query.get('exploitation')==='atlas' && this.plotDirectory.plots().some(p=>p.code===code)){
+      this.filters['Parcelle']=code!;
+      this.form.plot=code!;
+      if(this.page.slug==='interventions' && query.get('action')==='ajouter')this.action('Nouvelle intervention');
+    }
+  }
+  private readonly routeParams=inject(ActivatedRoute).snapshot.queryParamMap;
   readonly tab = signal(this.screen.tabs?.[0] ?? '');
   readonly activeRow = signal<string[] | null>(null);
   readonly status = signal('');
@@ -144,13 +165,15 @@ export class ScreenComponent implements OnDestroy {
   get isCustomPeriod(): boolean { return this.filters['Période'] === 'Période personnalisée'; }
 
   private inDateRange(header: string[] | undefined, row: string[]): boolean {
-    if (!this.isCustomPeriod || !header) return true;
+    if (!header || !this.filters['Période']) return true;
     const column = header.findIndex(text => text.startsWith('Date'));
     if (column < 0) return true;
     const match = row[column].match(/^(\d{1,2}) (oct|nov)\.? (\d{4})/);
     if (!match) return true;
     const iso = match[3]+'-'+(match[2]==='oct'?'10':'11')+'-'+match[1].padStart(2,'0');
-    return (!this.rangeStart() || iso>=this.rangeStart()) && (!this.rangeEnd() || iso<=this.rangeEnd());
+    const periods:Record<string,string[]>={'7 derniers jours':['2026-11-09','2026-11-15'],'Octobre 2026':['2026-10-01','2026-10-31'],'Novembre 2026':['2026-11-01','2026-11-30'],'01 oct. 2026 – 15 nov. 2026':['2026-10-01','2026-11-15'],'Période personnalisée':[this.rangeStart(),this.rangeEnd()]};
+    const [start,end]=periods[this.filters['Période']]??['',''];
+    return (!start||iso>=start)&&(!end||iso<=end);
   }
 
   setDate(value: string, start: boolean): void {
@@ -161,11 +184,12 @@ export class ScreenComponent implements OnDestroy {
   value(label: string): string {
     const histories = ['diagnostics','irrigations','historique-meteo','mesures'];
     if (this.filters[label] !== undefined) return this.filters[label];
+    if(label==='Exploitation')return this.farmDirectory.farms().find(f=>f.id==='atlas')?.name??'Toutes';
     if (label === 'Période' && histories.includes(this.page.slug)) return '01 oct. 2026 – 15 nov. 2026';
     if (label === 'Parcelle' && ['diagnostics','irrigations','cultures','interventions'].includes(this.page.slug)) return 'Toutes';
-    if (label === 'Culture' && ['diagnostic','irrigation','recalcul','previsions-irrigation','meteo','planification','evolution-meteo'].includes(this.page.slug)) return 'Tomate';
+    if (label === 'Culture' && ['diagnostic','irrigation','recalcul','previsions-irrigation','meteo','planification','evolution-meteo'].includes(this.page.slug)) return this.plotDirectory.plots().find(p=>p.code==='P-02')?.crop??'Toutes';
     if (label === 'Culture' && ['mesures','capteurs','supervision','simulation'].includes(this.page.slug)) return 'Olivier';
-    return options[label]?.[0] ?? '';
+    return this.options[label]?.[0] ?? '';
   }
 
   changeFilter(label: string, value: string): void {
@@ -193,15 +217,42 @@ export class ScreenComponent implements OnDestroy {
     this.pageNumber.set(1);
   }
 
+  showColumn(panel:Panel,index:number){
+    const variable=this.filters['Variable'];
+    if(!variable || !panel.headers || index===0 || !['mesures','historique-meteo'].includes(this.page.slug))return true;
+    const header=panel.headers[index]??'';
+    const prefixes:Record<string,string[]>={'Température':['Temp'],'Humidité':['Humidité'],'Humidité du sol':['Humidité du sol'],'Précipitations':['Précip']};
+    return (prefixes[variable]??[variable]).some(prefix=>header.startsWith(prefix));
+  }
+  supportsSelection(panel:Panel):boolean {
+    const atlas=this.farmDirectory.farms().find(f=>f.id==='atlas');
+    if(this.filters['Exploitation'] && !['Toutes',atlas?.name].includes(this.filters['Exploitation']))return false;
+    const plot=this.filters['Parcelle'], crop=this.filters['Culture'];
+    const source=this.filters['Source'];
+    if(source && source!=='Toutes' && source!=='Données simulées' && !panel.headers?.includes('Source')){
+      const provided=JSON.stringify(this.screen.panels).includes(source);
+      if(!provided)return false;
+    }
+    if(panel.kind==='table')return !this.filters['Variable'] || (panel.headers??[]).some((_,i)=>i>0 && this.showColumn(panel,i));
+    if(['upload','forms','calendar'].includes(panel.kind))return true;
+    if(plot && !['Toutes','P-02'].includes(plot))return false;
+    if(crop && !['Toutes',this.plotDirectory.plots().find(p=>p.code==='P-02')?.crop].includes(crop))return false;
+    const period=this.filters['Période'];
+    return !period || ['Toutes','7 derniers jours','Novembre 2026','01 oct. 2026 – 15 nov. 2026'].includes(period);
+  }
   rowsFor(panel: Panel): string[][] {
     const rows = panel === this.screen.panels.find(item=>item.kind === 'table')
       ? [...(this.demo.additions()[this.page.slug] ?? []),...(panel.rows ?? [])] : (panel.rows ?? []);
     return rows.filter(row => {
-      if (!this.inDateRange(panel.headers,row)) return false;
+      if (!this.supportsSelection(panel) || !this.inDateRange(panel.headers,row)) return false;
       if (this.page.slug === 'interventions' && this.tab() !== 'Toutes' && panel.title === 'Liste des interventions' && row[1] !== this.tab()) return false;
       return Object.entries(this.filters).every(([label,value]) => {
         const index = panel.headers?.findIndex(header=>header === label || (label === 'Type d’alerte' && header === 'Type')) ?? -1;
-        return index < 0 || ['Tous','Toutes'].includes(value) || row[index] === value;
+        if(['Tous','Toutes'].includes(value))return true;
+          if(index>=0)return row[index]===value;
+          if(label==='Parcelle')return value==='P-02';
+          if(label==='Culture')return value===this.plotDirectory.plots().find(p=>p.code==='P-02')?.crop;
+          return true;
       });
     });
   }
@@ -294,7 +345,7 @@ export class ScreenComponent implements OnDestroy {
   download(kind: 'csv' | 'xls'): void {
     const panel = this.screen.panels.find(item=>item.kind === 'table');
     if (!panel?.headers) return;
-    const rows = [panel.headers,...this.rowsFor(panel)];
+    const rows = [panel.headers,...this.rowsFor(panel)].map(row=>row.filter((_,i)=>this.showColumn(panel,i)));
     const formatted = kind === 'csv'
       ? rows.map(row=>row.map(cell=>'"'+cell.replaceAll('"','""')+'"').join(';')).join('\r\n')
       : '<html><meta charset="utf-8"><table>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</td>').join('')+'</tr>').join('')+'</table></html>';

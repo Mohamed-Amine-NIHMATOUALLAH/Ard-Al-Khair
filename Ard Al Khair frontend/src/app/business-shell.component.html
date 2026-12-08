@@ -1,0 +1,7 @@
+<div class="shell dashboard-shell dashboard-dimensions business-layout" [attr.lang]="ui.i18n.selected()" [attr.dir]="ui.i18n.direction()" [class.collapsed]="ui.rail()" [class.drawer-open]="ui.drawerOpen()">
+  <aside akSidebar (keydown.tab)="ui.drawerTab($event)" (click)="ui.sidebarClick($event)" [attr.role]="ui.drawerOpen()?'dialog':null" [attr.aria-modal]="ui.drawerOpen()?true:null" [attr.aria-label]="ui.label('Navigation principale')" class="sidebar"></aside>
+  @if(ui.drawerOpen()){<button class="drawer-shade" tabindex="-1" [attr.aria-label]="ui.label('Fermer')" (click)="ui.closeDrawer()"></button>}
+  @if(ui.rail() && ui.hint(); as tip){<span class="rail-hint" role="tooltip" [style.top.px]="tip.top" [style.left.px]="tip.left">{{tip.label}}</span>}
+  <div class="main" [inert]="ui.drawerOpen()"><header akHeader class="topbar"></header><main><router-outlet/></main>@if(ui.account.remote()){<p class="soil-context">{{ui.label('Compte connecté · Les données agricoles sont des démonstrations de session.')}}</p>}</div>
+  @if(ui.panel(); as panel){<app-personal-account [panel]="panel" [avatar]="ui.avatar()" (closed)="ui.closePanel()"/>}
+</div>

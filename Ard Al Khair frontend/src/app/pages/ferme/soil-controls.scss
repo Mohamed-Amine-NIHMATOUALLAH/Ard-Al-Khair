@@ -1,0 +1,2 @@
+@use '../../parcelles/module-controls' as controls;
+:host{@include controls.menu;}

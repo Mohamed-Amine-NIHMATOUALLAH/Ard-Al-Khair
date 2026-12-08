@@ -1,22 +1,63 @@
+import { DashboardLanguage } from '../dashboard-language';
+import { StandardSelectDirective } from '../standard-select.directive';
+import { currentSoil, textures } from '../pages/ferme/soil';
+import { LocalizePipe } from '../localize.pipe';
 import { Component, ElementRef, inject, ViewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IconComponent } from '../icon.component';
 import { AtlasRecords } from '../pages/ferme/atlas-data';
 import { FarmDirectory } from '../pages/exploitations/farm-data';
 import { farmScreens } from '../screen/farm-data';
-import { mapZones, MapZone } from './zones';
+import { assignable, mapZones, MapZone } from './zones';
 
-@Component({standalone:true,imports:[IconComponent,RouterLink],templateUrl:'./parcelles.component.html',styleUrl:'./parcelles.component.scss'})
+@Component({standalone:true,imports:[StandardSelectDirective,LocalizePipe,IconComponent,RouterLink],templateUrl:'./parcelles.component.html',styleUrl:'./parcelles.component.scss'})
 export class ParcellesComponent {
   readonly records=inject(AtlasRecords);
   readonly directory=inject(FarmDirectory);
   readonly assets='assets/images/cartographie/';
   readonly zones=mapZones;
+  readonly assignable=assignable;
+  private readonly language=inject(DashboardLanguage);
+  archive(){
+    const plot=this.record;
+    if(!plot || !window.confirm(this.language.text('Archiver cette parcelle de démonstration ?')))return;
+    this.records.archivedPlots.update(rows=>[...rows,plot]);
+    this.records.plots.update(rows=>rows.filter(p=>p.code!==plot.code));
+    this.filter('Exploitation',this.filters['Exploitation']);
+  }
+  association='';
+  readonly route=inject(ActivatedRoute);
+  constructor(){
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params=>{
+    const farm=params.get('exploitation'), code=params.get('parcelle');
+    if(farm || code){
+      this.filter('Exploitation',farm && this.directory.farms().some(f=>f.id===farm)?farm:'');
+      if(this.rows.some(p=>p.code===code))this.select(code!);
+      else {this.code='';this.key='';}
+    }
+    });
+  }
+  zoneCode(z:MapZone){
+    return this.records.plots().find(p=>p.zoneKeys?.includes(z.key))?.code ?? z.code;
+  }
+  get availableZone(){
+    const z=this.zones.find(item=>item.key===this.key);
+    return z && assignable(z) && !this.record && !this.records.archivedPlots().some(p=>p.code===z.code || p.zoneKeys?.includes(z.key)) ? z : undefined;
+  }
+  associate(){
+    const zone=this.availableZone;
+    const plot=this.rows.find(p=>p.code===this.association);
+    if(!zone || !plot)return;
+    this.records.plots.update(rows=>rows.map(p=>p===plot?{...p,zoneKeys:[...(p.zoneKeys??[]),zone.key]}:p));
+    this.select(plot.code,zone.key);
+  }
+
   readonly fields=['Exploitation','Culture','État'];
   readonly icons=['house','crop','layers'];
   readonly demoFacts=new Map(farmScreens['parcelles'].panels[1].rows?.map(row=>[row[0],row[1]]));
-  readonly statuses=['Saine','À surveiller','À risque'];
-  readonly totals=[5,2,1];
+  readonly statuses=['Saine','À surveiller','À risque','Non déterminé'];
+  readonly healthColors:Record<string,string>={'Saine':'#43A638','À surveiller':'#E8B72F','À risque':'#D74C43','Non déterminé':'#94A3B8'};
   filters:Record<string,string>={'Exploitation':'atlas','Culture':'Toutes','État':'Tous'};
   tab='Carte';
   code='P-02';
@@ -36,29 +77,49 @@ export class ParcellesComponent {
   get rows(){return this.records.plots().filter(p=>this.atlasVisible && (this.filters['Culture']==='Toutes'||p.crop===this.filters['Culture'])&&(this.filters['État']==='Tous'||p.state===this.filters['État']));}
   get atlasVisible(){return !!this.farm && ['Toutes','atlas'].includes(this.filters['Exploitation']);}
   get unrestricted(){return this.atlasVisible && this.filters['Culture']==='Toutes' && this.filters['État']==='Tous';}
-  visible(z:MapZone){return this.unrestricted||this.rows.some(p=>p.code===z.code);}
+  visible(z:MapZone){return this.unrestricted||this.rows.some(p=>p.code===this.zoneCode(z));}
   get record(){return this.rows.find(p=>p.code===this.code);}
-  count(state:string){return this.rows.filter(p=>p.state===state).length;}
+  count(state:string){return this.rows.filter(p=>state==='Non déterminé'?!this.healthColors[p.state]:p.state===state).length;}
+  healthClass(state:string){return {'Saine':'healthy','À surveiller':'watch','À risque':'risk','Non déterminé':'unknown'}[state]??'unknown';}
+  parcelHealth(z:MapZone){const plot=this.records.plots().find(p=>p.zoneKeys?.includes(z.key)||p.code===z.code);return plot?.state??'Non déterminé';}
+  parcelColor(z:MapZone){return z.code?this.healthColors[this.parcelHealth(z)]??this.healthColors['Non déterminé']:z.color;}
+  modeChange(value:string){
+    this.tab=value;this.editing=false;this.menu=false;
+    if(!this.record && this.rows.length)this.filter('Exploitation',this.filters['Exploitation']);
+  }
   get facts(){
     const r=this.record; const detail=(name:string)=>this.code==='P-02'?this.demoFacts.get(name):undefined;
-    return [['farm','Exploitation',this.farm?.name],['area','Superficie',r && r.hectares.toFixed(1)+' ha'],['culture','Culture actuelle',r?.crop],['variety','Variété',detail('Variété')],['soil','Type de sol',detail('Type de sol')],['water','Irrigation',detail('Irrigation')]];
+    return [['farm','Exploitation',this.farm?.name],['area','Superficie',r && r.hectares.toFixed(1)+' ha'],['culture','Culture actuelle',r?.crop],['variety','Variété',detail('Variété')],['soil','Type de sol',textures[currentSoil(r).texture]],['water','Irrigation',r?.irrigation||detail('Irrigation')]];
   }
   options(field:string){
     if(field==='Exploitation')return [...this.directory.farms().map(f=>[f.id,f.name]),['Toutes','Toutes']];
-    const values=field==='Culture'?['Toutes',...new Set(this.records.plots().map(p=>p.crop))]:['Tous',...this.statuses];
+    const values=field==='Culture'?['Toutes',...new Set((this.atlasVisible?this.records.plots():[]).map(p=>p.crop))]:['Tous',...new Set((this.atlasVisible?this.records.plots():[]).map(p=>p.state))];
     return values.map(v=>[v,v]);
+  }
+  resetFilters(){
+    this.filters={'Exploitation':'atlas','Culture':'Toutes','État':'Tous'};
+    this.filter('Exploitation','atlas');
   }
   filter(field:string,value:string){
     this.filters[field]=value;
+    if(field==='Exploitation'&&!this.atlasVisible){this.filters['Culture']='Toutes';this.filters['État']='Tous';}
     const current=this.zones.find(z=>z.key===this.key);
-    if(current && this.visible(current))this.select(current.code,current.key);
-    else this.select(this.rows[0]?.code??'');
+    const row=this.rows.find(p=>p.code===this.code)??this.rows[0];
+    this.code=row?.code??'';
+    this.key=(current && this.zoneCode(current)===this.code && this.code ? current : this.zones.find(z=>this.code && this.zoneCode(z)===this.code))?.key??'';
+    this.menu=false;this.editing=false;this.reset();
   }
   select(code:string,key?:string){
-    this.code=code;this.key=key??this.zones.find(z=>z.code===code && code)?.key??'';
-    this.tab='Carte';this.menu=false;this.editing=false;
+    if(!key)this.reset();
+    this.code=code;this.key=key??this.zones.find(z=>this.zoneCode(z)===code && code)?.key??'';
+    this.association='';this.tab='Carte';this.menu=false;this.editing=false;
   }
-  marker(z:MapZone){if(!this.dragged&&!this.editing)this.select(z.code,z.key);}
+  marker(z:MapZone){if(!this.dragged&&!this.editing)this.select(this.zoneCode(z),z.key);}
+  labelPosition(z:MapZone,axis:0|1){
+    if(z.code)return axis===0?z.x:z.y;
+    const coordinates=z.points.split(' ').map(point=>Number(point.split(',')[axis]));
+    return (Math.min(...coordinates)+Math.max(...coordinates))/2;
+  }
   points(z:MapZone){return this.editing&&this.key===z.key?this.draft.map(p=>p.join(',')).join(' '):this.saved.get(z.key)??z.points;}
   edit(){
     const z=this.zones.find(z=>z.key===this.key);if(!z)return;

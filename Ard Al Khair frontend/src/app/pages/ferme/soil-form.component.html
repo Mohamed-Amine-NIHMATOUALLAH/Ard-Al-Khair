@@ -1,0 +1,10 @@
+<fieldset><legend>{{ 'Sol et caractéristiques agronomiques' | localize }}</legend>
+<p>{{ 'Champs facultatifs. Laissez les mesures inconnues vides.' | localize }}</p>
+<div class="fields"><label>{{ 'Texture du sol' | localize }}<select ardPicker [ngModel]="value().texture" [ngModelOptions]="{standalone:true}" (ngModelChange)="update('texture',$event)">@for(t of textures;track t[0]){<option [value]="t[0]">{{t[1] | localize}}</option>}</select></label>
+<label>{{ 'Provenance' | localize }}<select ardPicker [ngModel]="value().origin" [ngModelOptions]="{standalone:true}" (ngModelChange)="update('origin',$event)">@for(t of origins;track t[0]){<option [value]="t[0]">{{t[1] | localize}}</option>}</select></label></div>
+<details><summary>{{ 'Mesures et traçabilité' | localize }}</summary><div class="fields">
+@for(f of fields;track f.key){<label>{{f.label | localize}}<input type="number" step="any" min="0" [attr.max]="f.max" [ngModel]="value()[f.key]" [ngModelOptions]="{standalone:true}" (ngModelChange)="update(f.key,$event)"></label>}
+<label>{{'Drainage' | localize}}<select ardPicker [ngModel]="value().drainage" [ngModelOptions]="{standalone:true}" (ngModelChange)="update('drainage',$event)">@for(t of drains;track t[0]){<option [value]="t[0]">{{t[1] | localize}}</option>}</select></label>
+<label>{{'Date de mesure' | localize}}<input type="date" [ngModel]="value().date" [ngModelOptions]="{standalone:true}" (ngModelChange)="update('date',$event||null)"></label>
+<label>{{'Méthode de mesure' | localize}}<input maxlength="160" [ngModel]="value().method" [ngModelOptions]="{standalone:true}" (ngModelChange)="update('method',$event||null)"></label>
+</div></details>@if(error(value());as message){<p role="alert">{{message | localize}}</p>}</fieldset>

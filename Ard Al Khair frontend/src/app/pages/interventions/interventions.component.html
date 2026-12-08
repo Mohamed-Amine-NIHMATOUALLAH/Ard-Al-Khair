@@ -1,11 +1,11 @@
-<app-screen #ui columnsLayout="2.4fr 1fr" areasLayout="'list detail' 'timeline detail'">
+<app-screen interventionFilters #ui columnsLayout="2.4fr 1fr" areasLayout="'list detail' 'timeline detail'">
   @if (ui.panels.includes(ui.screen.panels[0])) {
     <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[0], area: 'list' }"/>
   }
   @if (ui.panels.includes(ui.screen.panels[1])) {
-    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[1], area: 'detail' }"/>
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.detailPanel, area: 'detail' }"/>
   }
   @if (ui.panels.includes(ui.screen.panels[2])) {
-    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[2], area: 'timeline' }"/>
+    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.timelinePanel, area: 'timeline' }"/>
   }
 </app-screen>

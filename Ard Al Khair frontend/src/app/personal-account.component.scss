@@ -1,0 +1,10 @@
+dialog { box-sizing:border-box; width:min(440px,calc(100vw - 32px)); max-height:85dvh; padding:24px; color:#153120; border:1px solid #dae7db; border-radius:14px; box-shadow:0 14px 50px #15312029; font:inherit; }
+dialog::backdrop { background:#11281e65; }
+header,.identity,footer,.toggle { display:flex; align-items:center; gap:12px; }
+header { justify-content:space-between; margin-bottom:18px; }
+h2 { margin:0; font-size:22px; } button,select { border:1px solid #d8e1da; border-radius:8px; background:white; color:#153120; font:inherit; padding:6px 12px; }
+header button { width:36px; height:36px; padding:0; font-size:22px; }
+.identity img { width:56px; height:56px; object-fit:cover; border-radius:50%; }
+.identity p { margin:0; } dt,.field { font-weight:600; } dt { margin-top:12px; } dd { margin:3px 0 0; }
+.field { display:grid; gap:8px; } select { height:40px; } .toggle { margin:18px 0; } input { accent-color:#126219; }
+.note { color:#495b53; font-size:14px; margin-top:16px; } footer { justify-content:flex-end; margin-top:22px; } footer button { height:40px; }

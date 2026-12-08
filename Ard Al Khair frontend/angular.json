@@ -40,7 +40,8 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "buildTarget": "ard-al-khair:build:development"
+            "buildTarget": "ard-al-khair:build:development",
+            "proxyConfig": "proxy.conf.json"
           }
         }
       }

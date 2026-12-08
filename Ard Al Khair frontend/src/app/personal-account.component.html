@@ -1,0 +1,46 @@
+<dialog #modal aria-labelledby="personal-title" (close)="closed.emit()">
+  <header><h2 id="personal-title">{{title}}</h2><button type="button" (click)="modal.close()" [attr.aria-label]="locale.text('Fermer')">×</button></header>
+  @switch(panel()){
+    @case('profile'){
+      <div class="identity"><img [src]="avatar()" alt=""><div><strong dir="auto">{{account.profile().name}}</strong><p>{{locale.text(account.profile().roleLabel)}}</p></div></div>
+      <dl>
+        <dt>{{locale.text('Nom complet')}}</dt><dd dir="auto">{{account.profile().name}}</dd>
+        <dt>{{locale.text('Adresse e-mail')}}</dt><dd>{{account.profile().email || locale.text('Non renseigné')}}</dd>
+        <dt>{{locale.text('Téléphone')}}</dt><dd>{{account.profile().phone || locale.text('Non renseigné')}}</dd>
+      </dl>
+      @if(auth.authenticated){
+        @if(account.loading()){<p role="status">{{locale.text('Chargement…')}}</p>}
+        @if(account.problem()){<p role="alert">{{locale.text(account.problem())}}</p><button (click)="account.loadFromBackend()">{{locale.text('Actualiser')}}</button>}
+        @if(account.remote();as person){
+          <form (submit)="$event.preventDefault();account.update({nom:last.value.trim()||undefined,prenom:first.value.trim()||undefined,telephone:phone.value.trim()||undefined})">
+          <label>{{locale.text('Nom')}}<input #last maxlength="100" [value]="person.profil.nom||''"></label>
+          <label>{{locale.text('Prénom')}}<input #first maxlength="100" [value]="person.profil.prenom||''"></label>
+          <label>{{locale.text('Téléphone')}}<input #phone type="tel" maxlength="32" [value]="person.profil.telephone||''"></label>
+          <button [disabled]="account.loading()" type="submit">{{locale.text('Enregistrer')}}</button></form>
+        }
+      }@else{<p class="note">{{locale.text('Données de démonstration.')}}</p><button (click)="auth.login()">{{locale.text('Se connecter')}}</button>}
+    }
+    @case('settings'){
+      <label class="field">{{locale.text('Langue préférée')}}
+        <select (change)="changeLanguage($event)">
+          @for(l of languages;track l.code){<option [value]="l.code" [selected]="locale.selected()===l.code" [lang]="l.code">{{l.name}}</option>}
+        </select>
+      </label>
+      <label class="toggle"><input type="checkbox" [checked]="account.notifications()" (change)="account.setNotifications($any($event.target).checked)">{{locale.text('Recevoir les notifications du compte')}}</label>
+      <p class="note">{{locale.text('Préférences enregistrées sur cet appareil. La livraison des notifications attend le service de messagerie.')}}</p>
+    }
+    @case('security'){@if(auth.authenticated){
+       <h3>{{locale.text('Gestion des sessions')}}</h3>
+       @if(busy()){<p role="status">{{locale.text('Chargement…')}}</p>}
+       @if(sessionError()){<p role="alert">{{locale.text(sessionError())}}</p><button (click)="loadSessions()">{{locale.text('Actualiser')}}</button>}
+       @for(id of sessions();track id){<p><bdi>{{id}}</bdi>
+         @if(pending()===id){<button [disabled]="busy()" (click)="revoke(id)">{{locale.text('Confirmer')}}</button><button (click)="pending.set(null)">{{locale.text('Annuler')}}</button>}
+         @else{<button (click)="pending.set(id)">{{locale.text('Révoquer la session')}}</button>}</p>}
+       @if(!busy()&&!sessionError()&&!sessions().length){<p>{{locale.text('Aucune session disponible.')}}</p>}
+       }@else{
+      <dl>@for(item of ['Modification du mot de passe','Gestion des sessions','Authentification à deux facteurs'];track item){<dt>{{locale.text(item)}}</dt><dd>{{locale.text('Disponible après intégration de l’authentification.')}}</dd>}</dl>}
+    }
+    @case('logout'){@if(auth.authenticated){<button (click)="auth.logout()">{{locale.text('Se déconnecter')}}</button>}@else{<p>{{locale.text('Cette démonstration utilise un profil local. Aucune session authentifiée à fermer.')}}</p>}}
+  }
+  <footer><button (click)="modal.close()">{{locale.text('Fermer')}}</button></footer>
+</dialog>

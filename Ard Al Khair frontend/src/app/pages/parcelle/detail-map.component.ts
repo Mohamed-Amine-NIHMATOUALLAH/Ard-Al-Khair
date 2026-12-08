@@ -1,10 +1,11 @@
+import { LocalizePipe } from '../../localize.pipe';
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MapViewport } from '../../map-viewport';
 import { healthyZones } from '../parcelle-saine/zones';
 import { detailZones } from './zones';
 
-@Component({selector:'app-detail-map',standalone:true,imports:[RouterLink],templateUrl:'./detail-map.component.html',styleUrl:'./detail-map.component.scss'})
+@Component({selector:'app-detail-map',standalone:true,imports:[LocalizePipe,RouterLink],templateUrl:'./detail-map.component.html',styleUrl:'./detail-map.component.scss'})
 export class DetailMapComponent extends MapViewport {
   readonly healthy=input(false);
   get mapWidth(){return this.healthy()?664:698;}

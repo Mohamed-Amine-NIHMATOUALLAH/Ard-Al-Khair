@@ -1,21 +1,21 @@
 <section class="page" [attr.data-page]="page.slug">
   <ng-template #actionButtons>
-        @for (label of screen.buttons; track label) {<button class="button" [class.primary]="$last" (click)="action(label)"><app-icon [name]="label.startsWith('Ajouter') || label.startsWith('Nouvelle') ? 'Plus' : 'Check'"/>{{label}}</button>}
+        @for (label of screen.buttons; track label) {<button class="button" [class.primary]="$last" (click)="action(label)"><app-icon [name]="label.startsWith('Ajouter') || label.startsWith('Nouvelle') ? 'Plus' : 'Check'"/>{{ (label) | localize }}</button>}
   </ng-template>
   @if (!screen.banner) {
     <div class="breadcrumbs"><a routerLink="/tableau-de-bord"><app-icon name="House"/></a><span>›</span>
-      @if (group) {<a [routerLink]="['/',group.slugs[0]]">{{group.title}}</a><span>›</span>}
-      <span>{{page.title}}</span>
+      @if (group) {<a [routerLink]="['/',group.slugs[0]]">{{ (group.title) | localize }}</a><span>›</span>}
+      <span>{{ (page.title) | localize }}</span>
     </div>
   }
   @if (screen.banner) {
-    @if(page.slug === 'tableau-de-bord'){<h1 class="visually-hidden">Tableau de bord</h1>}<div class="banner"><img [src]="'assets/images/'+screen.banner+'.png'" [alt]="page.title"></div>
+    @if(page.slug === 'tableau-de-bord'){<h1 class="visually-hidden">{{ 'Tableau de bord' | localize }}</h1>}<div class="banner"><img [src]="'assets/images/'+screen.banner+'.png'" [attr.alt]="(page.title) | localize"></div>
   }
   @if (page.slug !== 'tableau-de-bord') {
     <div class="headline">
-      <div class="title"><app-icon [name]="group?.icon ?? 'Leaf'"/><div><h1>{{title}} @if(page.slug === 'parcelle' || page.slug === 'parcelle-saine'){<span class="badge">Saine</span>}</h1><p>{{page.description}}</p>@if(page.slug === 'simulation' || page.slug === 'supervision'){<span class="live-badge">Temps réel simulé</span>}@if(demo.archived()[page.slug]){<span class="badge caution">Archivée (démo)</span>}</div></div>
+      <div class="title"><app-icon [name]="group?.icon ?? 'Leaf'"/><div><h1>{{ (title) | localize }} @if(page.slug === 'parcelle' || page.slug === 'parcelle-saine'){<span class="badge">{{ 'Saine' | localize }}</span>}</h1><p>{{ (page.description) | localize }}</p>@if(page.slug === 'simulation' || page.slug === 'supervision'){<span class="live-badge">{{ 'Temps réel simulé' | localize }}</span>}@if(demo.archived()[page.slug]){<span class="badge caution">{{ 'Archivée (démo)' | localize }}</span>}</div></div>
       <div class="actions">
-        @if(showsExport && page.slug!=='mesures'){<button class="button" (click)="download('xls')">Exporter (Excel)</button><button class="button" (click)="download('csv')">Exporter (CSV)</button>}
+        @if(showsExport && page.slug!=='mesures'){<button class="button" (click)="download('xls')">{{ 'Exporter (Excel)' | localize }}</button><button class="button" (click)="download('csv')">{{ 'Exporter (CSV)' | localize }}</button>}
         @if(!filterActions.includes(page.slug)){<ng-container [ngTemplateOutlet]="actionButtons"/>}
       </div>
     </div>
@@ -24,24 +24,24 @@
   @if (screen.fields) {
     <div class="filters">
       @for (field of screen.fields; track field) {
-        <label><span>{{field}}</span><div class="select"><app-icon [name]="field === 'Période' ? 'Calendar' : field === 'Parcelle' ? 'Pin' : 'Filter'"/>
-          <select [attr.aria-label]="field" [ngModel]="value(field)" (ngModelChange)="changeFilter(field,$event)">
-            @for (option of options[field]; track option) {<option [value]="option">{{option}}</option>}
+        <label><span>{{ (field) | localize }}</span><div class="select"><app-icon [name]="field === 'Période' ? 'Calendar' : field === 'Parcelle' ? 'Pin' : 'Filter'"/>
+          <select ardPicker [attr.aria-label]="(field) | localize" [ngModel]="value(field)" (ngModelChange)="changeFilter(field,$event)">
+            @for (option of options[field]; track option) {<option [value]="option">{{ (option) | localize }}</option>}
           </select>
         </div></label>
       }
       @if(filterActions.includes(page.slug)){<div class="filter-actions"><ng-container [ngTemplateOutlet]="actionButtons"/></div>}
-      @if(isCustomPeriod){<label>Du<input type="date" [value]="rangeStart()" [max]="rangeEnd()" (change)="setDate($any($event.target).value,true)"></label><label>Au<input type="date" [value]="rangeEnd()" [min]="rangeStart()" (change)="setDate($any($event.target).value,false)"></label>}
+      @if(isCustomPeriod){<label>{{ 'Du' | localize }}<input type="date" [value]="rangeStart()" [max]="rangeEnd()" (change)="setDate($any($event.target).value,true)"></label><label>{{ 'Au' | localize }}<input type="date" [value]="rangeEnd()" [min]="rangeStart()" (change)="setDate($any($event.target).value,false)"></label>}
     </div>
   }
   </ng-template>
   @if(page.slug !== 'diagnostic'){<ng-container [ngTemplateOutlet]="filterControls"/>}
   <ng-template #tabControls>
   @if (screen.tabs) {
-    <div class="tabs" aria-label="Options d’affichage">
+    <div class="tabs" [attr.aria-label]="'Options d’affichage' | localize">
       @for (item of screen.tabs; track item) {
-        @if(tabRoute(item); as route){<a class="button" [routerLink]="['/',route]"><app-icon name="Table"/>{{item}}</a>}
-        @else{<button class="button" [class.primary]="tab() === item" [attr.aria-pressed]="tab() === item" (click)="tab.set(item); activeRow.set(null)"><app-icon [name]="item === 'Carte' ? 'Pin' : 'Table'"/>{{item}}</button>}
+        @if(tabRoute(item); as route){<a class="button" [routerLink]="['/',route]"><app-icon name="Table"/>{{ (item) | localize }}</a>}
+        @else{<button class="button" [class.primary]="tab() === item" [attr.aria-pressed]="tab() === item" (click)="tab.set(item); activeRow.set(null)"><app-icon [name]="item === 'Carte' ? 'Pin' : 'Table'"/>{{ (item) | localize }}</button>}
       }
     </div>
   }
@@ -50,139 +50,140 @@
   <div class="panel-grid composed" [style.--columns]="columnsLayout" [style.--areas]="areasLayout"><ng-content/></div>
   <ng-template #card let-panel let-area="area">
       <article class="panel" [style.grid-area]="area" [attr.data-kind]="panel.kind" [class.wide]="panel.wide" [class.metric-panel]="panel.kind === 'metrics'" [class.image-panel]="panel.kind === 'image'">
-        @if(panel.kind==='upload'){<h2><app-icon name="Table"/>1. Informations de la parcelle</h2><ng-container [ngTemplateOutlet]="filterControls"/>}
+        @if(panel.kind==='upload'){<h2><app-icon name="Table"/>{{ '1. Informations de la parcelle' | localize }}</h2><ng-container [ngTemplateOutlet]="filterControls"/>}
         @if(inlineChartTabs && panel.kind === 'chart'){<ng-container [ngTemplateOutlet]="tabControls"/>}
-        @if(panel.title && !(inlineChartTabs && panel.kind === 'chart')){<h2><app-icon [name]="panel.kind === 'chart' ? 'Chart' : panel.kind === 'table' ? 'Table' : panel.kind === 'calendar' ? 'Calendar' : panel.kind === 'image' ? 'Pin' : 'Leaf'"/>{{panel.title}}</h2>}
+        @if(panel.title && !(inlineChartTabs && panel.kind === 'chart')){<h2><app-icon [name]="panel.kind === 'chart' ? 'Chart' : panel.kind === 'table' ? 'Table' : panel.kind === 'calendar' ? 'Calendar' : panel.kind === 'image' ? 'Pin' : 'Leaf'"/>{{ (panel.title) | localize }}</h2>}
+        @if(!supportsSelection(panel)){<p role="status">{{ 'Aucun résultat pour ces filtres.' | localize }}</p>}@else{
         @switch (panel.kind) {
           @case ('metrics') {
             <div class="metrics">
               @for (row of panel.rows; track row[0]) {
-                <div class="metric"><div class="metric-icon"><app-icon [name]="page.slug==='tableau-de-bord' ? ['House','Sprout','Leaf','Droplet'][$index] : ['Droplet','Radio','Sprout','CloudSun','Chart'][$index]"/></div><div class="metric-value"><small>{{row[0]}}</small><strong>{{row[1]}}</strong></div>@if(page.slug==='tableau-de-bord' && $index<3){<span class="growth">{{['+0 %','+8 % ↑','+12 % ↑'][$index]}}</span>}</div>
+                <div class="metric"><div class="metric-icon"><app-icon [name]="page.slug==='tableau-de-bord' ? ['House','Sprout','Leaf','Droplet'][$index] : ['Droplet','Radio','Sprout','CloudSun','Chart'][$index]"/></div><div class="metric-value"><small>{{ (row[0]) | localize }}</small><strong>{{ (row[1]) | localize }}</strong></div>@if(page.slug==='tableau-de-bord' && $index<3){<span class="growth">{{ (['+0 %','+8 % ↑','+12 % ↑'][$index]) | localize }}</span>}</div>
               }
             </div>
           }
           @case ('image') {
             <div class="map">
-              <img [src]="'assets/images/'+panel.asset+'.png'" [alt]="panel.title || 'Carte satellite des parcelles'" [style.transform]="'scale('+zoom()+')'">
-              <div class="map-controls"><button (click)="adjustZoom(.25)" aria-label="Agrandir la carte">+</button><button (click)="adjustZoom(-.25)" aria-label="Réduire la carte">−</button></div>
+              <img [src]="'assets/images/'+panel.asset+'.png'" [attr.alt]="(panel.title || 'Carte satellite des parcelles') | localize" [style.transform]="'scale('+zoom()+')'">
+              <div class="map-controls"><button (click)="adjustZoom(.25)" [attr.aria-label]="'Agrandir la carte' | localize">+</button><button (click)="adjustZoom(-.25)" [attr.aria-label]="'Réduire la carte' | localize">−</button></div>
               @if(page.slug === 'parcelles'){
                 <div class="map-picks">
-                  @for (code of ['P-01','P-02','P-03','P-04','P-05']; track code) {<button [attr.aria-pressed]="plot()===code" (click)="plot.set(code)">{{code}}</button>}
+                  @for (code of ['P-01','P-02','P-03','P-04','P-05']; track code) {<button [attr.aria-pressed]="plot()===code" (click)="plot.set(code)">{{ (code) | localize }}</button>}
                 </div>
               }
             </div>
           }
           @case ('facts') {
-            @if(panel.title==='Export des données'){<p>Téléchargez les données de la période sélectionnée.</p><div class="export-actions"><button class="button" (click)="download('xls')">Exporter (Excel)</button><button class="button" (click)="download('csv')">Exporter (CSV)</button></div>}
+            @if(panel.title==='Export des données'){<p>{{ 'Téléchargez les données de la période sélectionnée.' | localize }}</p><div class="export-actions"><button class="button" (click)="download('xls')">{{ 'Exporter (Excel)' | localize }}</button><button class="button" (click)="download('csv')">{{ 'Exporter (CSV)' | localize }}</button></div>}
             @else if(panel.title === 'Conditions actuelles' || panel.title.startsWith('Météo —')){
-              <div class="weather-now"><div class="temperature"><app-icon name="CloudSun"/><strong>{{panel.title.startsWith('Météo —') ? '25 °C' : '24,6 °C'}}</strong><small>Partiellement nuageux</small></div>
-                <dl>@for(row of factsFor(panel).slice(2);track row[0]){<div><dt>{{row[0]}}</dt><dd>{{row[1]}}</dd></div>}</dl></div>
-              @if(page.slug === 'tableau-de-bord'){<div class="short-forecast">@for(day of ['Aujourd’hui','Demain','Mer.'];track day){<div><b>{{day}}</b><app-icon name="CloudSun"/><strong>{{['26° / 14°','24° / 13°','27° / 15°'][$index]}}</strong></div>}</div>}
+              <div class="weather-now"><div class="temperature"><app-icon name="CloudSun"/><strong>{{ (panel.title.startsWith('Météo —') ? '25 °C' : '24,6 °C') | localize }}</strong><small>{{ 'Partiellement nuageux' | localize }}</small></div>
+                <dl>@for(row of factsFor(panel).slice(2);track row[0]){<div><dt>{{ (row[0]) | localize }}</dt><dd>{{ (row[1]) | localize }}</dd></div>}</dl></div>
+              @if(page.slug === 'tableau-de-bord'){<div class="short-forecast">@for(day of ['Aujourd’hui','Demain','Mer.'];track day){<div><b>{{ (day) | localize }}</b><app-icon name="CloudSun"/><strong>{{ (['26° / 14°','24° / 13°','27° / 15°'][$index]) | localize }}</strong></div>}</div>}
             } @else if(panel.title === 'Recommandation d’irrigation'){
-              <div class="advice"><app-icon name="Calendar"/><div><strong>Irrigation recommandée</strong><p>Dans les prochaines 24 à 48 heures</p></div></div>
-              <div class="estimates">@for(row of factsFor(panel).slice(1);track row[0]){<div><span>{{row[0]}}</span><strong>{{row[1]}}</strong></div>}</div>
-              <p class="explain">L’estimation de démonstration utilise l’humidité du sol et les conditions météorologiques prévues.</p>
+              <div class="advice"><app-icon name="Calendar"/><div><strong>{{ 'Irrigation recommandée' | localize }}</strong><p>{{ 'Dans les prochaines 24 à 48 heures' | localize }}</p></div></div>
+              <div class="estimates">@for(row of factsFor(panel).slice(1);track row[0]){<div><span>{{ (row[0]) | localize }}</span><strong>{{ (row[1]) | localize }}</strong></div>}</div>
+              <p class="explain">{{ 'L’estimation de démonstration utilise l’humidité du sol et les conditions météorologiques prévues.' | localize }}</p>
             } @else if(panel.title === 'Recalcul intelligent'){
-              <div class="automatic"><label>Recalcul automatique <input type="checkbox" [checked]="automatic()" (change)="automatic.set($any($event.target).checked)"></label><fieldset [disabled]="!automatic()"><legend>Fréquence de recalcul</legend>
-                @for(period of ['Toutes les 6 heures','Toutes les 12 heures','Toutes les 24 heures'];track period){<label><input type="radio" name="frequency" [checked]="frequency() === period" (change)="frequency.set(period)">{{period}}</label>}
-              </fieldset><p class="explain">Paramètres de simulation pour cette session.</p></div>
+              <div class="automatic"><label>{{ 'Recalcul automatique' | localize }} <input type="checkbox" [checked]="automatic()" (change)="automatic.set($any($event.target).checked)"></label><fieldset [disabled]="!automatic()"><legend>{{ 'Fréquence de recalcul' | localize }}</legend>
+                @for(period of ['Toutes les 6 heures','Toutes les 12 heures','Toutes les 24 heures'];track period){<label><input type="radio" name="frequency" [checked]="frequency() === period" (change)="frequency.set(period)">{{ (period) | localize }}</label>}
+              </fieldset><p class="explain">{{ 'Paramètres de simulation pour cette session.' | localize }}</p></div>
             } @else if(panel.title === 'Résultat du diagnostic' || panel.title === 'Détail du diagnostic'){
-              <div class="diagnosis"><img src="assets/images/tomate-detail.png" alt="Feuille de tomate analysée"><div><div class="diagnosis-result"><app-icon name="Alert"/><div><b>{{activeRow()?.[3] ?? 'Mildiou de la tomate'}}</b><small>Confiance · {{activeRow()?.[4] ?? '96,7 %'}}</small></div></div>
-                <dl><div><dt>Culture analysée</dt><dd>{{activeRow()?.[2] ?? 'Tomate'}}</dd></div><div><dt>Parcelle</dt><dd>{{activeRow()?.[1] ?? 'P-02'}}</dd></div><div><dt>Confiance</dt><dd><meter min="0" max="100" [value]="confidence()"></meter></dd></div></dl></div></div>
-              <section class="recommendations"><h3>Recommandations indicatives</h3><p>Surveiller les feuilles atteintes et l’évolution de la parcelle.</p><p>Résultat de démonstration.</p></section>
+              <div class="diagnosis"><img src="assets/images/tomate-detail.png" [attr.alt]="'Feuille de tomate analysée' | localize"><div><div class="diagnosis-result"><app-icon name="Alert"/><div><b>{{ (activeRow()?.[3] ?? 'Mildiou de la tomate') | localize }}</b><small>{{ 'Confiance ·' | localize }} {{ (activeRow()?.[4] ?? '96,7 %') | localize }}</small></div></div>
+                <dl><div><dt>{{ 'Culture analysée' | localize }}</dt><dd>{{ (activeRow()?.[2] ?? 'Tomate') | localize }}</dd></div><div><dt>{{ 'Parcelle' | localize }}</dt><dd>{{ (activeRow()?.[1] ?? 'P-02') | localize }}</dd></div><div><dt>{{ 'Confiance' | localize }}</dt><dd><meter min="0" max="100" [value]="confidence()"></meter></dd></div></dl></div></div>
+              <section class="recommendations"><h3>{{ 'Recommandations indicatives' | localize }}</h3><p>{{ 'Surveiller les feuilles atteintes et l’évolution de la parcelle.' | localize }}</p><p>{{ 'Résultat de démonstration.' | localize }}</p></section>
             } @else if(page.slug==='tableau-de-bord' && panel.title==='Résultats des modèles IA'){
-              <div class="models">@for(item of dashboardModels;track item.title){<a [routerLink]="['/',item.route]">@if($first){<img src="assets/images/feuille-accueil.png" alt="Feuille analysée">}@else{<app-icon [name]="item.icon"/>}<div><b>{{item.title}}</b><p>{{item.detail}}</p><small>{{item.annotation}}</small></div><strong>›</strong></a>}</div>
+              <div class="models">@for(item of dashboardModels;track item.title){<a [routerLink]="['/',item.route]">@if($first){<img src="assets/images/feuille-accueil.png" [attr.alt]="'Feuille analysée' | localize">}@else{<app-icon [name]="item.icon"/>}<div><b>{{ (item.title) | localize }}</b><p>{{ (item.detail) | localize }}</p><small>{{ (item.annotation) | localize }}</small></div><strong>›</strong></a>}</div>
             } @else if(page.slug==='tableau-de-bord' && panel.title==='Suivi des interventions'){
-              <div class="work-log">@for(event of dashboardEvents;track event.title){<div><app-icon [name]="event.icon"/><section><b>{{event.title}}</b><p>{{event.detail}}</p></section><small>{{event.state}}</small><time>{{event.time}}</time></div>}</div>
+              <div class="work-log">@for(event of dashboardEvents;track event.title){<div><app-icon [name]="event.icon"/><section><b>{{ (event.title) | localize }}</b><p>{{ (event.detail) | localize }}</p></section><small>{{ (event.state) | localize }}</small><time>{{ (event.time) | localize }}</time></div>}</div>
             } @else if(panel.title.startsWith('Chronologie')){
-              <ol class="timeline">@for(event of factsFor(panel).slice().reverse();track $index){<li><app-icon name="Calendar"/><b>{{event[0]}}</b>{{event[1]}}</li>}</ol>
+              <ol class="timeline">@for(event of factsFor(panel).slice().reverse();track $index){<li><app-icon name="Calendar"/><b>{{ (event[0]) | localize }}</b>{{ (event[1]) | localize }}</li>}</ol>
             } @else {
             <div class="facts" [class.with-image]="panel.asset">
               <dl>
                 @for (row of factsFor(panel); track $index) {
-                  <div><dt>@if(panel.title === 'Résultats des modèles IA' && $first){<img class="diagnostic-leaf" src="assets/images/feuille-accueil.png" alt="">}@else{<app-icon name="Check"/>}{{row[0]}}</dt><dd><span [class.badge]="isBadge(row[1])" [class.caution]="row[1] === 'À surveiller' || row[1] === 'Modérée'" [class.danger]="row[1] === 'À risque'">{{row[1]}}</span></dd></div>
+                  <div><dt>@if(panel.title === 'Résultats des modèles IA' && $first){<img class="diagnostic-leaf" src="assets/images/feuille-accueil.png" alt="">}@else{<app-icon name="Check"/>}{{ (row[0]) | localize }}</dt><dd><span [class.badge]="isBadge(row[1])" [class.caution]="row[1] === 'À surveiller' || row[1] === 'Modérée'" [class.danger]="row[1] === 'À risque'">{{ (row[1]) | localize }}</span></dd></div>
                 }
               </dl>
-              @if(panel.title === 'Résultat du diagnostic'){<img src='assets/images/tomate-resultat.png' alt='Feuille de tomate analysée'>}@else if(panel.asset){<img [src]="'assets/images/'+panel.asset+'.png'" alt="Photo de la culture">}
+              @if(panel.title === 'Résultat du diagnostic'){<img src='assets/images/tomate-resultat.png' [attr.alt]="'Feuille de tomate analysée' | localize">}@else if(panel.asset){<img [src]="'assets/images/'+panel.asset+'.png'" [attr.alt]="'Photo de la culture' | localize">}
             </div>
           }
           }
           @case ('table') {
             <div class="table-scroll"><table>
-              <thead><tr>@for (head of panel.headers; track head){@if(head === 'Résultat' && panel.title === 'Historique des diagnostics'){<th scope="col">Image</th>}<th scope="col">{{head}}</th>}<th scope="col">Action</th></tr></thead>
+              <thead><tr>@for (head of panel.headers; track head){@if(showColumn(panel,$index)){@if(head === 'Résultat' && panel.title === 'Historique des diagnostics'){<th scope="col">{{ 'Image' | localize }}</th>}<th scope="col">{{ (head) | localize }}</th>}}<th scope="col">{{ 'Action' | localize }}</th></tr></thead>
               <tbody>
                 @for (row of visibleRows(panel); track $index; let rowIndex = $index) {
                   <tr [class.selected]="activeRow() === row">
-                    @for (cell of row; track $index) {@if(panel.title === 'Historique des diagnostics' && $index===3){<td><img class="table-photo" [src]="'assets/images/diagnostic-'+((rowIndex % 3)+1)+'.png'" alt="Feuille analysée"></td>}<td><span [class.confidence]="panel.headers?.[$index] === 'Confiance'" [class.badge]="isBadge(cell)" [class.caution]="cell === 'À surveiller' || cell === 'Modérée'" [class.danger]="cell === 'À risque'">{{cell}}</span></td>}
-                    <td><button class="small-button" (click)="selectRow(panel,row)" [attr.aria-label]="'Sélectionner '+row[0]"><app-icon name="Search"/></button></td>
+                    @for (cell of row; track $index) {@if(showColumn(panel,$index)){@if(panel.title === 'Historique des diagnostics' && $index===3){<td><img class="table-photo" [src]="'assets/images/diagnostic-'+((rowIndex % 3)+1)+'.png'" [attr.alt]="'Feuille analysée' | localize"></td>}<td><span [class.confidence]="panel.headers?.[$index] === 'Confiance'" [class.badge]="isBadge(cell)" [class.caution]="cell === 'À surveiller' || cell === 'Modérée'" [class.danger]="cell === 'À risque'">{{ (cell) | localize }}</span></td>}}
+                    <td><button class="small-button" (click)="selectRow(panel,row)" [attr.aria-label]="('Sélectionner '+row[0]) | localize"><app-icon name="Search"/></button></td>
                   </tr>
-                } @empty {<tr><td [attr.colspan]="(panel.headers?.length ?? 0)+1">Aucun résultat pour ces filtres.</td></tr>}
+                } @empty {<tr><td [attr.colspan]="(panel.headers?.length ?? 0)+1">{{ 'Aucun résultat pour ces filtres.' | localize }}</td></tr>}
               </tbody>
             </table></div>
             @if(paginated()){
-              <div class="pager"><span>{{rowsFor(panel).length}} enregistrements</span><div>
-                <button aria-label="Page précédente" [disabled]="pageNumber() <= 1" (click)="pageNumber.set(pageNumber()-1)">‹</button>
-                <strong>{{pageNumber()}}</strong>
-                <button aria-label="Page suivante" [disabled]="pageNumber()*pageSize() >= rowsFor(panel).length" (click)="pageNumber.set(pageNumber()+1)">›</button>
-              </div><label>Lignes par page <select [ngModel]="pageSize()" (ngModelChange)="setPageSize(+$event)">@for(size of [5,10,20];track size){<option [ngValue]="size">{{size}}</option>}</select></label></div>
+              <div class="pager"><span>{{ (rowsFor(panel).length) | localize }} {{ 'enregistrements' | localize }}</span><div>
+                <button [attr.aria-label]="'Page précédente' | localize" [disabled]="pageNumber() <= 1" (click)="pageNumber.set(pageNumber()-1)">‹</button>
+                <strong>{{ (pageNumber()) | localize }}</strong>
+                <button [attr.aria-label]="'Page suivante' | localize" [disabled]="pageNumber()*pageSize() >= rowsFor(panel).length" (click)="pageNumber.set(pageNumber()+1)">›</button>
+              </div><label>{{ 'Lignes par page' | localize }} <select ardPicker [ngModel]="pageSize()" (ngModelChange)="setPageSize(+$event)">@for(size of [5,10,20];track size){<option [ngValue]="size">{{ (size) | localize }}</option>}</select></label></div>
             }
           }
           @case ('chart') {
             @if(page.slug !== 'parcelle-saine'){<app-series-chart [route]="page.slug" [tab]="tab()"/>}@else{
             <div class="legend">
-              @for (series of panel.series; track series){<button (click)="toggleSeries.set($index)" [class.current]="toggleSeries() === $index"><i [class.secondary]="$index===1"></i>{{series}}</button>}
+              @for (series of panel.series; track series){<button (click)="toggleSeries.set($index)" [class.current]="toggleSeries() === $index"><i [class.secondary]="$index===1"></i>{{ (series) | localize }}</button>}
             </div>
-            <svg viewBox="0 0 610 191" role="img" [attr.aria-label]="panel.title" class="chart">
+            <svg viewBox="0 0 610 191" role="img" [attr.aria-label]="(panel.title) | localize" class="chart">
               @for (tick of [0,10,20,30,40]; track tick) {
                 <line x1="48" x2="576" [attr.y1]="161-tick*3.6" [attr.y2]="161-tick*3.6" stroke="#e7eee7"/>
-                <text x="7" [attr.y]="165-tick*3.6">{{tick}}{{panel.variant === 'meteo' ? '°' : ' %'}}</text>
+                <text x="7" [attr.y]="165-tick*3.6">{{ (tick) | localize }}{{ (panel.variant === 'meteo' ? '°' : ' %') | localize }}</text>
               }
               <polyline [attr.points]="'48,161 '+points(panel)+' 571,161'" [attr.fill]="panel.variant === 'meteo' ? '#fceeea' : '#e7f5df'"/>
               @if(panel.variant === 'irrigation'){<line x1="48" x2="571" y1="89" y2="89" stroke="#ed951f" stroke-dasharray="5 5"/>}
               @else if ((panel.series?.length ?? 0)>1) {<polyline [attr.points]="points(panel,true)" fill="none" stroke="#3989eb" [attr.stroke-width]="toggleSeries()===1 ? 3 : 1.5"/>}
               <polyline [attr.points]="points(panel)" fill="none" [attr.stroke]="panel.variant==='meteo' ? '#e95344' : '#319735'" stroke-width="2.5"/>
               @for(point of points(panel).split(' ');track $index){<circle [attr.cx]="point.split(',')[0]" [attr.cy]="point.split(',')[1]" r="2.9" [attr.fill]="panel.variant === 'meteo' ? '#e95344' : '#197626'"/>}
-              @for(day of chartDates(panel);track day){<text [attr.x]="42+$index*98" y="181">{{day}}</text>}
+              @for(day of chartDates(panel);track day){<text [attr.x]="42+$index*98" y="181">{{ (day) | localize }}</text>}
             </svg>
           }
           }
           @case ('calendar') {
             @if(panel.variant === 'cultures'){
-              <div class="season-calendar"><div class="months">@for(month of ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'];track month){<span>{{month}}</span>}</div>
-              @for(culture of ['Blé tendre','Olivier','Vigne'];track culture){<div class="season"><b>{{culture}}</b><div><span>{{['Croissance','Floraison','Débourrement'][$index]}}</span><span>{{['Épiaison','Grossissement','Croissance'][$index]}}</span><span>{{['Maturation','Récolte','Vendange'][$index]}}</span></div></div>}</div>
+              <div class="season-calendar"><div class="months">@for(month of ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'];track month){<span>{{ (month) | localize }}</span>}</div>
+              @for(culture of ['Blé tendre','Olivier','Vigne'];track culture){<div class="season"><b>{{ (culture) | localize }}</b><div><span>{{ (['Croissance','Floraison','Débourrement'][$index]) | localize }}</span><span>{{ (['Épiaison','Grossissement','Croissance'][$index]) | localize }}</span><span>{{ (['Maturation','Récolte','Vendange'][$index]) | localize }}</span></div></div>}</div>
             } @else {
-            <div class="calendar-nav"><button class="small-button" aria-label="Mois précédent" (click)="changeMonth(-1)">‹</button><strong>{{monthLabel}}</strong><button class="small-button" aria-label="Mois suivant" (click)="changeMonth(1)">›</button></div>
+            <div class="calendar-nav"><button class="small-button" [attr.aria-label]="'Mois précédent' | localize" (click)="changeMonth(-1)">‹</button><strong>{{ (monthLabel) | localize }}</strong><button class="small-button" [attr.aria-label]="'Mois suivant' | localize" (click)="changeMonth(1)">›</button></div>
             <div class="calendar-and-key"><div class="calendar" [class.week]="tab() === 'Semaine'">
-              @for(day of week;track day){<b>{{day}}</b>}
-              @for(day of monthDays;track $index){@if(day){<button [class.chosen]="selectedDay() === day" [class.scheduled]="monthOffset()===0 && [5,11,16,20,24,28].includes(day)" (click)="setCalendarDay(day)">{{day}}</button>}@else {<span></span>}}
+              @for(day of week;track day){<b>{{ (day) | localize }}</b>}
+              @for(day of monthDays;track $index){@if(day){<button [class.chosen]="selectedDay() === day" [class.scheduled]="monthOffset()===0 && [5,11,16,20,24,28].includes(day)" (click)="setCalendarDay(day)">{{ (day) | localize }}</button>}@else {<span></span>}}
             </div>
-            <aside class="calendar-key"><b>Légende</b>@for(label of ['Irrigation réalisée','Irrigation planifiée','Irrigation en cours','Proposition de l’IA','Irrigation annulée'];track label){<span><i></i>{{label}}</span>}</aside></div>
+            <aside class="calendar-key"><b>{{ 'Légende' | localize }}</b>@for(label of ['Irrigation réalisée','Irrigation planifiée','Irrigation en cours','Proposition de l’IA','Irrigation annulée'];track label){<span><i></i>{{ (label) | localize }}</span>}</aside></div>
           }
           }
           @case ('forecast') {
-            @if(page.slug === 'previsions-irrigation'){<div class="forecasts">@for(amount of [28,26,24,22,20,19,21]; track $index){<button (click)="selectedDay.set(15+$index)" [class.chosen]="selectedDay() === 15+$index"><b>{{15+$index}} nov.</b><strong>{{amount}} mm</strong></button>}</div>}@else{
-            <div class="forecasts">@for(day of forecasts; track day[0]){<button [class.chosen]="selectedDay() === 15+$index" (click)="selectedDay.set(15+$index); status.set(day[0]+' · '+day[1]+' · '+day[2])"><b>{{day[0]}}</b><app-icon [name]="$index === 3 ? 'Droplet' : 'CloudSun'"/><strong>{{day[1]}}</strong><small>{{day[2]}}</small></button>}</div>
+            @if(page.slug === 'previsions-irrigation'){<div class="forecasts">@for(amount of [28,26,24,22,20,19,21]; track $index){<button (click)="selectedDay.set(15+$index)" [class.chosen]="selectedDay() === 15+$index"><b>{{ (15+$index) | localize }} {{ 'nov.' | localize }}</b><strong>{{ (amount) | localize }} {{ 'mm' | localize }}</strong></button>}</div>}@else{
+            <div class="forecasts">@for(day of forecasts; track day[0]){<button [class.chosen]="selectedDay() === 15+$index" (click)="selectedDay.set(15+$index); status.set(day[0]+' · '+day[1]+' · '+day[2])"><b>{{ (day[0]) | localize }}</b><app-icon [name]="$index === 3 ? 'Droplet' : 'CloudSun'"/><strong>{{ (day[1]) | localize }}</strong><small>{{ (day[2]) | localize }}</small></button>}</div>
           }
           }
           @case ('distribution') {
-            <div class="distribution"><div class="ring"><div><strong>{{panel.variant === 'dashboard' ? '24' : '120,0'}}</strong><small>{{panel.variant === 'dashboard' ? 'Parcelles' : 'Hectares'}}</small></div></div><ul>@if(panel.variant === 'dashboard'){<li>Saines : 67 % (16)</li><li>À surveiller : 21 % (5)</li><li>À risque : 12 % (3)</li>}@else{<li>Olivier</li><li>Blé tendre</li><li>Vigne</li><li>Oranger</li>}</ul></div>
+            <div class="distribution"><div class="ring"><div><strong>{{ (panel.variant === 'dashboard' ? '24' : '120,0') | localize }}</strong><small>{{ (panel.variant === 'dashboard' ? 'Parcelles' : 'Hectares') | localize }}</small></div></div><ul>@if(panel.variant === 'dashboard'){<li>{{ 'Saines : 67 % (16)' | localize }}</li><li>{{ 'À surveiller : 21 % (5)' | localize }}</li><li>{{ 'À risque : 12 % (3)' | localize }}</li>}@else{<li>{{ 'Olivier' | localize }}</li><li>{{ 'Blé tendre' | localize }}</li><li>{{ 'Vigne' | localize }}</li><li>{{ 'Oranger' | localize }}</li>}</ul></div>
           }
           @case ('upload') {
             <div class="upload" (dragover)="$event.preventDefault()" (drop)="$event.preventDefault(); setImage($event.dataTransfer?.files?.[0])">
-              <label><app-icon name="Upload"/><b>Glissez-déposez une image ici</b><span>ou choisissez un fichier</span>
-                <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choisir une image" (change)="setImage($any($event.target).files?.[0])"><small>PNG, JPEG, WEBP · 10 Mo max.</small>
+              <label><app-icon name="Upload"/><b>{{ 'Glissez-déposez une image ici' | localize }}</b><span>{{ 'ou choisissez un fichier' | localize }}</span>
+                <input type="file" accept="image/png,image/jpeg,image/webp" [attr.aria-label]="'Choisir une image' | localize" (change)="setImage($any($event.target).files?.[0])"><small>{{ 'PNG, JPEG, WEBP · 10 Mo max.' | localize }}</small>
               </label>
-              <figure><img [src]="imageUrl() || 'assets/images/'+panel.asset+'.png'" alt="Aperçu de la feuille"><figcaption>{{fileName() || 'Exemple de feuille de tomate'}}</figcaption></figure>
+              <figure><img [src]="imageUrl() || 'assets/images/'+panel.asset+'.png'" [attr.alt]="'Aperçu de la feuille' | localize"><figcaption>{{ (fileName() || 'Exemple de feuille de tomate') | localize }}</figcaption></figure>
             </div>
-            <button class="button primary" (click)="analyze()"><app-icon name="Leaf"/>{{analyzed() ? 'Actualiser le résultat simulé' : 'Analyser l’image'}}</button>
+            <button class="button primary" (click)="analyze()"><app-icon name="Leaf"/>{{ (analyzed() ? 'Actualiser le résultat simulé' : 'Analyser l’image') | localize }}</button>
           }
           @case ('farms') {
             <div class="farms" [class.list]="tab() === 'Liste'">
               @for(row of farmRows(panel);track $index){
                   <section class="farm">
-                    @if(tab() !== 'Liste' && row[5]){<img [src]="'assets/images/'+row[5]+'.png'" [alt]="'Carte de '+row[0]">}
-                    <div><h3><app-icon name="House"/>{{row[0]}}</h3><p>{{row[1]}}</p><p>{{row[2]}} · {{row[3]}} parcelles · {{row[4]}} cultures</p>
-                      @if(row[5] === 'carte-atlas'){<a class="button" routerLink="/ferme">Voir les détails</a>}
+                    @if(tab() !== 'Liste' && row[5]){<img [src]="'assets/images/'+row[5]+'.png'" [attr.alt]="('Carte de '+row[0]) | localize">}
+                    <div><h3><app-icon name="House"/>{{ (row[0]) | localize }}</h3><p>{{ (row[1]) | localize }}</p><p>{{ (row[2]) | localize }} · {{ (row[3]) | localize }} {{ 'parcelles ·' | localize }} {{ (row[4]) | localize }} {{ 'cultures' | localize }}</p>
+                      @if(row[5] === 'carte-atlas'){<a class="button" routerLink="/ferme">{{ 'Voir les détails' | localize }}</a>}
                     </div>
                   </section>
               }
@@ -190,33 +191,34 @@
           }
           @case ('forms') {
             <form class="form" (ngSubmit)="save()">
-              <label>Parcelle <select name="plot" [(ngModel)]="form.plot">@for(item of options['Parcelle']; track item){@if(item !== 'Toutes'){<option>{{item}}</option>}}</select></label>
-              <label>Date d’irrigation <input name="date" type="date" [(ngModel)]="form.date" required></label>
-              <label>Quantité (mm) <input name="amount" type="number" min="1" max="150" [(ngModel)]="form.amount" required></label>
-              <label>Méthode <select name="method" [(ngModel)]="form.method"><option>Goutte-à-goutte</option><option>Localisée</option></select></label>
-              <button class="button primary" type="submit">Enregistrer la planification</button>
+              <label>{{ 'Parcelle' | localize }} <select ardPicker name="plot" [(ngModel)]="form.plot">@for(item of options['Parcelle']; track item){@if(item !== 'Toutes'){<option [value]="item">{{ (item) | localize }}</option>}}</select></label>
+              <label>{{ 'Date d’irrigation' | localize }} <input name="date" type="date" [(ngModel)]="form.date" required></label>
+              <label>{{ 'Quantité (mm)' | localize }} <input name="amount" type="number" min="1" max="150" [(ngModel)]="form.amount" required></label>
+              <label>{{ 'Méthode' | localize }} <select ardPicker name="method" [(ngModel)]="form.method"><option value="Goutte-à-goutte">{{ 'Goutte-à-goutte' | localize }}</option><option value="Localisée">{{ 'Localisée' | localize }}</option></select></label>
+              <button class="button primary" type="submit">{{ 'Enregistrer la planification' | localize }}</button>
             </form>
           }
         }
-        @if(panel.links?.length && (panel.title !== 'Parcelle sélectionnée' || plotLinks)){
-          <div class="panel-links">@for(link of panel.links;track link.to){<a class="button" [class.primary]="$first && panel.kind==='facts'" [routerLink]="['/',link.to]">{{link.label}}</a>}</div>
+        }
+        @if(supportsSelection(panel) && panel.links?.length && (panel.title !== 'Parcelle sélectionnée' || plotLinks)){
+          <div class="panel-links">@for(link of panel.links;track link.to){<a class="button" [class.primary]="$first && panel.kind==='facts'" [routerLink]="['/',link.to]">{{ (link.label) | localize }}</a>}</div>
         }
       </article>
   </ng-template>
-  @if(status()){<div class="toast" role="status">{{status()}} <button class="small-button" (click)="status.set('')" aria-label="Fermer">×</button></div>}
+  @if(status()){<div class="toast" role="status">{{ (status()) | localize }} <button class="small-button" (click)="status.set('')" [attr.aria-label]="'Fermer' | localize">×</button></div>}
   @if(modal(); as title){
     <div class="backdrop" (click)="modal.set('')">
       <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" (click)="$event.stopPropagation()" (keydown.escape)="modal.set('')">
-        <h2 id="dialog-title">{{title}}</h2>
-        <p>Données de démonstration</p>
+        <h2 id="dialog-title">{{ (title) | localize }}</h2>
+        <p>{{ 'Données de démonstration' | localize }}</p>
         <form class="form" (ngSubmit)="save()">
-          @if(title.startsWith('Ajouter') || title === 'Nouvelle intervention' || title === 'Modifier'){<label>Nom ou description <input name="label" [(ngModel)]="form.label" required></label>}
+          @if(title.startsWith('Ajouter') || title === 'Nouvelle intervention' || title === 'Modifier'){<label>{{ 'Nom ou description' | localize }} <input name="label" [(ngModel)]="form.label" required></label>}
           @if(title === 'Planifier une irrigation' || title === 'Nouvelle intervention'){
-            <label>Date <input type="date" name="date" [(ngModel)]="form.date" required></label>
-            <label>Parcelle <select name="plot" [(ngModel)]="form.plot"><option>P-01</option><option>P-02</option><option>P-03</option><option>P-04</option><option>P-05</option></select></label>
+            <label>{{ 'Date' | localize }} <input type="date" name="date" [(ngModel)]="form.date" required></label>
+            <label>{{ 'Parcelle' | localize }} <select ardPicker name="plot" [(ngModel)]="form.plot">@for(plot of plotDirectory.plots();track plot.code){<option [value]="plot.code">{{ plot.code }}</option>}</select></label>
           }
-          @if(title === 'Planifier une irrigation'){<label>Quantité (mm) <input type="number" min="1" max="150" name="amount" [(ngModel)]="form.amount" required></label>}
-          <div class="actions"><button type="button" class="button" (click)="modal.set('')">Annuler</button><button class="button primary" type="submit">Confirmer</button></div>
+          @if(title === 'Planifier une irrigation'){<label>{{ 'Quantité (mm)' | localize }} <input type="number" min="1" max="150" name="amount" [(ngModel)]="form.amount" required></label>}
+          <div class="actions"><button type="button" class="button" (click)="modal.set('')">{{ 'Annuler' | localize }}</button><button class="button primary" type="submit">{{ 'Confirmer' | localize }}</button></div>
         </form>
       </section>
     </div>

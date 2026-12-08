@@ -1,0 +1,113 @@
+// Shared layout dimensions. Page-specific visualizations retain their own proportions.
+html body app-root .shell.dashboard-shell.business-layout {
+  --ak-header-height:72px; --ak-content-padding:24px; --ak-section-gap:24px; --ak-card-gap:24px;
+  --ak-page-title:24px; --ak-section-title:20px; --ak-text-size:14px; --ak-card-radius:12px;
+  --ak-drawer-layer:12; --ak-overlay-layer:11;
+  main { min-inline-size:0; }
+  main > :not(router-outlet) { display:block; min-inline-size:0; }
+  main [data-page]:not(.dashboard) { padding:var(--ak-content-padding); min-width:0; }
+  main [data-page]:not(.dashboard) h1 { font-size:var(--ak-page-title); font-weight:600; }
+  main :is(.table-scroll,.scroll) { max-width:100%; overflow-x:auto; }
+  main :is(input,select,textarea) { max-inline-size:100%; }
+  .section-title { min-width:0; flex-shrink:1; }
+  .section-title div { min-width:0; }
+  .section-title strong,.section-title small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sidebar .submenu .selected { background:#12614b; }
+  .drawer-shade { position:fixed; inset:0; z-index:var(--ak-overlay-layer); background:#102c2366; border:0; }
+  @media(min-width:768px) and (max-width:1023px) {
+    --ak-header-height:64px; --ak-content-padding:18px; --ak-section-gap:16px; --ak-card-gap:16px;
+    &, &.collapsed { grid-template-columns:256px minmax(0,1fr); }
+    &.collapsed { grid-template-columns:72px minmax(0,1fr); }
+    .topbar { height:64px; }
+    .topbar .section-title { display:none; }
+    .sidebar,&.collapsed .sidebar { display:flex; position:sticky; inset:0 auto auto; height:100dvh; width:100%; }
+    &.collapsed .dashboard-nav-row { padding:0; }
+    &.collapsed .dashboard-nav-row a { justify-content:center; font-size:0; gap:0; }
+    .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @media(max-width:767px) {
+    --ak-content-padding:16px; --ak-section-gap:16px; --ak-card-gap:12px; --ak-header-height:64px;
+    &, &.collapsed { grid-template-columns:minmax(0,1fr); }
+    .topbar { height:var(--ak-header-height); gap:4px; padding-inline:8px; }
+    .topbar .account { gap:2px; }
+    .topbar .section-title { display:none; }
+    .sidebar { display:none; }
+    &.drawer-open .sidebar { display:flex; position:fixed; inset-block:0; inset-inline:0 auto; width:min(256px,85vw); height:100dvh; z-index:var(--ak-drawer-layer); }
+    .sidebar nav ul { display:block; }
+    .topbar .bare:not(.profile),.topbar .language { min-height:44px; } .topbar .bare:not(.profile) { width:44px; }
+    main dialog { max-inline-size:calc(100vw - 16px); max-block-size:90dvh; overflow:auto; }
+    main .filters { flex-wrap:wrap; }
+    main .table-scroll { overscroll-behavior-x:contain; }
+  }
+  @media(max-width:359px) {
+    --ak-header-height:56px;
+    .topbar,.topbar .account { gap:0; }
+    .topbar .account .language { width:68px; gap:3px; }
+    .dashboard-search { padding-inline:3px; }
+  }
+}
+html:has(.business-layout.drawer-open) { overflow:hidden; }
+
+.business-layout .drawer-close {position:absolute;inset-inline-end:2px;top:0;background:#145b43;color:white;border:0;border-radius:8px;font-size:24px;width:44px;height:44px;z-index:1}
+@media(max-width:767px){
+  html body .business-layout [data-page=ferme] .distribution-body {display:flex;flex-wrap:wrap;justify-content:center}
+  html body .business-layout [data-page=ferme] .distribution-body ul {min-width:0;max-width:100%;padding-inline-start:0}
+}
+
+// Reserve room for translated page titles and account controls on small laptops.
+@media(min-width:1024px) and (max-width:1199px) {
+  html body app-root .shell.dashboard-shell.business-layout .topbar {
+    .profile {width:auto; min-width:44px;}
+    .profile span,.profile > app-icon {display:none;}
+  }
+}
+@media(max-width:767px) {
+  html body app-root .shell.dashboard-shell.business-layout .topbar {
+    .dashboard-search {height:44px;min-width:44px;}
+    .dashboard-search:not(:focus-within) input::placeholder {color:transparent;}
+    .dashboard-search:focus-within {
+      position:absolute;inset-inline:8px;top:6px;width:auto;max-width:none;z-index:8;background:white;
+    }
+    .dashboard-search:focus-within .search-results {inset-inline:0;width:100%;max-width:100%;}
+  }
+}
+
+html body app-root .shell.dashboard-shell.business-layout {
+  --ak-page-weight:700; --ak-section-weight:600; --ak-kpi-size:32px;
+  --ak-button-height:40px; --ak-button-radius:8px; --ak-menu-radius:12px; --ak-transition:180ms;
+  main [data-page]:not(.dashboard) {
+    h1 {font-weight:var(--ak-page-weight);}
+    h2 {font-size:var(--ak-section-title);font-weight:var(--ak-section-weight);}
+    .panel-grid,.metrics {gap:var(--ak-card-gap);}
+    .panel:not(.metric-panel),.metric {border-radius:var(--ak-card-radius);}
+    .metric {min-inline-size:0;}
+    .metric-value {min-width:0;overflow-wrap:anywhere;}
+    .metric-value strong {font-size:var(--ak-kpi-size);font-weight:700;}
+    .button {min-height:var(--ak-button-height);border-radius:var(--ak-button-radius);}
+  }
+  .topbar .popover {border-radius:var(--ak-menu-radius);}
+  @media(min-width:768px) and (max-width:1023px) {
+    main [data-page]:not(.dashboard) .metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+  @media(max-width:767px) {
+    --ak-button-height:44px;
+    main [data-page]:not(.dashboard) {
+      .metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));}
+      .filters {display:grid;grid-template-columns:minmax(0,1fr);}
+      .filters select,.filters input,.map-controls button {min-height:44px;}
+    }
+  }
+}
+
+@media (min-width:768px) and (max-width:1199px) {
+  html body .business-layout main [data-page=ferme] .distribution-body {
+    display:flex;flex-wrap:wrap;justify-content:center;
+  }
+  html body .business-layout main [data-page=ferme] .distribution-body ul {
+    min-inline-size:0;max-inline-size:100%;padding-inline-start:0;
+  }
+  html body .business-layout main [data-page=alertes] dl div {
+    display:flex;flex-wrap:wrap;gap:4px 8px;
+  }
+  html body .business-layout main [data-page=alertes] dd {min-width:0;margin-inline:0;overflow-wrap:anywhere;}
+}

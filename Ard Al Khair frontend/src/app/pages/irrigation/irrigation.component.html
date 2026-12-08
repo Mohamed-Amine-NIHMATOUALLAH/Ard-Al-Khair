@@ -12,3 +12,4 @@
     <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[3], area: 'actions' }"/>
   }
 </app-screen>
+<aside class="soil-context"><strong>{{'Texture du sol' | localize}}</strong> · {{texture(ui.value('Exploitation'),ui.value('Parcelle')) | localize}}<p>{{'Information de démonstration, hors calcul prédictif.' | localize}}</p></aside>

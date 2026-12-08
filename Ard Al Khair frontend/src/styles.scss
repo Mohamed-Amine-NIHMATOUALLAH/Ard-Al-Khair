@@ -1,9 +1,16 @@
+@use 'sass:meta';
 @use 'styles/healthy-detail';
 @use 'styles/plot-detail';
 @use 'styles/atlas-detail';
 @use 'styles/farm-directory-refinement';
 @use 'styles/dashboard-refinement';
+@use 'styles/dashboard-dimensions';
+@use 'styles/dashboard-polish';
+@use 'styles/dashboard-account';
+@use 'styles/dashboard-search';
 @use 'styles/tokens' as tokens;
+@use 'styles/business-layout';
+app-business-shell { display:block; @include meta.load-css('app/app.component'); }
 *{box-sizing:border-box}
 :root{font-family:'Segoe UI',Arial,sans-serif;color:#151b19;background:#f7f9f8;font-size:15px;font-synthesis:none}
 body{margin:0}
@@ -21,3 +28,32 @@ img{max-width:100%;display:block}
 @font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-style:normal;font-display:swap;src:url('/assets/fonts/barlow-semi-condensed-latin-600-normal.woff2') format('woff2')}
 @font-face{font-family:'Barlow Semi Condensed';font-weight:700;font-style:normal;font-display:swap;src:url('/assets/fonts/barlow-semi-condensed-latin-700-normal.woff2') format('woff2')}
 :root{font-family:tokens.$font;font-weight:500;color:tokens.$ink}
+.soil-context{margin:0 24px 24px;padding:16px;border:1px solid #d9e4dc;border-radius:12px;background:white}.soil-context p{margin:4px 0}
+dialog:has(app-soil-form){box-sizing:border-box;width:min(560px,94vw);max-width:94vw;max-height:88dvh;overflow:auto}
+
+body:has(select.ard-picker) {
+  select.ard-picker {
+    max-inline-size: 100%; min-inline-size: 0; white-space: nowrap; cursor: pointer;
+    anchor-name: var(--ard-anchor);
+  }
+  @supports (appearance: base-select) {
+    select.ard-picker, select.ard-picker::picker(select) { appearance: base-select; }
+    select.ard-picker::picker(select) {
+      position: fixed; position-anchor: var(--ard-anchor); position-area: none; inset: auto;
+      inset-block-start: anchor(end); inset-inline-start: anchor(start); margin: 4px 0;
+      min-inline-size: anchor-size(inline); max-inline-size: calc(100vw - 16px);
+      max-block-size: min(320px,calc(100dvh - 16px)); position-try-fallbacks: flip-block;
+      overflow: auto; padding: 8px; border: 1px solid #dae7db; border-radius: 10px;
+      color: #26392d; background: white; box-shadow: 0 4px 16px #17322524;
+    }
+    select.ard-picker option { min-height: 44px; padding-inline: 8px; border-radius: 6px; align-items: center; }
+    select.ard-picker option:is(:checked,:hover,:focus-visible) { background: #eaf5ec; }
+    select.ard-picker::picker-icon { color: #175928; }
+  }
+  :is(.filters .select,.toolbar label,.filters label):has(>select.ard-picker) {
+    height: 44px; align-items: center; min-inline-size: 0;
+  }
+  :is(.filters .select,.toolbar label,.filters label)>select.ard-picker {
+    min-block-size: 0; border: 0; box-shadow: none !important; background: transparent;
+  }
+}
