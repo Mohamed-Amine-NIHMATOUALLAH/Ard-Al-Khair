@@ -1,0 +1,70 @@
+server:
+  shutdown: graceful
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 25s
+  datasource:
+    url: ${SENSOR_DB_URL:jdbc:postgresql://postgres:5432/ard_sensor_db}
+    username: ${SENSOR_DB_USER:ard_sensor_user}
+    password: ${SENSOR_DB_PASSWORD}
+  flyway:
+    enabled: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  mvc:
+    problemdetails:
+      enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${SENSOR_OIDC_ISSUER:http://keycloak:8080/realms/ard-al-khair}
+          jwk-set-uri: ${SENSOR_OIDC_JWKS:http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs}
+          audiences: ard-sensor-service
+          jws-algorithms: RS256
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: ${EUREKA_URL:http://discovery-client:discovery-pwd@discovery-server:8761/eureka/}
+    enabled: true
+    registry-fetch-interval-seconds: 10
+  instance:
+    preferIpAddress: false
+    hostname: ${spring.application.name}
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+    statusPageUrlPath: ${management.endpoints.web.base-path}/info
+    healthCheckUrlPath: ${management.endpoints.web.base-path}/health
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,info
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+  health:
+    livenessState:
+      enabled: true
+    readinessState:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html

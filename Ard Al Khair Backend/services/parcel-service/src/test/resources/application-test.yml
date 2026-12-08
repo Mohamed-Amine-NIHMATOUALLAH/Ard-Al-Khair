@@ -1,0 +1,7 @@
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://issuer.example.test/realms/ard-al-khair
+          jwk-set-uri: http://127.0.0.1:9090/test-jwks

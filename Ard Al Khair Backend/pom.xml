@@ -18,12 +18,13 @@
     </modules>
     <profiles>
         <profile>
-            <id>parcel-development</id>
+            <id>domain-services</id>
             <activation>
                 <file><exists>services/parcel-service/pom.xml</exists></file>
             </activation>
             <modules>
                 <module>services/parcel-service</module>
+                <module>services/sensor-service</module>
             </modules>
         </profile>
     </profiles>

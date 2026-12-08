@@ -1,0 +1,7 @@
+server.address: 127.0.0.1
+spring.datasource.url: ${SENSOR_DB_URL:jdbc:postgresql://127.0.0.1:5432/ard_sensor_db}
+spring.datasource.username: ${SENSOR_DB_USER:ard_sensor_user}
+spring.security.oauth2.resourceserver.jwt.issuer-uri: ${SENSOR_OIDC_ISSUER:http://localhost:9090/realms/ard-al-khair}
+spring.security.oauth2.resourceserver.jwt.jwk-set-uri: ${SENSOR_OIDC_JWKS:http://localhost:9090/realms/ard-al-khair/protocol/openid-connect/certs}
+springdoc.api-docs.enabled: true
+springdoc.swagger-ui.enabled: true

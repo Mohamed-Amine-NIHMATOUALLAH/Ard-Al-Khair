@@ -1,0 +1,41 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: parcel-service
+  datasource:
+    url: ${PARCEL_DB_URL}
+    username: ${PARCEL_DB_USER}
+    password: ${PARCEL_DB_PASSWORD}
+  flyway:
+    enabled: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  mvc:
+    problemdetails:
+      enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${PARCEL_OIDC_ISSUER}
+          jwk-set-uri: ${PARCEL_OIDC_JWKS}
+          audiences: ard-parcel-service
+          jws-algorithms: RS256
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

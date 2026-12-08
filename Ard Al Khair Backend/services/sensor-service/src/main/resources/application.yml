@@ -1,0 +1,23 @@
+server:
+  port: 8083
+spring:
+  application.name: sensor-service
+  datasource:
+    url: ${SENSOR_DB_URL}
+    username: ${SENSOR_DB_USER}
+    password: ${SENSOR_DB_PASSWORD}
+  flyway.enabled: true
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+    properties.hibernate.jdbc.time_zone: UTC
+  mvc.problemdetails.enabled: true
+  security.oauth2.resourceserver.jwt:
+    issuer-uri: ${SENSOR_OIDC_ISSUER}
+    jwk-set-uri: ${SENSOR_OIDC_JWKS}
+    audiences: ard-sensor-service
+    jws-algorithms: RS256
+management.endpoints.web.exposure.include: health,prometheus
+management.endpoint.health.show-details: never
+springdoc.api-docs.enabled: false
+springdoc.swagger-ui.enabled: false

@@ -7,6 +7,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Définir POSTGRES_ADMIN_PASSWORD}
       ACCESS_DB_PASSWORD: ${ACCESS_DB_PASSWORD:?Définir ACCESS_DB_PASSWORD}
       KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Définir KEYCLOAK_DB_PASSWORD}
+      PARCEL_DB_PASSWORD: ${PARCEL_DB_PASSWORD:?Définir PARCEL_DB_PASSWORD}
+      SENSOR_DB_PASSWORD: ${SENSOR_DB_PASSWORD:?Définir SENSOR_DB_PASSWORD}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -17,8 +19,8 @@ services:
         - CMD-SHELL
         - >-
           PGPASSWORD=$$POSTGRES_PASSWORD psql -h 127.0.0.1 -U postgres -d postgres -Atqc
-          "SELECT count(*) FROM pg_database WHERE datname IN ('ard_access_db', 'keycloak_db')"
-          | grep -qx 2
+          "SELECT count(*) FROM pg_database WHERE datname IN ('ard_access_db', 'keycloak_db', 'ard_parcel_db', 'ard_sensor_db')"
+          | grep -qx 4
       interval: 5s
       timeout: 4s
       retries: 20
@@ -63,7 +65,7 @@ services:
     networks: [backend]
 
   access-service:
-    profiles: [access]
+    profiles: [access, cloud]
     build:
       context: .
       dockerfile: services/access-service/Dockerfile
@@ -83,6 +85,80 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+    networks: [backend]
+
+  parcel-service:
+    profiles: [cloud]
+    build:
+      context: .
+      dockerfile: services/parcel-service/Dockerfile
+      args:
+        PARCEL_MAVEN_PROFILE: spring-cloud
+    environment:
+      SPRING_PROFILES_ACTIVE: docker,cloud
+      PARCEL_DB_URL: jdbc:postgresql://postgres:5432/ard_parcel_db
+      PARCEL_DB_USER: ard_parcel_user
+      PARCEL_DB_PASSWORD: ${PARCEL_DB_PASSWORD:?Définir PARCEL_DB_PASSWORD}
+      PARCEL_OIDC_ISSUER: http://localhost:9090/realms/ard-al-khair
+      PARCEL_OIDC_JWKS: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
+      CONFIG_SERVER_URL: http://config-server:8888
+      CONFIG_SERVER_USERNAME: ${CONFIG_SERVER_USERNAME:-config-client}
+      CONFIG_SERVER_PASSWORD: ${CONFIG_SERVER_PASSWORD:-}
+      EUREKA_URL: http://${EUREKA_USERNAME:-discovery-client}:${EUREKA_PASSWORD:-}@discovery-server:8761/eureka/
+      JAVA_TOOL_OPTIONS: -Duser.timezone=UTC
+    ports:
+      - "127.0.0.1:8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+    networks: [backend]
+
+  sensor-service:
+    profiles: [cloud]
+    build:
+      context: .
+      dockerfile: services/sensor-service/Dockerfile
+      args:
+        SENSOR_MAVEN_PROFILE: spring-cloud
+    environment:
+      SPRING_PROFILES_ACTIVE: docker,cloud
+      SENSOR_DB_URL: jdbc:postgresql://postgres:5432/ard_sensor_db
+      SENSOR_DB_USER: ard_sensor_user
+      SENSOR_DB_PASSWORD: ${SENSOR_DB_PASSWORD:?Définir SENSOR_DB_PASSWORD}
+      SENSOR_OIDC_ISSUER: http://localhost:9090/realms/ard-al-khair
+      SENSOR_OIDC_JWKS: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
+      CONFIG_SERVER_URL: http://config-server:8888
+      CONFIG_SERVER_USERNAME: ${CONFIG_SERVER_USERNAME:-config-client}
+      CONFIG_SERVER_PASSWORD: ${CONFIG_SERVER_PASSWORD:-}
+      EUREKA_URL: http://${EUREKA_USERNAME:-discovery-client}:${EUREKA_PASSWORD:-}@discovery-server:8761/eureka/
+      JAVA_TOOL_OPTIONS: -Duser.timezone=UTC
+    ports:
+      - "127.0.0.1:8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8083/actuator/health"]
       interval: 5s
       timeout: 4s
       retries: 30

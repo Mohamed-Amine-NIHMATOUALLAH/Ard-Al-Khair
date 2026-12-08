@@ -1,0 +1,75 @@
+openapi: 3.1.0
+info:
+  title: Parcel Service API
+  version: 1.0.0
+  description: Gestion des parcelles appartenant à l'utilisateur authentifié.
+servers:
+  - url: http://localhost:8082
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/parcels:
+    get:
+      summary: Lister les parcelles du propriétaire connecté
+      responses:
+        '200': { description: Liste des parcelles }
+        '401': { description: Authentification requise }
+    post:
+      summary: Créer une parcelle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ParcelRequest' }
+      responses:
+        '201': { description: Parcelle créée }
+        '400': { description: Données invalides }
+        '401': { description: Authentification requise }
+  /api/v1/parcels/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      summary: Consulter une parcelle du propriétaire connecté
+      responses:
+        '200': { description: Parcelle trouvée }
+        '404': { description: Parcelle introuvable }
+    put:
+      summary: Modifier une parcelle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/ParcelRequest' }
+                - type: object
+                  required: [version]
+                  properties:
+                    version: { type: integer, minimum: 0 }
+      responses:
+        '200': { description: Parcelle modifiée }
+        '404': { description: Parcelle introuvable }
+    delete:
+      summary: Supprimer une parcelle
+      responses:
+        '204': { description: Parcelle supprimée }
+        '404': { description: Parcelle introuvable }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ParcelRequest:
+      type: object
+      required: [nom, superficieHectares, localisation]
+      properties:
+        nom: { type: string, maxLength: 120 }
+        superficieHectares: { type: number, exclusiveMinimum: 0 }
+        localisation: { type: string, maxLength: 160 }
+        latitude: { type: number, minimum: -90, maximum: 90, nullable: true }
+        longitude: { type: number, minimum: -180, maximum: 180, nullable: true }
