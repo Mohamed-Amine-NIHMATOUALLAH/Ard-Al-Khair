@@ -57,3 +57,28 @@ _authinfo
 /Ard Al Khair Backend/docs/validation/evidence/
 *.exec
 
+# Local AI development tools
+.kiro/
+.cursor/
+.codex/
+.claude/
+.agents/
+.aider*
+.windsurf/
+.continue/
+.roo/
+.clinerules
+.cursorrules
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+KIRO_FULL_PROGRESS_REPORT.md
+KIRO_SPRING_CLOUD_PROGRESS.md
+**/.github/copilot-instructions.md
+**/.github/agents/
+**/.github/prompts/
+**/.github/instructions/
+
+# Local validation reports
+/SPRING_CLOUD_FINAL_REPORT.md
+/docs/fullstack-audit/
