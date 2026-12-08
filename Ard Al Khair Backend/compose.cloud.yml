@@ -1,0 +1,16 @@
+services:
+  access-service:
+    profiles: [cloud]
+    build:
+      args:
+        ACCESS_MAVEN_PROFILE: spring-cloud
+    environment:
+      SPRING_PROFILES_ACTIVE: docker,cloud
+      CONFIG_SERVER_URL: http://config-server:8888
+      CONFIG_SERVER_USERNAME: ${CONFIG_SERVER_USERNAME:-config-client}
+      CONFIG_SERVER_PASSWORD: ${CONFIG_SERVER_PASSWORD:?Définir CONFIG_SERVER_PASSWORD}
+      EUREKA_URL: http://${EUREKA_USERNAME:-discovery-client}:${EUREKA_PASSWORD:?Définir EUREKA_PASSWORD}@discovery-server:8761/eureka/
+    ports: !reset []
+    depends_on:
+      discovery-server:
+        condition: service_healthy

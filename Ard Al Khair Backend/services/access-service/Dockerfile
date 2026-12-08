@@ -6,7 +6,9 @@ COPY mvnw pom.xml ./
 # model in the build context, while -pl below still compiles only Access
 # Service (and its required reactor parents).
 COPY services services
-RUN sh ./mvnw -B -ntp -pl services/access-service -am -DskipTests package
+ARG ACCESS_MAVEN_PROFILE=
+RUN if [ -n "$ACCESS_MAVEN_PROFILE" ]; then set -- "-P$ACCESS_MAVEN_PROFILE"; fi \
+    && sh ./mvnw -B -ntp -pl services/access-service -am -DskipTests "$@" package
 
 FROM eclipse-temurin:21.0.13.1_2-jre-noble
 WORKDIR /app

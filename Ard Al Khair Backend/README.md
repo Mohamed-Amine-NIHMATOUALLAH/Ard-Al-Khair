@@ -23,3 +23,7 @@ Renseigner cinq valeurs non vides dans `.env`, avec des secrets distincts. Crée
 Pour lancer Access Service sur la machine, démarrer `docker compose up -d --wait postgres keycloak`, définir `ACCESS_DB_PASSWORD` dans l'environnement PowerShell, puis exécuter `./mvnw.cmd -pl services/access-service spring-boot:run '-Dspring-boot.run.profiles=local'`. La commande `./mvnw.cmd verify` exécute aussi l'intégration PostgreSQL isolée. Les profils `local` et `docker` sont dédiés au développement. En production, fournir `ACCESS_DB_URL`, `ACCESS_DB_USER`, `ACCESS_DB_PASSWORD`, `ACCESS_OIDC_ISSUER` et `ACCESS_OIDC_JWKS`, avec TLS et une configuration Keycloak de production.
 
 PostgreSQL crée les bases et rôles au premier démarrage d'un volume vide. Keycloak importe le realm à sa création. Sur un volume déjà initialisé, modifier les rôles, secrets et clients par les procédures d'administration. La rotation des variables dans `.env` ne modifie pas les secrets existants. `docker compose --profile access down` conserve le volume.
+
+## Infrastructure Spring Cloud
+
+Le [guide Spring Cloud](docs/architecture/spring-cloud-infrastructure.md) décrit l’architecture, les routes, le démarrage Docker Compose et les sondes de validation. Les détails de version et de sécurité figurent dans [ADR-012](docs/adr/ADR-012-spring-cloud.md).

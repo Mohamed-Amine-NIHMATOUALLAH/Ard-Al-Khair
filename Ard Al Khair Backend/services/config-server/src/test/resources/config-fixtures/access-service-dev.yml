@@ -1,0 +1,6 @@
+logging:
+  level:
+    ma:
+      ardalkhair: ${CONFIG_SERVER_TEST_MARKER}
+jdbc:
+  password: fixture-literal-marker

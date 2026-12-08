@@ -1,0 +1,45 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
+      include-binding-errors: never
+  profiles:
+    default: dev,native
+    group:
+      dev: native
+      test: native
+  cloud:
+    config:
+      server:
+        accept-empty: false
+        prefix: /internal-config
+        encrypt:
+          enabled: false
+        native:
+          search-locations: classpath:/configuration/
+          add-label-locations: false
+        health:
+          repositories:
+            access:
+              name: access-service
+              profiles: default
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+ardalkhair:
+  config-client:
+    username: ${CONFIG_SERVER_USERNAME}
+    password: ${CONFIG_SERVER_PASSWORD}
