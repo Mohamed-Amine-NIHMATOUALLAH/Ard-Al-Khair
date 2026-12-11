@@ -1,0 +1,116 @@
+{
+  "calculation": {
+    "calculation_request": {
+      "schema_version": "a07.v1",
+      "context": {
+        "request_id": "synthetic-api-demo",
+        "farm_id": "synthetic-farm",
+        "parcel_id": "synthetic-parcel",
+        "crop_id": "synthetic-crop",
+        "latitude": 31.0,
+        "longitude": -7.0,
+        "timezone": "UTC",
+        "calculation_at": "2026-07-01T12:00:00Z",
+        "analysis_period_start": "2026-07-01",
+        "analysis_period_end": "2026-07-03",
+        "mode": "simulation"
+      },
+      "agronomy": {
+        "crop_type": "tomato",
+        "growth_stage": "midseason",
+        "soil_type": "synthetic-development-fixture",
+        "field_capacity_m3_m3": 0.3,
+        "permanent_wilting_point_m3_m3": 0.15,
+        "root_depth_m": 0.6,
+        "depletion_fraction": 0.5,
+        "crop_coefficient": 1.05,
+        "area_ha": 0.12,
+        "irrigation_method": "drip",
+        "irrigation_efficiency": 0.85,
+        "flow_rate_m3_h": 18.0,
+        "irrigation_constraints": {}
+      },
+      "soil_moisture": [],
+      "weather": [
+        {
+          "kind": "forecast",
+          "issue_at": null,
+          "valid_at": "2026-07-01T12:00:00Z",
+          "received_at": "2026-07-01T12:00:00Z",
+          "source": "synthetic-development-fixture",
+          "temperature_c": 25.0,
+          "relative_humidity_pct": 45.0,
+          "wind_speed_m_s": 2.0,
+          "solar_radiation_mj_m2": 18.0,
+          "precipitation_mm": 0,
+          "reference_evapotranspiration_mm": 6,
+          "quality": "synthetic",
+          "provenance": "Synthetic development example; not a weather observation."
+        },
+        {
+          "kind": "forecast",
+          "issue_at": null,
+          "valid_at": "2026-07-02T12:00:00Z",
+          "received_at": "2026-07-01T12:00:00Z",
+          "source": "synthetic-development-fixture",
+          "temperature_c": 25.0,
+          "relative_humidity_pct": 45.0,
+          "wind_speed_m_s": 2.0,
+          "solar_radiation_mj_m2": 18.0,
+          "precipitation_mm": 0,
+          "reference_evapotranspiration_mm": 6,
+          "quality": "synthetic",
+          "provenance": "Synthetic development example; not a weather observation."
+        },
+        {
+          "kind": "forecast",
+          "issue_at": null,
+          "valid_at": "2026-07-03T12:00:00Z",
+          "received_at": "2026-07-01T12:00:00Z",
+          "source": "synthetic-development-fixture",
+          "temperature_c": 25.0,
+          "relative_humidity_pct": 45.0,
+          "wind_speed_m_s": 2.0,
+          "solar_radiation_mj_m2": 18.0,
+          "precipitation_mm": 0,
+          "reference_evapotranspiration_mm": 6,
+          "quality": "synthetic",
+          "provenance": "Synthetic development example; not a weather observation."
+        }
+      ],
+      "irrigation_history": []
+    },
+    "field_rootzone_measurement": {
+      "observation_date": "2026-06-30T12:00:00Z",
+      "available_at": "2026-06-30T13:00:00Z",
+      "soil_moisture_rootzone_m3_m3": 0.232,
+      "unit": "m3/m3",
+      "source": "synthetic-development-fixture",
+      "measurement_scope": "parcel",
+      "parcel_id": "synthetic-parcel",
+      "quality": "qualified",
+      "provenance": "Synthetic development example; not a field observation."
+    },
+    "effective_rain_mm_by_date": {
+      "2026-07-01": 0,
+      "2026-07-02": 0,
+      "2026-07-03": 0
+    },
+    "metadata": {
+      "synthetic": true,
+      "not_for_operational_use": true,
+      "source_fixture": "examples/a080_qualified_data.example.json + scripts/demo.py"
+    }
+  },
+  "alternatives": {
+    "no_additional_irrigation": {},
+    "proposed_irrigation": {
+      "date": "2026-07-01",
+      "net_dose_mm": 10.0
+    },
+    "postponed_irrigation": {
+      "date": "2026-07-03",
+      "net_dose_mm": 10.0
+    }
+  }
+}

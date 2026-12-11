@@ -1,0 +1,2 @@
+# Isolated AMQP adapter dependency; scientific runtime pins are unchanged.
+pika==1.5.1

@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "synthetic": true,
+    "not_for_operational_use": true,
+    "purpose": "Explicit abstention when sources and local measurement are unavailable."
+  },
+  "source_status": {
+    "nasa_smap": "unavailable",
+    "open_meteo": "unavailable"
+  },
+  "schema_version": "a08.data-assembly.v1",
+  "calculation_request": {
+    "schema_version": "a07.v1",
+    "context": {
+      "request_id": "synthetic-a080-abstention",
+      "farm_id": "synthetic-farm",
+      "parcel_id": "synthetic-parcel",
+      "crop_id": "synthetic-crop",
+      "latitude": 0.0,
+      "longitude": 0.0,
+      "timezone": "UTC",
+      "calculation_at": "2026-07-01T12:00:00Z",
+      "analysis_period_start": "2026-07-01",
+      "analysis_period_end": "2026-07-02",
+      "mode": "simulation"
+    },
+    "agronomy": {},
+    "soil_moisture": [],
+    "weather": [],
+    "irrigation_history": []
+  },
+  "field_rootzone_measurement": null,
+  "regional_history_quality": {
+    "status": "blocked",
+    "input_observations": 0,
+    "qualified_observations": 0,
+    "reason_codes": [
+      "regional_history_unavailable"
+    ],
+    "contract": {}
+  },
+  "weather_quality": {
+    "status": "blocked",
+    "input_records": 0,
+    "reason_codes": [
+      "weather_source_unavailable"
+    ]
+  },
+  "field_rootzone_status": "blocked",
+  "irrigation_history_status": "blocked",
+  "readiness": {
+    "regional_forecast_ready": false,
+    "operational_recommendation_ready": false,
+    "automatic_actuation_authorized": false,
+    "human_confirmation_required": true,
+    "abstention_reasons": [
+      "regional_history_unavailable",
+      "field_rootzone_measurement_required",
+      "weather_source_unavailable",
+      "agronomic_inputs_missing",
+      "irrigation_history_unavailable"
+    ],
+    "explanation_fr": [
+      "Aucun historique SMAP régional qualifié n’est disponible.",
+      "Aucune mesure locale qualifiée de l’humidité racinaire n’est disponible; SMAP ne la remplace pas.",
+      "Aucune donnée Open-Meteo normalisée n’est disponible.",
+      "Des caractéristiques agronomiques ou contraintes d’irrigation sont indisponibles.",
+      "L’historique des apports réellement effectués n’est pas qualifié."
+    ],
+    "missing_agronomic_fields": [
+      "crop_type",
+      "growth_stage",
+      "soil_type",
+      "field_capacity_m3_m3",
+      "permanent_wilting_point_m3_m3",
+      "root_depth_m",
+      "depletion_fraction",
+      "crop_coefficient",
+      "area_ha",
+      "irrigation_method",
+      "irrigation_efficiency",
+      "flow_rate_m3_h",
+      "irrigation_constraints"
+    ],
+    "calculation_at": "2026-07-01T12:00:00+00:00"
+  }
+}

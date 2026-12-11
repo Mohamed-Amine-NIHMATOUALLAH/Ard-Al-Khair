@@ -1,0 +1,494 @@
+{
+  "mode": "simulation",
+  "recommendation": {
+    "recommendation_id": null,
+    "decision": "IRRIGATE_NOW",
+    "priority": "high",
+    "recommended_date": "2026-07-01",
+    "recommended_window": null,
+    "net_dose_mm": 47.09999999999998,
+    "gross_dose_mm": 55.411764705882334,
+    "water_volume_m3_per_ha": 554.1176470588233,
+    "total_water_volume_m3": 66.4941176470588,
+    "duration_minutes": 221.6470588235293,
+    "irrigation_method": "drip",
+    "confidence_status": "CONDITIONAL_SCIENTIFIC_ESTIMATE",
+    "reason_codes": [
+      "rootzone_depletion_reaches_raw"
+    ],
+    "explanation_fr": [
+      "Déficit initial de 40.80 mm; réserve facilement utilisable (RFU) de 45.00 mm.",
+      "Déficit projeté en fin de journée de 47.10 mm; ETc de 6.30 mm; pluie efficace de 0.00 mm."
+    ],
+    "warnings": [
+      "Les intervalles Q10–Q90 de TimesFM sont informatifs et ne garantissent pas une couverture de 80 %.",
+      "Les estimations SMAP régionales ne sont pas des mesures racinaires de la parcelle.",
+      "Les humidifications rapides et certains événements extrêmes restent insuffisamment couverts.",
+      "La validation opérationnelle n’est pas acquise; aucun équipement ne peut être activé automatiquement.",
+      "Aucune prévision TimesFM n’est associée à ce calcul agronomique."
+    ],
+    "data_quality": {
+      "status": "synthetic"
+    },
+    "assumptions": [
+      "La dose provient du bilan FAO-56 existant et d’une mesure racinaire locale.",
+      "La prévision TimesFM régionale n’est pas additionnée au bilan parcellaire.",
+      "Les quantiles TimesFM ne sont pas interprétés comme une probabilité de réussite."
+    ],
+    "model_version": null,
+    "automatic_recommendation_authorized": false,
+    "human_confirmation_required": true,
+    "revision_required": false,
+    "calculation": {
+      "water_stress_status": "below_threshold",
+      "irrigation_recommended": true,
+      "recommended_date": "2026-07-01",
+      "recommended_water_mm": 55.411764705882334,
+      "recommended_volume_liters": 66494.1176470588,
+      "estimated_duration_minutes": 221.6470588235293,
+      "explanation": [
+        "Opening depletion 40.80 mm, RAW 45.00 mm.",
+        "Projected end-of-day depletion 47.10 mm, ETc 6.30 mm, effective rain 0.00 mm."
+      ],
+      "explanation_fr": [
+        "Déficit initial de 40.80 mm; réserve facilement utilisable (RFU) de 45.00 mm.",
+        "Déficit projeté en fin de journée de 47.10 mm; ETc de 6.30 mm; pluie efficace de 0.00 mm."
+      ],
+      "confidence_or_uncertainty": "uncalibrated field inputs and weather",
+      "missing_inputs": [],
+      "model_version": "ard-fao56-v3132",
+      "reserve_useful_mm": 90.0,
+      "readily_available_mm": 45.0,
+      "opening_deficit_mm": 40.79999999999998,
+      "recommended_net_mm": 47.09999999999998,
+      "crop": "tomato",
+      "growth_stage": "midseason",
+      "water_needs": [
+        {
+          "date": "2026-07-01",
+          "et0_mm": 6.0,
+          "precipitation_mm": 0.0,
+          "effective_rain_mm": 0.0,
+          "etc_mm": 6.300000000000001,
+          "water_balance": {
+            "version": "ard-fao56-v3132",
+            "assumptions": [
+              "Fixed root-zone capacity; daily infiltrated inputs available before daily ET accounting.",
+              "Deep percolation drains the remaining surplus at day end.",
+              "Actual ET is limited by stock; crop stress is not parameterized.",
+              "Omitted capillary rise and undocumented irrigation days are assumed zero."
+            ],
+            "fields": {
+              "taw": {
+                "value": 90.0,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-01",
+                "status": "calculated"
+              },
+              "opening_deficit": {
+                "value": 40.79999999999998,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-01",
+                "status": "calculated"
+              },
+              "initial_stock": {
+                "value": 49.20000000000002,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-01",
+                "status": "calculated"
+              },
+              "infiltrated_rain": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "effective_rain_input",
+                "valid_day": "2026-07-01",
+                "status": "estimated"
+              },
+              "net_irrigation": {
+                "value": 0,
+                "unit": "mm",
+                "source": "irrigation_history",
+                "valid_day": "2026-07-01",
+                "status": "assumed"
+              },
+              "capillary_rise": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "no_capillary_supply_assumed",
+                "valid_day": "2026-07-01",
+                "status": "assumed"
+              },
+              "total_infiltrated_inputs": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-01",
+                "status": "calculated"
+              },
+              "standard_et": {
+                "value": 6.300000000000001,
+                "unit": "mm",
+                "source": "crop_coefficient_times_weather_et0",
+                "valid_day": "2026-07-01",
+                "status": "estimated"
+              },
+              "actual_et": {
+                "value": 6.300000000000001,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-01",
+                "status": "calculated"
+              },
+              "unmet_et": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-01",
+                "status": "calculated"
+              },
+              "deep_percolation": {
+                "value": 0,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-01",
+                "status": "calculated"
+              },
+              "final_stock": {
+                "value": 42.90000000000002,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-01",
+                "status": "calculated"
+              },
+              "final_deficit": {
+                "value": 47.09999999999998,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-01",
+                "status": "calculated"
+              },
+              "residual": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-01",
+                "status": "calculated"
+              },
+              "tolerance": {
+                "value": 1.1368683772161603e-13,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-01",
+                "status": "calculated"
+              },
+              "precipitation": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "weather_input",
+                "valid_day": "2026-07-01",
+                "status": "estimated"
+              },
+              "runoff": {
+                "value": null,
+                "unit": "mm",
+                "source": "weather_input",
+                "valid_day": "2026-07-01",
+                "status": "unavailable"
+              }
+            }
+          },
+          "projected_deficit_mm": 47.09999999999998
+        },
+        {
+          "date": "2026-07-02",
+          "et0_mm": 6.0,
+          "precipitation_mm": 0.0,
+          "effective_rain_mm": 0.0,
+          "etc_mm": 6.300000000000001,
+          "water_balance": {
+            "version": "ard-fao56-v3132",
+            "assumptions": [
+              "Fixed root-zone capacity; daily infiltrated inputs available before daily ET accounting.",
+              "Deep percolation drains the remaining surplus at day end.",
+              "Actual ET is limited by stock; crop stress is not parameterized.",
+              "Omitted capillary rise and undocumented irrigation days are assumed zero."
+            ],
+            "fields": {
+              "taw": {
+                "value": 90.0,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-02",
+                "status": "calculated"
+              },
+              "opening_deficit": {
+                "value": 47.09999999999998,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-02",
+                "status": "calculated"
+              },
+              "initial_stock": {
+                "value": 42.90000000000002,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-02",
+                "status": "calculated"
+              },
+              "infiltrated_rain": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "effective_rain_input",
+                "valid_day": "2026-07-02",
+                "status": "estimated"
+              },
+              "net_irrigation": {
+                "value": 0,
+                "unit": "mm",
+                "source": "irrigation_history",
+                "valid_day": "2026-07-02",
+                "status": "assumed"
+              },
+              "capillary_rise": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "no_capillary_supply_assumed",
+                "valid_day": "2026-07-02",
+                "status": "assumed"
+              },
+              "total_infiltrated_inputs": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-02",
+                "status": "calculated"
+              },
+              "standard_et": {
+                "value": 6.300000000000001,
+                "unit": "mm",
+                "source": "crop_coefficient_times_weather_et0",
+                "valid_day": "2026-07-02",
+                "status": "estimated"
+              },
+              "actual_et": {
+                "value": 6.300000000000001,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-02",
+                "status": "calculated"
+              },
+              "unmet_et": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-02",
+                "status": "calculated"
+              },
+              "deep_percolation": {
+                "value": 0,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-02",
+                "status": "calculated"
+              },
+              "final_stock": {
+                "value": 36.60000000000002,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-02",
+                "status": "calculated"
+              },
+              "final_deficit": {
+                "value": 53.39999999999998,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-02",
+                "status": "calculated"
+              },
+              "residual": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-02",
+                "status": "calculated"
+              },
+              "tolerance": {
+                "value": 1.1368683772161603e-13,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-02",
+                "status": "calculated"
+              },
+              "precipitation": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "weather_input",
+                "valid_day": "2026-07-02",
+                "status": "estimated"
+              },
+              "runoff": {
+                "value": null,
+                "unit": "mm",
+                "source": "weather_input",
+                "valid_day": "2026-07-02",
+                "status": "unavailable"
+              }
+            }
+          },
+          "projected_deficit_mm": 53.39999999999998
+        },
+        {
+          "date": "2026-07-03",
+          "et0_mm": 6.0,
+          "precipitation_mm": 0.0,
+          "effective_rain_mm": 0.0,
+          "etc_mm": 6.300000000000001,
+          "water_balance": {
+            "version": "ard-fao56-v3132",
+            "assumptions": [
+              "Fixed root-zone capacity; daily infiltrated inputs available before daily ET accounting.",
+              "Deep percolation drains the remaining surplus at day end.",
+              "Actual ET is limited by stock; crop stress is not parameterized.",
+              "Omitted capillary rise and undocumented irrigation days are assumed zero."
+            ],
+            "fields": {
+              "taw": {
+                "value": 90.0,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-03",
+                "status": "calculated"
+              },
+              "opening_deficit": {
+                "value": 53.39999999999998,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-03",
+                "status": "calculated"
+              },
+              "initial_stock": {
+                "value": 36.60000000000002,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-03",
+                "status": "calculated"
+              },
+              "infiltrated_rain": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "effective_rain_input",
+                "valid_day": "2026-07-03",
+                "status": "estimated"
+              },
+              "net_irrigation": {
+                "value": 0,
+                "unit": "mm",
+                "source": "irrigation_history",
+                "valid_day": "2026-07-03",
+                "status": "assumed"
+              },
+              "capillary_rise": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "no_capillary_supply_assumed",
+                "valid_day": "2026-07-03",
+                "status": "assumed"
+              },
+              "total_infiltrated_inputs": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-03",
+                "status": "calculated"
+              },
+              "standard_et": {
+                "value": 6.300000000000001,
+                "unit": "mm",
+                "source": "crop_coefficient_times_weather_et0",
+                "valid_day": "2026-07-03",
+                "status": "estimated"
+              },
+              "actual_et": {
+                "value": 6.300000000000001,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-03",
+                "status": "calculated"
+              },
+              "unmet_et": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-03",
+                "status": "calculated"
+              },
+              "deep_percolation": {
+                "value": 0,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-03",
+                "status": "calculated"
+              },
+              "final_stock": {
+                "value": 30.300000000000022,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-03",
+                "status": "calculated"
+              },
+              "final_deficit": {
+                "value": 59.699999999999974,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-03",
+                "status": "calculated"
+              },
+              "residual": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-03",
+                "status": "calculated"
+              },
+              "tolerance": {
+                "value": 1.1368683772161603e-13,
+                "unit": "mm",
+                "source": "daily_water_balance",
+                "valid_day": "2026-07-03",
+                "status": "calculated"
+              },
+              "precipitation": {
+                "value": 0.0,
+                "unit": "mm",
+                "source": "weather_input",
+                "valid_day": "2026-07-03",
+                "status": "estimated"
+              },
+              "runoff": {
+                "value": null,
+                "unit": "mm",
+                "source": "weather_input",
+                "valid_day": "2026-07-03",
+                "status": "unavailable"
+              }
+            }
+          },
+          "projected_deficit_mm": 59.699999999999974
+        }
+      ]
+    }
+  },
+  "available_slots": [
+    {
+      "start_at": "2026-07-01T13:00:00Z",
+      "end_at": "2026-07-02T01:00:00Z",
+      "flow_rate_m3_h": 18.0,
+      "irrigation_method": "drip"
+    }
+  ],
+  "now": "2026-07-01T12:00:00Z",
+  "synthetic": true
+}

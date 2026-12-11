@@ -1,0 +1,6 @@
+{
+  "datasets": "data/external",
+  "years": [2020, 2021, 2022],
+  "training_cap": 80000,
+  "seed": 37
+}

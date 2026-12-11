@@ -1,0 +1,258 @@
+{
+  "report_version": "a08.0.data_sources.v1",
+  "evidence_as_of_utc": "2026-12-07T23:46:57Z",
+  "overall_status": "PARTIAL",
+  "readiness": {
+    "scientific_software_ready": {
+      "value": true,
+      "status": "LOCAL_SOFTWARE_READY",
+      "scope": "Contrats, garde-fous et tests logiciels locaux; ne vaut pas validation agricole."
+    },
+    "integration_ready": {
+      "value": false,
+      "status": "BLOCKED",
+      "blockers": [
+        "Aucun historique SMAP opérationnel de 512 jours quotidiens consécutifs qualifiés.",
+        "Open-Meteo ne fournit pas d’issue_at fiable pour le flux Best Match observé.",
+        "Les données métier et la persistance backend ne sont pas branchées."
+      ]
+    },
+    "operationally_validated": {
+      "value": false,
+      "status": "BLOCKED",
+      "blockers": [
+        "La compatibilité de la série SMAP prospective avec le produit et l’agrégation A06 n’est pas démontrée.",
+        "Aucune validation terrain indépendante n’a été réalisée.",
+        "L’évaluation scientifique opérationnelle exhaustive demeure incomplète."
+      ]
+    }
+  },
+  "scientific_protection": {
+    "frozen_protocol": {
+      "status": "MATCH",
+      "sha256": "dc3a69d6f427a637653a64bc4f49228bfd33eaa6a3997a713bce4a3a795c6533"
+    },
+    "timesfm_weights": {
+      "status": "MATCH",
+      "file": "model.safetensors",
+      "bytes": 925181104,
+      "sha256": "2f776efe6245e42b24bc4153ffdf61810140210e4bd3b01fb21f7aa779ab6ce8",
+      "parameter_count": 231289280,
+      "modified": false
+    },
+    "reserved_smap_2025": {
+      "status": "MATCH",
+      "path": "v4_research/datasets/historical_r03e_20261205T153321570928Z/smap/smap_2025.parquet",
+      "sha256": "5d1ef43da52e7764eaf081134e1c89f1d05529940a994f38d7eff479d8904104",
+      "used_for_parameter_selection": false,
+      "modified": false
+    },
+    "protected_reference_hashes": {
+      "status": "MATCH",
+      "verified": 1992,
+      "mismatched": 0,
+      "missing": 0
+    },
+    "configuration": {
+      "context_days": 512,
+      "horizons_hours": [24, 48, 72],
+      "training_or_large_benchmark_run": false,
+      "dependencies_installed": false
+    }
+  },
+  "sources": {
+    "smap": {
+      "collector_components": [
+        "v3/collectors/earthdata.py",
+        "v3/collectors/smap_intake.py",
+        "v3/collectors/capture.py",
+        "v3/scripts/collect_daily.py",
+        "v3/dataset.py"
+      ],
+      "cmr": {
+        "status": "AVAILABLE_METADATA_ONLY",
+        "last_observed_query_at": "2026-12-07T23:46:57Z",
+        "http_status": 200,
+        "search_window_days": 7,
+        "hits": 33,
+        "latest_observed_end": "2026-12-05T00:00:00Z",
+        "download_requested": false,
+        "new_granule_downloaded": false
+      },
+      "local_cache": {
+        "status": "STALE_FOR_OPERATIONAL_USE",
+        "granules": 27,
+        "bytes": 4019715289,
+        "median_granule_mib": 141.72,
+        "extraction_rows": 432,
+        "cells": 16,
+        "unique_calendar_dates": 8,
+        "rootzone_quality_in_range_rows": 432,
+        "latest_observation_end": "2026-11-28T00:00:00Z",
+        "latest_observation_received_at": "2026-11-30T13:03:32.972140Z",
+        "latest_observation_provider_insert_at": "2026-11-29T18:06:32.260000Z",
+        "age_hours_at_latest_weather_capture": 239.78,
+        "configured_max_age_hours": 168,
+        "qualified_daily_observations_for_timesfm": 0,
+        "required_daily_observations": 512,
+        "daily_aggregation_performed": false,
+        "missing_days_per_cell": null,
+        "missing_days_note": "Non calculable sans correspondance cellule/produit et méthode quotidienne démontrées."
+      },
+      "historical_r03e": {
+        "status": "PRESENT_BUT_NOT_COMPATIBILITY_QUALIFIED",
+        "smap_2025_rows": 2370310,
+        "min_date": "2025-01-01T00:00:00Z",
+        "max_date": "2025-12-31T00:00:00Z",
+        "product_version_and_daily_aggregation_documented": false,
+        "joined_to_prospective_cache": false
+      },
+      "scheduled_collection_cycle": {
+        "started_by_this_audit": false,
+        "outcome": "complete",
+        "weather_new": 16,
+        "weather_reused": 0,
+        "points": 16,
+        "observations_verified": 432,
+        "smap_cache_reused": 27,
+        "smap_cache_extracted": 0,
+        "errors": []
+      }
+    },
+    "open_meteo": {
+      "status": "AVAILABLE_WITH_LIMITATIONS",
+      "last_live_capture_at": "2026-12-07T23:46:54.957545Z",
+      "http_status": 200,
+      "new_captures_in_existing_scheduled_cycle": 16,
+      "timezone": "Africa/Casablanca",
+      "timezone_abbreviation": "GMT",
+      "utc_offset_seconds": 0,
+      "model": null,
+      "generationtime_ms_present": true,
+      "issue_at": null,
+      "hourly_values_per_field": 168,
+      "daily_forecast_days": 7,
+      "hourly_fields_and_units": {
+        "temperature_2m": "°C",
+        "relative_humidity_2m": "%",
+        "wind_speed_10m": "m/s",
+        "shortwave_radiation": "W/m²",
+        "precipitation": "mm",
+        "et0_fao_evapotranspiration": "mm"
+      },
+      "current_conditions_are_model_estimates": true,
+      "strict_operational_freshness": "BLOCKED_NO_TRUSTED_ISSUE_AT",
+      "official_metadata_documented": true,
+      "metadata_matches_best_match_forecast_cycle": false
+    }
+  },
+  "implementation": {
+    "added": [
+      "src/ard_irrigation/a08_data_assembly.py",
+      "tests/test_a08_data_sources.py",
+      "docs/a080_data_sources.md",
+      "examples/a080_qualified_data.example.json",
+      "examples/a080_unavailable_data_abstention.json",
+      "reports/a080_data_sources_audit.md",
+      "reports/a080_data_sources_report.json",
+      "reports/a080_requirements_update.csv"
+    ],
+    "modified": [
+      "src/ard_irrigation/weather.py",
+      "src/ard_irrigation/a07_contracts.py",
+      "src/ard_irrigation/contracts.py",
+      "src/ard_irrigation/decision.py",
+      "src/ard_irrigation/recommendation_engine.py",
+      "tests/test_v2.py"
+    ],
+    "capabilities": [
+      "Validation de contrat quotidien 512 jours sans agrégation ni interpolation implicite.",
+      "Conservation distincte de l’historique SMAP régional et de la mesure racinaire locale.",
+      "Assemblage météo a07.v1 avec issue_at, received_at, valid_at et calculation_at séparés.",
+      "Alias UTC/GMT accepté uniquement lorsque l’équivalence d’offset est vérifiée sur tout l’horizon.",
+      "Current Open-Meteo classé comme estimation de modèle et non comme observation de parcelle.",
+      "Explications et avertissements de recommandation en français.",
+      "Abstention opérationnelle stricte si source, fraîcheur, provenance ou entrées métier sont insuffisantes."
+    ],
+    "model_changed": false,
+    "raw_datasets_or_templates_modified": false,
+    "frontend_backend_or_database_modified": false,
+    "physical_actuation_added": false
+  },
+  "download_planning": {
+    "started": false,
+    "per_run_byte_cap": 160000000,
+    "illustrative_one_granule_per_day_512_day_volume_gib": 70.86,
+    "illustrative_eight_three_hourly_granules_per_day_volume_gib": 566.88,
+    "estimate_basis": "Médiane mesurée de 141,72 Mio sur 27 granules locaux; estimation indicative et non un plan de transfert.",
+    "authorization_required_before_download": true,
+    "strategy_blocker": "Compatibilité produit, cellule et agrégation quotidienne A06 à démontrer avant toute estimation de transfert ferme."
+  },
+  "tests": {
+    "package_suite": {
+      "command": "python -m unittest discover -s tests -q",
+      "passed": 81,
+      "failed": 0,
+      "includes_new_a08_tests": 15
+    },
+    "previous_a07_baseline": {
+      "passed": 85,
+      "failed": 0,
+      "replayed_within_current_package_and_v3_runs": true
+    },
+    "v3_frozen_science_tests": {
+      "passed": 32,
+      "failed": 0
+    },
+    "v3_weather_stability_fixtures": {
+      "passed": 9,
+      "failed": 0,
+      "external_requests": false
+    },
+    "v3_incremental_cache_test": {
+      "passed": 1,
+      "failed": 0
+    },
+    "total_test_executions": 123,
+    "new_external_requests_by_this_audit": 0,
+    "live_external_evidence": "16 Open-Meteo captures and one bounded CMR metadata search from the pre-existing scheduled cycle."
+  },
+  "traceability": {
+    "file": "reports/a080_requirements_update.csv",
+    "requirement_count": 23,
+    "status_counts": {
+      "VALIDATED": 12,
+      "PARTIAL": 4,
+      "BLOCKED": 4,
+      "DEFERRED_TO_BACKEND": 2,
+      "DEFERRED_TO_FRONTEND": 1,
+      "NOT_IMPLEMENTED": 0
+    }
+  },
+  "examples": {
+    "qualified_synthetic": {
+      "file": "examples/a080_qualified_data.example.json",
+      "regional_history_rows": 512,
+      "synthetic": true,
+      "timesfm_inference_run": false,
+      "operational_recommendation_ready": false
+    },
+    "unavailable_source_abstention": {
+      "file": "examples/a080_unavailable_data_abstention.json",
+      "synthetic": true,
+      "operational_recommendation_ready": false
+    }
+  },
+  "external_documentation": [
+    "https://open-meteo.com/en/docs/model-updates",
+    "https://open-meteo.com/en/docs/single-runs-api"
+  ],
+  "a08_1_entry_conditions": [
+    "Établir et référencer l’identité produit/version, cellule, résolution et méthode journalière compatibles avec A06.",
+    "Produire une série réellement disponible de 512 observations quotidiennes consécutives et qualifiées.",
+    "Effectuer une estimation CMR ciblée des granules/tailles puis obtenir une autorisation explicite avant tout téléchargement.",
+    "Obtenir un cycle météo fiable ou maintenir le blocage strict sans substituer received_at à issue_at.",
+    "Brancher les paramètres métier, mesures locales et irrigations terminées fournis par le backend.",
+    "Maintenir abstention, confirmation humaine, responsabilités frontend/backend et validation terrain indépendante."
+  ]
+}

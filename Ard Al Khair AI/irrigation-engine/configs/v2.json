@@ -1,0 +1,7 @@
+{
+  "point": {"id":"DEMO-MARRAKECH-FICTIVE","latitude":31.6295,"longitude":-7.9811,"timezone":"Africa/Casablanca"},
+  "weather_cache_hours": 3,
+  "recalculation_hours": 12,
+  "alerts": {"heavy_rain_mm":20,"heat_c":38,"frost_c":0,"wind_gust_ms":18,"dry_days":5,"dry_max_total_mm":2},
+  "demo_effective_rain_fraction": 0.8
+}

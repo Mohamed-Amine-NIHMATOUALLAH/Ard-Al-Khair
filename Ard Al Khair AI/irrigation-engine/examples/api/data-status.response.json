@@ -1,0 +1,102 @@
+{
+  "readiness": {
+    "scientific_software_ready": true,
+    "integration_ready": true,
+    "operationally_validated": false,
+    "operational_inputs_ready": false,
+    "blocker_codes": [
+      "regional_history_512_daily_observations_unavailable",
+      "smap_observation_cache_stale",
+      "trusted_weather_issue_at_unavailable",
+      "weather_strict_freshness_unqualified"
+    ]
+  },
+  "sources": {
+    "smap": {
+      "collector_components": [
+        "v3/collectors/earthdata.py",
+        "v3/collectors/smap_intake.py",
+        "v3/collectors/capture.py",
+        "v3/scripts/collect_daily.py",
+        "v3/dataset.py"
+      ],
+      "cmr": {
+        "status": "AVAILABLE_METADATA_ONLY",
+        "last_observed_query_at": "2026-12-07T23:46:57Z",
+        "http_status": 200,
+        "search_window_days": 7,
+        "hits": 33,
+        "latest_observed_end": "2026-12-05T00:00:00Z",
+        "download_requested": false,
+        "new_granule_downloaded": false
+      },
+      "local_cache": {
+        "status": "STALE_FOR_OPERATIONAL_USE",
+        "granules": 27,
+        "bytes": 4019715289,
+        "median_granule_mib": 141.72,
+        "extraction_rows": 432,
+        "cells": 16,
+        "unique_calendar_dates": 8,
+        "rootzone_quality_in_range_rows": 432,
+        "latest_observation_end": "2026-11-28T00:00:00Z",
+        "latest_observation_received_at": "2026-11-30T13:03:32.972140Z",
+        "latest_observation_provider_insert_at": "2026-11-29T18:06:32.260000Z",
+        "age_hours_at_latest_weather_capture": 239.78,
+        "configured_max_age_hours": 168,
+        "qualified_daily_observations_for_timesfm": 0,
+        "required_daily_observations": 512,
+        "daily_aggregation_performed": false,
+        "missing_days_per_cell": null,
+        "missing_days_note": "Non calculable sans correspondance cellule/produit et méthode quotidienne démontrées."
+      },
+      "historical_r03e": {
+        "status": "PRESENT_BUT_NOT_COMPATIBILITY_QUALIFIED",
+        "smap_2025_rows": 2370310,
+        "min_date": "2025-01-01T00:00:00Z",
+        "max_date": "2025-12-31T00:00:00Z",
+        "product_version_and_daily_aggregation_documented": false,
+        "joined_to_prospective_cache": false
+      },
+      "scheduled_collection_cycle": {
+        "started_by_this_audit": false,
+        "outcome": "complete",
+        "weather_new": 16,
+        "weather_reused": 0,
+        "points": 16,
+        "observations_verified": 432,
+        "smap_cache_reused": 27,
+        "smap_cache_extracted": 0,
+        "errors": []
+      }
+    },
+    "open_meteo": {
+      "status": "AVAILABLE_WITH_LIMITATIONS",
+      "last_live_capture_at": "2026-12-07T23:46:54.957545Z",
+      "http_status": 200,
+      "new_captures_in_existing_scheduled_cycle": 16,
+      "timezone": "Africa/Casablanca",
+      "timezone_abbreviation": "GMT",
+      "utc_offset_seconds": 0,
+      "model": null,
+      "generationtime_ms_present": true,
+      "issue_at": null,
+      "hourly_values_per_field": 168,
+      "daily_forecast_days": 7,
+      "hourly_fields_and_units": {
+        "temperature_2m": "°C",
+        "relative_humidity_2m": "%",
+        "wind_speed_10m": "m/s",
+        "shortwave_radiation": "W/m²",
+        "precipitation": "mm",
+        "et0_fao_evapotranspiration": "mm"
+      },
+      "current_conditions_are_model_estimates": true,
+      "strict_operational_freshness": "BLOCKED_NO_TRUSTED_ISSUE_AT",
+      "official_metadata_documented": true,
+      "metadata_matches_best_match_forecast_cycle": false
+    }
+  },
+  "evidence_as_of_utc": "2026-12-07T23:46:57Z",
+  "message_fr": "Les données affichées sont l’état qualifié documenté; aucune collecte n’est déclenchée par cet endpoint."
+}

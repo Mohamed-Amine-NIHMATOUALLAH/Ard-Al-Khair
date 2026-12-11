@@ -1,0 +1,16 @@
+{
+  "status": "healthy",
+  "service": "ard-irrigation",
+  "schema_version": "a07.v1",
+  "scientific_software_ready": true,
+  "integration_ready": true,
+  "operationally_validated": false,
+  "operational_inputs_ready": false,
+  "blocker_codes": [
+    "regional_history_512_daily_observations_unavailable",
+    "smap_observation_cache_stale",
+    "trusted_weather_issue_at_unavailable",
+    "weather_strict_freshness_unqualified"
+  ],
+  "timesfm_loaded": false
+}

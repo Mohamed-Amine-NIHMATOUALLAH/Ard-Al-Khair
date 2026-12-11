@@ -1,0 +1,60 @@
+{
+  "manifest_version": "1.0",
+  "release": "ARD_AL_KHAIR_IRRIGATION_ENGINE_V1",
+  "evidence_report": "reports/a080_data_sources_report.json",
+  "model": {
+    "model_id": "google/timesfm-2.5-200m-pytorch",
+    "revision": "1d952420fba87f3c6dee4f240de0f1a0fbc790e3",
+    "manifest": "configs/timesfm_weights_manifest.json",
+    "included_in_archives": false,
+    "required_for_inference": true,
+    "bytes": 925181104,
+    "sha256": "2f776efe6245e42b24bc4153ffdf61810140210e4bd3b01fb21f7aa779ab6ce8"
+  },
+  "protected_protocol": {
+    "path": "v4_research/experiments/accelerated_timesfm_a06_frozen/protocol.json",
+    "sha256": "dc3a69d6f427a637653a64bc4f49228bfd33eaa6a3997a713bce4a3a795c6533",
+    "included_in_archives": false,
+    "modifiable": false,
+    "provisioned_externally": true,
+    "legacy_personal_absolute_paths": {
+      "total_references": 1997,
+      "model_directory": 1,
+      "source_reports": 4,
+      "protected_file_keys": 1992,
+      "user_path_prefixes": [
+        "C:\\Users\\<username>\\Documents\\Codex\\ard-al-khair-smart-irrigation-ai",
+        "C:\\Users\\<username>\\Desktop\\models\\Agriculture_Datasets"
+      ],
+      "note": "Frozen protocol metadata; retained unchanged to preserve its SHA-256."
+    }
+  },
+  "external_operational_data": [
+    {
+      "source": "NASA NSIDC SMAP SPL4SMGP.008",
+      "required_qualified_daily_observations": 512,
+      "qualified_daily_observations_in_audit": 0,
+      "data_downloaded_for_release": false,
+      "daily_aggregation_qualified": false,
+      "operational_status": "blocked"
+    },
+    {
+      "source": "Open-Meteo Best Match forecast",
+      "recent_capture_available": true,
+      "trusted_issue_at_available": false,
+      "operational_status": "blocked"
+    },
+    {
+      "source": "Optional legacy training datasets",
+      "configured_by": "ARD_DATASET_DIR",
+      "default_path": "data/external",
+      "included_in_archives": false,
+      "required_for_timesfm_inference": false
+    }
+  ],
+  "prohibitions": [
+    "Do not replace missing operational data with synthetic data.",
+    "Do not interpolate or aggregate SMAP observations without a qualified method.",
+    "Preserve abstention while operational inputs remain unqualified."
+  ]
+}

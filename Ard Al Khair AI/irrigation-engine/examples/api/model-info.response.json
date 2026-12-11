@@ -1,0 +1,17 @@
+{
+  "model_id": "google/timesfm-2.5-200m-pytorch",
+  "model_revision": "1d952420fba87f3c6dee4f240de0f1a0fbc790e3",
+  "parameter_count": 231289280,
+  "context_days": 512,
+  "horizons_hours": [
+    24,
+    48,
+    72
+  ],
+  "protocol_sha256": "dc3a69d6f427a637653a64bc4f49228bfd33eaa6a3997a713bce4a3a795c6533",
+  "weights_available_locally": true,
+  "weights_loaded": false,
+  "inference_device": "cpu",
+  "automatic_irrigation_authorized": false,
+  "operationally_validated": false
+}

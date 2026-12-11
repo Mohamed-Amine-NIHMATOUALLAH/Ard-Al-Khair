@@ -1,0 +1,7 @@
+# Install requirements-torch-cpu.txt first to obtain the pinned CPU wheel.
+-r requirements-runtime.txt
+
+# TestClient transport used by the API test suite.
+httpx==0.29.0
+certifi==2026.11.20
+httpcore==1.0.9

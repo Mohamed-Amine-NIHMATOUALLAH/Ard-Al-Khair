@@ -1,0 +1,1638 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ARD AL KHAIR — Moteur scientifique d’irrigation",
+    "description": "API de démonstration et d’intégration du contrat a07.v1. Les résultats synthétiques ne sont pas des recommandations agricoles réelles. L’API ne commande aucun équipement.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/irrigation/health": {
+      "get": {
+        "tags": [
+          "service"
+        ],
+        "summary": "Health",
+        "operationId": "health_irrigation_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/irrigation/model-info": {
+      "get": {
+        "tags": [
+          "service"
+        ],
+        "summary": "Model Info",
+        "operationId": "model_info_irrigation_model_info_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/irrigation/data-status": {
+      "get": {
+        "tags": [
+          "service"
+        ],
+        "summary": "Data Status",
+        "operationId": "data_status_irrigation_data_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/irrigation/forecast": {
+      "post": {
+        "tags": [
+          "scientific operations"
+        ],
+        "summary": "Forecast",
+        "operationId": "forecast_irrigation_forecast_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/irrigation/water-needs": {
+      "post": {
+        "tags": [
+          "scientific operations"
+        ],
+        "summary": "Water Needs",
+        "operationId": "water_needs_irrigation_water_needs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/irrigation/recommendation": {
+      "post": {
+        "tags": [
+          "scientific operations"
+        ],
+        "summary": "Recommendation",
+        "operationId": "recommendation_irrigation_recommendation_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/irrigation/schedule": {
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Schedule",
+        "operationId": "schedule_irrigation_schedule_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/irrigation/recalculate": {
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "summary": "Recalculate",
+        "operationId": "recalculate_irrigation_recalculate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecalculationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/irrigation/scenarios": {
+      "post": {
+        "tags": [
+          "scientific operations"
+        ],
+        "summary": "Scenarios",
+        "operationId": "scenarios_irrigation_scenarios_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenariosInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "A07AgronomicInput": {
+        "properties": {
+          "crop_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crop Type"
+          },
+          "growth_stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Growth Stage"
+          },
+          "planting_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planting Date"
+          },
+          "soil_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soil Type"
+          },
+          "field_capacity_m3_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field Capacity M3 M3"
+          },
+          "permanent_wilting_point_m3_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Permanent Wilting Point M3 M3"
+          },
+          "root_depth_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Root Depth M"
+          },
+          "depletion_fraction": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depletion Fraction"
+          },
+          "crop_coefficient": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crop Coefficient"
+          },
+          "stress_coefficient": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stress Coefficient"
+          },
+          "area_ha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Ha"
+          },
+          "irrigation_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Irrigation Method"
+          },
+          "irrigation_efficiency": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Irrigation Efficiency"
+          },
+          "flow_rate_m3_h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flow Rate M3 H"
+          },
+          "irrigation_constraints": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Irrigation Constraints"
+          },
+          "values_provenance": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Values Provenance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "A07AgronomicInput"
+      },
+      "A07CalculationRequest": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version"
+          },
+          "context": {
+            "$ref": "#/components/schemas/A07RequestContext"
+          },
+          "agronomy": {
+            "$ref": "#/components/schemas/A07AgronomicInput"
+          },
+          "soil_moisture": {
+            "items": {
+              "$ref": "#/components/schemas/A07SoilMoistureObservation"
+            },
+            "type": "array",
+            "title": "Soil Moisture"
+          },
+          "weather": {
+            "items": {
+              "$ref": "#/components/schemas/A07WeatherRecord"
+            },
+            "type": "array",
+            "title": "Weather"
+          },
+          "irrigation_history": {
+            "items": {
+              "$ref": "#/components/schemas/A07IrrigationRecord"
+            },
+            "type": "array",
+            "title": "Irrigation History"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "context",
+          "agronomy",
+          "soil_moisture",
+          "weather",
+          "irrigation_history"
+        ],
+        "title": "A07CalculationRequest"
+      },
+      "A07IrrigationRecord": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "net_mm": {
+            "type": "number",
+            "title": "Net Mm"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "available_at": {
+            "type": "string",
+            "title": "Available At"
+          },
+          "parcel_id": {
+            "type": "string",
+            "title": "Parcel Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "COMPLETED",
+            "title": "Status"
+          },
+          "completion_event": {
+            "type": "string",
+            "title": "Completion Event"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "net_mm",
+          "source",
+          "available_at",
+          "parcel_id",
+          "status",
+          "completion_event"
+        ],
+        "title": "A07IrrigationRecord"
+      },
+      "A07RequestContext": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "farm_id": {
+            "type": "string",
+            "title": "Farm Id"
+          },
+          "parcel_id": {
+            "type": "string",
+            "title": "Parcel Id"
+          },
+          "crop_id": {
+            "type": "string",
+            "title": "Crop Id"
+          },
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "calculation_at": {
+            "type": "string",
+            "title": "Calculation At"
+          },
+          "analysis_period_start": {
+            "type": "string",
+            "title": "Analysis Period Start"
+          },
+          "analysis_period_end": {
+            "type": "string",
+            "title": "Analysis Period End"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "historical",
+              "simulation",
+              "operational"
+            ],
+            "title": "Mode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "farm_id",
+          "parcel_id",
+          "crop_id",
+          "latitude",
+          "longitude",
+          "timezone",
+          "calculation_at",
+          "analysis_period_start",
+          "analysis_period_end",
+          "mode"
+        ],
+        "title": "A07RequestContext"
+      },
+      "A07SoilMoistureObservation": {
+        "properties": {
+          "observation_date": {
+            "type": "string",
+            "title": "Observation Date"
+          },
+          "available_at": {
+            "type": "string",
+            "title": "Available At"
+          },
+          "soil_moisture_rootzone_m3_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soil Moisture Rootzone M3 M3"
+          },
+          "unit": {
+            "type": "string",
+            "const": "m3/m3",
+            "title": "Unit"
+          },
+          "soil_moisture_surface_m3_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soil Moisture Surface M3 M3"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "spatial_resolution_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spatial Resolution M"
+          },
+          "cell_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cell Id"
+          },
+          "granule_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Granule Id"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "measurement_scope": {
+            "type": "string",
+            "enum": [
+              "regional",
+              "parcel"
+            ],
+            "title": "Measurement Scope"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provenance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "observation_date",
+          "available_at",
+          "soil_moisture_rootzone_m3_m3",
+          "unit",
+          "source",
+          "quality",
+          "spatial_resolution_m",
+          "latitude",
+          "longitude",
+          "measurement_scope",
+          "provenance"
+        ],
+        "title": "A07SoilMoistureObservation"
+      },
+      "A07WeatherRecord": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "observation",
+              "forecast",
+              "reanalysis"
+            ],
+            "title": "Kind"
+          },
+          "issue_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue At"
+          },
+          "valid_at": {
+            "type": "string",
+            "title": "Valid At"
+          },
+          "received_at": {
+            "type": "string",
+            "title": "Received At"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature C"
+          },
+          "relative_humidity_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relative Humidity Pct"
+          },
+          "wind_speed_m_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wind Speed M S"
+          },
+          "solar_radiation_mj_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solar Radiation Mj M2"
+          },
+          "precipitation_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precipitation Mm"
+          },
+          "reference_evapotranspiration_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Evapotranspiration Mm"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provenance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "issue_at",
+          "valid_at",
+          "received_at",
+          "source",
+          "temperature_c",
+          "relative_humidity_pct",
+          "wind_speed_m_s",
+          "solar_radiation_mj_m2",
+          "precipitation_mm",
+          "reference_evapotranspiration_mm",
+          "quality",
+          "provenance"
+        ],
+        "title": "A07WeatherRecord"
+      },
+      "ApiErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message_fr": {
+            "type": "string",
+            "title": "Message Fr"
+          },
+          "details": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message_fr",
+          "details"
+        ],
+        "title": "ApiErrorDetail"
+      },
+      "ApiErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ApiErrorDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ApiErrorResponse"
+      },
+      "CalculationInput": {
+        "properties": {
+          "calculation_request": {
+            "$ref": "#/components/schemas/A07CalculationRequest"
+          },
+          "field_rootzone_measurement": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field Rootzone Measurement"
+          },
+          "regional_history_contract": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regional History Contract"
+          },
+          "irrigation_history_verified": {
+            "type": "boolean",
+            "title": "Irrigation History Verified",
+            "default": false
+          },
+          "effective_rain_mm_by_date": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Effective Rain Mm By Date"
+          },
+          "forecast": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forecast"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "calculation_request"
+        ],
+        "title": "CalculationInput"
+      },
+      "DashboardResponse": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "a07.v1",
+            "title": "Schema Version"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata"
+          },
+          "parcel_context": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parcel Context"
+          },
+          "current_conditions": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Conditions"
+          },
+          "soil_moisture_history": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Soil Moisture History"
+          },
+          "soil_moisture_forecast": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Soil Moisture Forecast"
+          },
+          "evapotranspiration_series": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Evapotranspiration Series"
+          },
+          "precipitation_series": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Precipitation Series"
+          },
+          "water_needs_series": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Water Needs Series"
+          },
+          "irrigation_threshold": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Irrigation Threshold"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation"
+          },
+          "planning_proposal": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planning Proposal"
+          },
+          "recalculation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recalculation"
+          },
+          "scenario_comparison": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Comparison"
+          },
+          "model_information": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Information"
+          },
+          "data_quality": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Quality"
+          },
+          "warnings": {
+            "items": {},
+            "type": "array",
+            "title": "Warnings"
+          },
+          "limitations": {
+            "items": {},
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "metadata"
+        ],
+        "title": "DashboardResponse"
+      },
+      "DataStatusResponse": {
+        "properties": {
+          "readiness": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Readiness"
+          },
+          "sources": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Sources"
+          },
+          "evidence_as_of_utc": {
+            "type": "string",
+            "title": "Evidence As Of Utc"
+          },
+          "message_fr": {
+            "type": "string",
+            "title": "Message Fr"
+          }
+        },
+        "type": "object",
+        "required": [
+          "readiness",
+          "sources",
+          "evidence_as_of_utc",
+          "message_fr"
+        ],
+        "title": "DataStatusResponse"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "healthy",
+            "title": "Status"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "schema_version": {
+            "type": "string",
+            "const": "a07.v1",
+            "title": "Schema Version"
+          },
+          "scientific_software_ready": {
+            "type": "boolean",
+            "title": "Scientific Software Ready"
+          },
+          "integration_ready": {
+            "type": "boolean",
+            "title": "Integration Ready"
+          },
+          "operationally_validated": {
+            "type": "boolean",
+            "title": "Operationally Validated"
+          },
+          "operational_inputs_ready": {
+            "type": "boolean",
+            "title": "Operational Inputs Ready"
+          },
+          "blocker_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blocker Codes"
+          },
+          "timesfm_loaded": {
+            "type": "boolean",
+            "title": "Timesfm Loaded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "schema_version",
+          "scientific_software_ready",
+          "integration_ready",
+          "operationally_validated",
+          "operational_inputs_ready",
+          "blocker_codes",
+          "timesfm_loaded"
+        ],
+        "title": "HealthResponse"
+      },
+      "ModelInfoResponse": {
+        "properties": {
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "model_revision": {
+            "type": "string",
+            "title": "Model Revision"
+          },
+          "parameter_count": {
+            "type": "integer",
+            "title": "Parameter Count"
+          },
+          "context_days": {
+            "type": "integer",
+            "title": "Context Days"
+          },
+          "horizons_hours": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Horizons Hours"
+          },
+          "protocol_sha256": {
+            "type": "string",
+            "title": "Protocol Sha256"
+          },
+          "weights_available_locally": {
+            "type": "boolean",
+            "title": "Weights Available Locally"
+          },
+          "weights_loaded": {
+            "type": "boolean",
+            "title": "Weights Loaded"
+          },
+          "inference_device": {
+            "type": "string",
+            "title": "Inference Device"
+          },
+          "automatic_irrigation_authorized": {
+            "type": "boolean",
+            "title": "Automatic Irrigation Authorized"
+          },
+          "operationally_validated": {
+            "type": "boolean",
+            "title": "Operationally Validated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_id",
+          "model_revision",
+          "parameter_count",
+          "context_days",
+          "horizons_hours",
+          "protocol_sha256",
+          "weights_available_locally",
+          "weights_loaded",
+          "inference_device",
+          "automatic_irrigation_authorized",
+          "operationally_validated"
+        ],
+        "title": "ModelInfoResponse"
+      },
+      "RecalculationInput": {
+        "properties": {
+          "previous_snapshot": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Previous Snapshot"
+          },
+          "current_snapshot": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Current Snapshot"
+          },
+          "previous_recommendation": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Previous Recommendation"
+          },
+          "existing_plan": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Existing Plan"
+          },
+          "previous_forecast": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Forecast"
+          },
+          "current_moisture_history": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Current Moisture History"
+          },
+          "calculation_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Calculation At"
+          },
+          "significance_thresholds": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Significance Thresholds"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "simulation",
+              "historical",
+              "operational"
+            ],
+            "title": "Mode"
+          },
+          "data_quality": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data Quality"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "previous_snapshot",
+          "current_snapshot",
+          "previous_recommendation",
+          "calculation_at",
+          "significance_thresholds",
+          "mode"
+        ],
+        "title": "RecalculationInput"
+      },
+      "ScenariosInput": {
+        "properties": {
+          "calculation": {
+            "$ref": "#/components/schemas/CalculationInput"
+          },
+          "alternatives": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Alternatives"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "calculation",
+          "alternatives"
+        ],
+        "title": "ScenariosInput"
+      },
+      "ScheduleInput": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "simulation",
+              "historical",
+              "operational"
+            ],
+            "title": "Mode"
+          },
+          "recommendation": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Recommendation"
+          },
+          "available_slots": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Available Slots"
+          },
+          "now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Now"
+          },
+          "constraints": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Constraints"
+          },
+          "desired_window": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desired Window"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "recommendation",
+          "now"
+        ],
+        "title": "ScheduleInput"
+      }
+    }
+  }
+}

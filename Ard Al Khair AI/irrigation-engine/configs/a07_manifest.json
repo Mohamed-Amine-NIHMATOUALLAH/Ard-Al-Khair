@@ -1,0 +1,71 @@
+{
+  "manifest_version": "a07.v1",
+  "package_version": "0.1.0",
+  "created_at_utc": "2026-12-07",
+  "status": "partial",
+  "forecast_model": {
+    "model_id": "google/timesfm-2.5-200m-pytorch",
+    "model_revision": "1d952420fba87f3c6dee4f240de0f1a0fbc790e3",
+    "parameter_count": 231289280,
+    "context_days": 512,
+    "horizons_hours": [24, 48, 72],
+    "quantiles": [0.1, 0.5, 0.9],
+    "protocol_path": "v4_research/experiments/accelerated_timesfm_a06_frozen/protocol.json",
+    "protocol_sha256": "dc3a69d6f427a637653a64bc4f49228bfd33eaa6a3997a713bce4a3a795c6533",
+    "weights_path": "v4_research/models/pretrained/timesfm_2p5/1d952420fba87f3c6dee4f240de0f1a0fbc790e3",
+    "inference": "offline_cpu_zero_shot",
+    "automatic_recommendation_authorized": false,
+    "operational_validation": false
+  },
+  "scientific_sources": [
+    "v4_research/reports/timesfm_extended_r07c_20261206T223132163343Z.json",
+    "v4_research/reports/accelerated_timesfm_a01_20261207T152729892775Z.json",
+    "v4_research/reports/accelerated_timesfm_a02_20261207T153303247958Z.json",
+    "v4_research/reports/accelerated_timesfm_a03_20261207T153730681165Z.json",
+    "v4_research/reports/accelerated_timesfm_a04_20261207T154532498114Z.json",
+    "v4_research/reports/accelerated_timesfm_a05_20261207T154934077157Z.json",
+    "v4_research/reports/accelerated_timesfm_a061_monthly_20261207T213842116064Z.json"
+  ],
+  "reserved_test_integrity": {
+    "path": "v4_research/datasets/historical_r03e_20261205T153321570928Z/smap/smap_2025.parquet",
+    "current_sha256": "5d1ef43da52e7764eaf081134e1c89f1d05529940a994f38d7eff479d8904104",
+    "historical_identity_demonstrated": false,
+    "used_for_parameter_selection": false
+  },
+  "protected_assets": [
+    "raw datasets",
+    "fixtures and templates",
+    "TimesFM weights",
+    "A06 frozen protocol",
+    "historical scientific reports"
+  ],
+  "package_boundaries": [
+    "No frontend code",
+    "No Spring Boot or FastAPI service",
+    "No equipment activation",
+    "No business persistence or notification delivery"
+  ],
+  "known_limitations": [
+    "Rapid wetting is under-anticipated in some regimes.",
+    "Q10-Q90 coverage is not guaranteed at 80 percent.",
+    "The 2025 evaluation is monthly and the full daily benchmark is incomplete.",
+    "SMAP is regional and does not replace parcel root-zone measurement.",
+    "Forecasts are sensitive to observation biases and spatial representativeness.",
+    "Operational validation and pretraining-corpus non-contamination are unproven."
+  ],
+  "verification": {
+    "verified_at_utc": "2026-12-07",
+    "offline_local_timesfm_inference": "passed",
+    "synthetic_example_generation_and_reload": "passed",
+    "tests": {
+      "a07": 11,
+      "a07_r_acceptance": 18,
+      "pipeline": 9,
+      "v2": 15,
+      "v3_13": 32,
+      "total": 85
+    },
+    "static_analysis": "no_errors_in_changed_python_files",
+    "operational_validation": false
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "release": "ARD_AL_KHAIR_A08.1-H",
+  "api_version": "1.0.0",
+  "contract": "a07.v1",
+  "model": {
+    "model_id": "google/timesfm-2.5-200m-pytorch",
+    "model_revision": "1d952420fba87f3c6dee4f240de0f1a0fbc790e3",
+    "parameter_count": 231289280,
+    "context_days": 512,
+    "horizons_hours": [24, 48, 72],
+    "automatic_recommendation_authorized": false,
+    "operational_validation": false
+  },
+  "endpoints": [
+    "GET /",
+    "GET /irrigation/health",
+    "GET /irrigation/model-info",
+    "GET /irrigation/data-status",
+    "POST /irrigation/forecast",
+    "POST /irrigation/water-needs",
+    "POST /irrigation/recommendation",
+    "POST /irrigation/scenarios",
+    "POST /irrigation/schedule",
+    "POST /irrigation/recalculate"
+  ],
+  "protected_protocol": "v4_research/experiments/accelerated_timesfm_a06_frozen/protocol.json",
+  "protocol_sha256": "dc3a69d6f427a637653a64bc4f49228bfd33eaa6a3997a713bce4a3a795c6533",
+  "excluded_from_archives": [
+    ".env",
+    "secrets",
+    "tokens",
+    ".venv-v4-research",
+    "__pycache__",
+    "large datasets",
+    "TimesFM weights",
+    "A06 frozen protocol with local absolute paths",
+    "unnecessary experiments"
+  ],
+  "readiness": {
+    "scientific_software_ready": true,
+    "integration_ready": true,
+    "operationally_validated": false
+  }
+}

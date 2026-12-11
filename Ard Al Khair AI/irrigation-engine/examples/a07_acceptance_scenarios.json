@@ -1,0 +1,635 @@
+{
+  "report_version": "a07.acceptance.v1",
+  "generated_at_utc": "fixed synthetic cases; no live data",
+  "synthetic": true,
+  "operational_validation": false,
+  "scenario_count": 15,
+  "requested_scenarios_passed": 15,
+  "supplemental_control_count": 1,
+  "supplemental_controls_passed": 1,
+  "passed": 16,
+  "failed": 0,
+  "scenarios": [
+    {
+      "id": "S01",
+      "synthetic": true,
+      "inputs": {
+        "field_moisture": 0.28,
+        "rain_mm": 0
+      },
+      "expected": {
+        "decision": "NO_IRRIGATION"
+      },
+      "obtained": {
+        "decision": "NO_IRRIGATION"
+      },
+      "assertions": [
+        {
+          "assertion": "wet profile stays below RAW",
+          "passed": true,
+          "observed": "NO_IRRIGATION"
+        }
+      ],
+      "test_status": "PASS"
+    },
+    {
+      "id": "S02",
+      "synthetic": true,
+      "inputs": {
+        "field_moisture": 0.12,
+        "rain_mm": 0
+      },
+      "expected": {
+        "decision": "IRRIGATE_NOW",
+        "priority": "high"
+      },
+      "obtained": {
+        "decision": "IRRIGATE_NOW",
+        "priority": "high"
+      },
+      "assertions": [
+        {
+          "assertion": "dry profile reaches RAW",
+          "passed": true,
+          "observed": "IRRIGATE_NOW"
+        },
+        {
+          "assertion": "priority is high",
+          "passed": true,
+          "observed": "high"
+        }
+      ],
+      "test_status": "PASS"
+    },
+    {
+      "id": "S03",
+      "synthetic": true,
+      "inputs": {
+        "field_moisture": 0.12,
+        "forecast_effective_rain_mm": 80,
+        "existing_plan": "CONFIRMED"
+      },
+      "expected": {
+        "decision": "POSTPONE_IRRIGATION"
+      },
+      "obtained": {
+        "decision": "POSTPONE_IRRIGATION"
+      },
+      "assertions": [
+        {
+          "assertion": "forecast rain avoids RAW and proposes postponement",
+          "passed": true,
+          "observed": "POSTPONE_IRRIGATION"
+        },
+        {
+          "assertion": "revision does not authorize actuation",
+          "passed": true,
+          "observed": false
+        }
+      ],
+      "test_status": "PASS"
+    },
+    {
+      "id": "S04",
+      "synthetic": true,
+      "inputs": {
+        "old_field_moisture": 0.26,
+        "new_field_moisture": 0.23
+      },
+      "expected": {
+        "new_date_precedes_old_date": true
+      },
+      "obtained": {
+        "old_date": "2026-07-11",
+        "new_date": "2026-07-08",
+        "advanced": true
+      },
+      "assertions": [
+        {
+          "assertion": "newly drier state advances the technical date",
+          "passed": true,
+          "observed": {
+            "old": "2026-07-11",
+            "new": "2026-07-08"
+          }
+        }
+      ],
+      "test_status": "PASS"
+    },
+    {
+      "id": "S05",
+      "synthetic": true,
+      "inputs": {
+        "kc": null
+      },
+      "expected": {
+        "decision": "INSUFFICIENT_DATA"
+      },
+      "obtained": {
+        "decision": "INSUFFICIENT_DATA",
+        "reasons": [
+          "required_inputs_missing"
+        ]
+      },
+      "assertions": [
+        {
+          "assertion": "missing Kc abstains",
+          "passed": true,
+          "observed": "INSUFFICIENT_DATA"
+        }
+      ],
+      "test_status": "PASS"
+    },
+    {
+      "id": "S06",
+      "synthetic": true,
+      "inputs": {
+        "weather_issue_age_hours": 7,
+        "receipt_age_minutes": 30
+      },
+      "expected": {
+        "freshness": "stale",
+        "decision": "LOW_CONFIDENCE"
+      },
+      "obtained": {
+        "freshness": "stale",
+        "decision": "LOW_CONFIDENCE"
+      },
+      "assertions": [
+        {
+          "assertion": "stale forecast is rejected",
+          "passed": true,
+          "observed": [
+            "weather_issue_age_exceeds_6h"
+          ]
+        },
+        {
+          "assertion": "operational recommendation abstains",
+          "passed": true,
+          "observed": "LOW_CONFIDENCE"
+        }
+      ],
+      "test_status": "PASS"
+    },
+    {
+      "id": "S07",
+      "synthetic": true,
+      "inputs": {
+        "smap_observation_age_hours": 169,
+        "smap_receipt_delay_hours": 69
+      },
+      "expected": {
+        "freshness": "stale"
+      },
+      "obtained": {
+        "freshness": "stale",
+        "stale_reasons": [
+          "smap_observation_age_exceeds_168h"
+        ]
+      },
+      "assertions": [
+        {
+          "assertion": "stale satellite observation is flagged",
+          "passed": true,
+          "observed": [
+            "smap_observation_age_exceeds_168h"
+          ]
+        }
+      ],
+      "test_status": "PASS"
+    },
+    {
+      "id": "S08",
+      "synthetic": true,
+      "inputs": {
+        "regional_smap_only": true
+      },
+      "expected": {
+        "decision": "INSUFFICIENT_DATA"
+      },
+      "obtained": {
+        "decision": "INSUFFICIENT_DATA",
+        "reasons": [
+          "parcel_rootzone_measurement_required"
+        ]
+      },
+      "assertions": [
+        {
+          "assertion": "regional SMAP does not substitute for field measurement",
+          "passed": true,
+          "observed": "INSUFFICIENT_DATA"
+        }
+      ],
+      "test_status": "PASS"
+    },
+    {
+      "id": "S09",
+      "synthetic": true,
+      "inputs": {
+        "irrigation_history": "missing"
+      },
+      "expected": {
+        "decision": "INSUFFICIENT_DATA"
+      },
+      "obtained": {
+        "decision": "INSUFFICIENT_DATA",
+        "reasons": [
+          "actual_irrigation_history_unavailable"
+        ]
+      },
+      "assertions": [
+        {
+          "assertion": "missing actual history abstains",
+          "passed": true,
+          "observed": [
+            "actual_irrigation_history_unavailable"
+          ]
+        }
+      ],
+      "test_status": "PASS"
+    },
+    {
+      "id": "S10",
+      "synthetic": true,
+      "inputs": {
+        "available_slots": []
+      },
+      "expected": {
+        "constraints_satisfied": false,
+        "reason": "no_explicit_compatible_slot"
+      },
+      "obtained": {
+        "constraints_satisfied": false,
+        "reason": [
+          "no_explicit_compatible_slot"
+        ]
+      },
+      "assertions": [
+        {
+          "assertion": "empty slot list cannot invent a time",
+          "passed": true,
+          "observed": [
+            "no_explicit_compatible_slot"
+          ]
+        }
+      ],
+      "test_status": "PASS"
+    },
+    {
+      "id": "S11",
+      "synthetic": true,
+      "inputs": {
+        "inputs_changed": false
+      },
+      "expected": {
+        "status": "no_new_relevant_data",
+        "significant_change": false
+      },
+      "obtained": {
+        "status": "no_new_relevant_data",
+        "significant_change": false
+      },
+      "assertions": [
+        {
+          "assertion": "unchanged snapshot reuses recommendation",
+          "passed": true,
+          "observed": "no_new_relevant_data"
+        },
+        {
+          "assertion": "no revision is significant",
+          "passed": true,
+          "observed": false
+        }
+      ],
+      "test_status": "PASS"
+    },
+    {
+      "id": "S12",
+      "synthetic": true,
+      "inputs": {
+        "old_plan_status": "CONFIRMED",
+        "new_date": "2026-07-10",
+        "new_volume_m3": 180
+      },
+      "expected": {
+        "revision_required": true,
+        "human_confirmation_required": true,
+        "old_plan_unchanged": true
+      },
+      "obtained": {
+        "revision_required": true,
+        "human_confirmation_required": true,
+        "previous_date": "2026-07-08",
+        "proposed_date": "2026-07-10",
+        "previous_volume_m3": 100,
+        "proposed_volume_m3": 180,
+        "reason_codes": [
+          "recommendation_changed",
+          "existing_plan_requires_explicit_revision"
+        ],
+        "old_plan_unchanged": true
+      },
+      "assertions": [
+        {
+          "assertion": "significant revision requires confirmation",
+          "passed": true,
+          "observed": [
+            "recommendation_changed",
+            "existing_plan_requires_explicit_revision"
+          ]
+        },
+        {
+          "assertion": "existing plan is not mutated",
+          "passed": true,
+          "observed": {
+            "plan_id": "confirmed",
+            "recommended_date": "2026-07-08",
+            "water_volume_m3": 100,
+            "status": "CONFIRMED"
+          }
+        }
+      ],
+      "test_status": "PASS"
+    },
+    {
+      "id": "S13",
+      "synthetic": true,
+      "inputs": {
+        "scenarios": [
+          "no_additional_irrigation",
+          "postponed_irrigation",
+          "proposed_irrigation"
+        ]
+      },
+      "expected": {
+        "all_scenarios_present": true,
+        "probabilistic": false
+      },
+      "obtained": {
+        "scenario_names": [
+          "no_additional_irrigation",
+          "postponed_irrigation",
+          "proposed_irrigation"
+        ],
+        "probabilistic": false,
+        "yield_effect": null
+      },
+      "assertions": [
+        {
+          "assertion": "all three specified balances are compared",
+          "passed": true,
+          "observed": [
+            "no_additional_irrigation",
+            "postponed_irrigation",
+            "proposed_irrigation"
+          ]
+        },
+        {
+          "assertion": "comparison claims no probability or yield effect",
+          "passed": true,
+          "observed": null
+        }
+      ],
+      "test_status": "PASS"
+    },
+    {
+      "id": "S14",
+      "synthetic": true,
+      "inputs": {
+        "invalid_values": [
+          "flow_liters_per_minute",
+          "irrigation_efficiency",
+          "area_m2"
+        ]
+      },
+      "expected": {
+        "all_invalid_values_rejected": true
+      },
+      "obtained": {
+        "cases": [
+          {
+            "field": "flow_liters_per_minute",
+            "rejected": true,
+            "error": "Invalid flow_liters_per_minute"
+          },
+          {
+            "field": "irrigation_efficiency",
+            "rejected": true,
+            "error": "Invalid irrigation_efficiency"
+          },
+          {
+            "field": "area_m2",
+            "rejected": true,
+            "error": "Invalid area_m2"
+          }
+        ]
+      },
+      "assertions": [
+        {
+          "assertion": "zero flow, invalid efficiency and zero area are rejected",
+          "passed": true,
+          "observed": [
+            {
+              "field": "flow_liters_per_minute",
+              "rejected": true,
+              "error": "Invalid flow_liters_per_minute"
+            },
+            {
+              "field": "irrigation_efficiency",
+              "rejected": true,
+              "error": "Invalid irrigation_efficiency"
+            },
+            {
+              "field": "area_m2",
+              "rejected": true,
+              "error": "Invalid area_m2"
+            }
+          ]
+        }
+      ],
+      "test_status": "PASS"
+    },
+    {
+      "id": "S15",
+      "synthetic": true,
+      "inputs": {
+        "forecast_provider": "local frozen TimesFM weights",
+        "forecast_numeric": true
+      },
+      "expected": {
+        "decision": "LOW_CONFIDENCE",
+        "automatic_recommendation_authorized": false
+      },
+      "obtained": {
+        "model_id": "google/timesfm-2.5-200m-pytorch",
+        "forecast_horizons_hours": [
+          24,
+          48,
+          72
+        ],
+        "decision": "LOW_CONFIDENCE",
+        "automatic_recommendation_authorized": false,
+        "reason_codes": [
+          "operational_inputs_not_qualified"
+        ]
+      },
+      "assertions": [
+        {
+          "assertion": "three numeric forecast horizons are available",
+          "passed": true,
+          "observed": {
+            "model_id": "google/timesfm-2.5-200m-pytorch",
+            "rows": [
+              {
+                "valid_at": "2026-12-07T00:00:00Z",
+                "horizon_hours": 24,
+                "unit": "m3/m3",
+                "source": "TimesFM 2.5 zero-shot",
+                "measurement_scope": "regional",
+                "raw_point": 0.23442891240119934,
+                "raw_q10": 0.23258885741233826,
+                "raw_q50": 0.23442891240119934,
+                "raw_q90": 0.2364618480205536,
+                "raw_quantiles_all_10": [
+                  0.2348099946975708,
+                  0.23258885741233826,
+                  0.23325982689857483,
+                  0.23373651504516602,
+                  0.23407885432243347,
+                  0.23442891240119934,
+                  0.23481778800487518,
+                  0.2351488322019577,
+                  0.23552685976028442,
+                  0.2364618480205536
+                ],
+                "q10": 0.23258885741233826,
+                "q50": 0.23442891240119934,
+                "q90": 0.2364618480205536,
+                "endpoint_adjusted": false
+              },
+              {
+                "valid_at": "2026-12-08T00:00:00Z",
+                "horizon_hours": 48,
+                "unit": "m3/m3",
+                "source": "TimesFM 2.5 zero-shot",
+                "measurement_scope": "regional",
+                "raw_point": 0.23314504325389862,
+                "raw_q10": 0.23115785419940948,
+                "raw_q50": 0.23314504325389862,
+                "raw_q90": 0.23534080386161804,
+                "raw_quantiles_all_10": [
+                  0.23310719430446625,
+                  0.23115785419940948,
+                  0.23182909190654755,
+                  0.23236721754074097,
+                  0.23284085094928741,
+                  0.23314504325389862,
+                  0.23361517488956451,
+                  0.23404130339622498,
+                  0.23457393050193787,
+                  0.23534080386161804
+                ],
+                "q10": 0.23115785419940948,
+                "q50": 0.23314504325389862,
+                "q90": 0.23534080386161804,
+                "endpoint_adjusted": false
+              },
+              {
+                "valid_at": "2026-12-09T00:00:00Z",
+                "horizon_hours": 72,
+                "unit": "m3/m3",
+                "source": "TimesFM 2.5 zero-shot",
+                "measurement_scope": "regional",
+                "raw_point": 0.23269301652908325,
+                "raw_q10": 0.23048080503940582,
+                "raw_q50": 0.23269301652908325,
+                "raw_q90": 0.23505787551403046,
+                "raw_quantiles_all_10": [
+                  0.23300045728683472,
+                  0.23048080503940582,
+                  0.23113498091697693,
+                  0.23177775740623474,
+                  0.23221084475517273,
+                  0.23269301652908325,
+                  0.23322264850139618,
+                  0.23363067209720612,
+                  0.2342962920665741,
+                  0.23505787551403046
+                ],
+                "q10": 0.23048080503940582,
+                "q50": 0.23269301652908325,
+                "q90": 0.23505787551403046,
+                "endpoint_adjusted": false
+              }
+            ]
+          }
+        },
+        {
+          "assertion": "forecast identifies the frozen TimesFM configuration",
+          "passed": true,
+          "observed": {
+            "model_id": "google/timesfm-2.5-200m-pytorch",
+            "model_revision": "1d952420fba87f3c6dee4f240de0f1a0fbc790e3",
+            "protocol_sha256": "dc3a69d6f427a637653a64bc4f49228bfd33eaa6a3997a713bce4a3a795c6533",
+            "context_days": 512,
+            "horizons_hours": [
+              24,
+              48,
+              72
+            ],
+            "operational_validation": false
+          }
+        },
+        {
+          "assertion": "forecast availability does not authorize operational recommendation",
+          "passed": true,
+          "observed": "LOW_CONFIDENCE"
+        }
+      ],
+      "test_status": "PASS"
+    },
+    {
+      "id": "S09_ACTUALITY_GUARD",
+      "synthetic": true,
+      "inputs": {
+        "completed_event_status": "COMPLETED",
+        "unapplied_plan_status": "CONFIRMED"
+      },
+      "expected": {
+        "completed_event_used": true,
+        "confirmed_plan_decision": "INSUFFICIENT_DATA",
+        "future_available_event_decision": "INSUFFICIENT_DATA"
+      },
+      "obtained": {
+        "completed_event_decision": "NO_IRRIGATION",
+        "confirmed_plan_decision": "INSUFFICIENT_DATA",
+        "future_available_event_decision": "INSUFFICIENT_DATA",
+        "confirmed_plan_reasons": [
+          "irrigation_history_not_verified_as_actual"
+        ]
+      },
+      "assertions": [
+        {
+          "assertion": "only completed event contributes to balance",
+          "passed": true,
+          "observed": "NO_IRRIGATION"
+        },
+        {
+          "assertion": "confirmed but unapplied plan is rejected",
+          "passed": true,
+          "observed": [
+            "irrigation_history_not_verified_as_actual"
+          ]
+        },
+        {
+          "assertion": "future-available event is not used",
+          "passed": true,
+          "observed": [
+            "irrigation_history_not_verified_as_actual"
+          ]
+        }
+      ],
+      "test_status": "PASS"
+    }
+  ]
+}
