@@ -1,0 +1,73 @@
+server:
+  port: ${SERVER_PORT:8084}
+  error:
+    include-message: never
+    include-stacktrace: never
+spring:
+  application:
+    name: irrigation-service
+  datasource:
+    url: ${IRRIGATION_DB_URL:jdbc:postgresql://localhost:5432/ard_irrigation_db}
+    username: ${IRRIGATION_DB_USER:ard_irrigation_user}
+    password: ${IRRIGATION_DB_PASSWORD:}
+  flyway:
+    enabled: true
+    clean-disabled: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: ${RABBITMQ_VHOST:/ard-irrigation}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 1
+  mvc:
+    problemdetails:
+      enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${IRRIGATION_OIDC_ISSUER:http://localhost:9090/realms/ard-al-khair}
+          jwk-set-uri: ${IRRIGATION_OIDC_JWKS:http://localhost:9090/realms/ard-al-khair/protocol/openid-connect/certs}
+          audiences: ard-irrigation-service
+          jws-algorithms: RS256
+springdoc:
+  api-docs:
+    enabled: ${IRRIGATION_API_DOCS_ENABLED:true}
+  swagger-ui:
+    enabled: ${IRRIGATION_API_DOCS_ENABLED:true}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never
+ard:
+  irrigation:
+    parcel-service-url: ${PARCEL_SERVICE_URL:http://parcel-service:8082}
+    contract-version: a07.v1
+    request-routing-key: irrigation.engine.request
+    results-queue: ${IRRIGATION_RESULTS_QUEUE:irrigation.engine.results}
+    dead-letter-queue: ${IRRIGATION_DLQ:irrigation.engine.dlq}
+    request-expiry: ${IRRIGATION_REQUEST_EXPIRY:PT10M}
+    outbox:
+      max-attempts: ${IRRIGATION_OUTBOX_MAX_ATTEMPTS:5}
+      confirm-timeout: ${IRRIGATION_CONFIRM_TIMEOUT:PT5S}
+    scheduler:
+      enabled: ${IRRIGATION_SCHEDULER_ENABLED:true}
+      poll-delay: ${IRRIGATION_SCHEDULER_DELAY:PT30S}

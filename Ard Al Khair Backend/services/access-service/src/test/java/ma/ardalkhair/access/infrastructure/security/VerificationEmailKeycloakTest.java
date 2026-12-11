@@ -1,11 +1,12 @@
-package ma.ardalkhair.access.infrastructure.security;
+package ma.ardalkhair.access.config;
 
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 
 import com.sun.net.httpserver.HttpServer;
-import ma.ardalkhair.access.application.port.in.FournisseurIdentiteIndisponible;
+import ma.ardalkhair.access.exceptions.FournisseurIdentiteIndisponible;
+import ma.ardalkhair.access.clients.VerificationEmailKeycloak;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

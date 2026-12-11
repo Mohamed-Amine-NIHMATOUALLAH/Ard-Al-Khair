@@ -1,0 +1,73 @@
+﻿{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "ARD AL KHAIR Irrigation Engine AMQP",
+    "version": "1.0.0",
+    "description": "AsyncAPI 0-9-1 contract for the scientific engine; request and response payloads retain the complete a07.v1 HTTP models. Abstention is a valid result."
+  },
+  "servers": {
+    "backend": {
+      "host": "rabbitmq:5672",
+      "protocol": "amqp",
+      "protocolVersion": "0-9-1",
+      "description": "Private Compose backend network; credentials are supplied out of band.",
+      "security": [{"userPassword": []}]
+    }
+  },
+  "defaultContentType": "application/json",
+  "channels": {
+    "requests": {
+      "address": "irrigation.engine.requests",
+      "description": "Durable request queue, bound to topic routing key irrigation.engine.request.",
+      "bindings": {"amqp": {"is": "queue", "queue": {"name": "irrigation.engine.requests", "durable": true, "exclusive": false, "autoDelete": false}}},
+      "messages": {"request": {"$ref": "#/components/messages/IrrigationRequest"}},
+      "x-rabbitmq-exchange": {"name": "irrigation.engine", "type": "topic", "durable": true, "routingKey": "irrigation.engine.request"}
+    },
+    "results": {
+      "address": "irrigation.engine.results",
+      "description": "Durable result queue, bound to topic routing key irrigation.engine.result.",
+      "bindings": {"amqp": {"is": "queue", "queue": {"name": "irrigation.engine.results", "durable": true, "exclusive": false, "autoDelete": false}}},
+      "messages": {"result": {"$ref": "#/components/messages/IrrigationResult"}},
+      "x-rabbitmq-exchange": {"name": "irrigation.engine", "type": "topic", "durable": true, "routingKey": "irrigation.engine.result"}
+    },
+    "retry": {
+      "address": "irrigation.engine.retry",
+      "description": "Durable delayed retry queue; per-message retry counts are bounded and TTL dead-letters back to the requests routing key.",
+      "bindings": {"amqp": {"is": "queue", "queue": {"name": "irrigation.engine.retry", "durable": true, "exclusive": false, "autoDelete": false, "arguments": {"x-message-ttl": 5000, "x-dead-letter-exchange": "irrigation.engine", "x-dead-letter-routing-key": "irrigation.engine.request"}}}},
+      "messages": {"request": {"$ref": "#/components/messages/IrrigationRequest"}},
+      "x-rabbitmq-exchange": {"name": "irrigation.engine", "type": "topic", "durable": true, "routingKey": "irrigation.engine.retry"}
+    },
+    "deadLetters": {
+      "address": "irrigation.engine.dlq",
+      "description": "Durable dead-letter queue for invalid, expired, conflicting, or retry-exhausted messages.",
+      "bindings": {"amqp": {"is": "queue", "queue": {"name": "irrigation.engine.dlq", "durable": true, "exclusive": false, "autoDelete": false}}},
+      "messages": {"failure": {"$ref": "#/components/messages/IrrigationDeadLetter"}},
+      "x-rabbitmq-exchange": {"name": "irrigation.engine", "type": "topic", "durable": true, "routingKey": "irrigation.engine.dlq"}
+    }
+  },
+  "operations": {
+    "receiveIrrigationRequests": {"action": "receive", "channel": {"$ref": "#/channels/requests"}, "messages": [{"$ref": "#/channels/requests/messages/request"}], "description": "Manual ACK after a publisher-confirmed result or failure transfer; prefetch=1."},
+    "publishIrrigationResults": {"action": "send", "channel": {"$ref": "#/channels/results"}, "messages": [{"$ref": "#/channels/results/messages/result"}], "description": "Persistent result with stable message_id and original correlation_id; publisher confirms required."},
+    "scheduleIrrigationRetry": {"action": "send", "channel": {"$ref": "#/channels/retry"}, "messages": [{"$ref": "#/channels/retry/messages/request"}], "description": "Worker republishes retryable requests with an incremented retry header; broker TTL dead-letters the message back to the durable request queue."},
+    "receiveIrrigationDeadLetters": {"action": "receive", "channel": {"$ref": "#/channels/deadLetters"}, "messages": [{"$ref": "#/channels/deadLetters/messages/failure"}], "description": "Terminal failure envelope preserves the original message as base64."}
+  },
+  "components": {
+    "securitySchemes": {"userPassword": {"type": "userPassword"}},
+    "messages": {
+      "IrrigationRequest": {"name": "IrrigationRequest", "contentType": "application/json", "payload": {"$ref": "../json-schema/irrigation/v1/request.schema.json"}, "bindings": {"amqp": {"deliveryMode": 2}}},
+      "IrrigationResult": {"name": "IrrigationResult", "contentType": "application/json", "payload": {"$ref": "../json-schema/irrigation/v1/result.schema.json"}, "bindings": {"amqp": {"deliveryMode": 2}}},
+      "IrrigationDeadLetter": {"name": "IrrigationDeadLetter", "contentType": "application/json", "payload": {"$ref": "../json-schema/irrigation/v1/dead-letter.schema.json"}, "bindings": {"amqp": {"deliveryMode": 2}}}
+    }
+  },
+  "x-message-semantics": {
+    "acknowledgement": "manual; ACK only after publisher-confirmed result, retry, or DLQ publication",
+    "publisherConfirms": true,
+    "prefetch": 1,
+    "maxRetries": 3,
+    "idempotency": "request message_id is unique; identical replay republishes the stored result with the same stable UUIDv5 result message_id; reusing an id with a changed payload is rejected",
+    "expiry": "issued_at and expires_at are required; expired requests go to DLQ",
+    "retryableFailures": "at most maxRetries delayed attempts; then transfer to DLQ",
+    "abstention": "ABSTAINED is a successful business result, not a transport failure",
+    "resultPayload": "result contains the complete existing DashboardResponse; no scientific fields are removed"
+  }
+}

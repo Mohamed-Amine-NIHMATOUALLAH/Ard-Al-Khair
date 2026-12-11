@@ -1,8 +1,8 @@
-package ma.ardalkhair.access.presentation.exception;
+package ma.ardalkhair.access.exceptions;
 
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.UUID;
-import ma.ardalkhair.access.application.port.in.*;
+import ma.ardalkhair.access.exceptions.ErreurKeycloakTechnique;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 

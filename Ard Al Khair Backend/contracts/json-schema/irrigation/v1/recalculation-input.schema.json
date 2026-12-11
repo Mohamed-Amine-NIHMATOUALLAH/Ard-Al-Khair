@@ -1,0 +1,95 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "previous_snapshot": {
+      "additionalProperties": true,
+      "title": "Previous Snapshot",
+      "type": "object"
+    },
+    "current_snapshot": {
+      "additionalProperties": true,
+      "title": "Current Snapshot",
+      "type": "object"
+    },
+    "previous_recommendation": {
+      "additionalProperties": true,
+      "title": "Previous Recommendation",
+      "type": "object"
+    },
+    "existing_plan": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Existing Plan"
+    },
+    "previous_forecast": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Previous Forecast"
+    },
+    "current_moisture_history": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Current Moisture History",
+      "type": "array"
+    },
+    "calculation_at": {
+      "format": "date-time",
+      "title": "Calculation At",
+      "type": "string"
+    },
+    "significance_thresholds": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Significance Thresholds",
+      "type": "object"
+    },
+    "mode": {
+      "enum": [
+        "simulation",
+        "historical",
+        "operational"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "data_quality": {
+      "additionalProperties": true,
+      "title": "Data Quality",
+      "type": "object"
+    },
+    "synthetic": {
+      "default": true,
+      "title": "Synthetic",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "previous_snapshot",
+    "current_snapshot",
+    "previous_recommendation",
+    "calculation_at",
+    "significance_thresholds",
+    "mode"
+  ],
+  "title": "RecalculationInput",
+  "type": "object"
+}

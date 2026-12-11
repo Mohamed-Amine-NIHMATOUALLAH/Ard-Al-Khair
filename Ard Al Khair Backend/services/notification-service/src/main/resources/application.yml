@@ -1,0 +1,57 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: notification-service
+  datasource:
+    url: ${NOTIFICATION_DB_URL:jdbc:postgresql://localhost:5432/ard_notification_db}
+    username: ${NOTIFICATION_DB_USER:notification_user}
+    password: ${NOTIFICATION_DB_PASSWORD}
+  flyway:
+    enabled: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  mvc:
+    problemdetails:
+      enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${NOTIFICATION_OIDC_ISSUER:http://localhost:9090/realms/ard-al-khair}
+          jwk-set-uri: ${NOTIFICATION_OIDC_JWKS:http://localhost:9090/realms/ard-al-khair/protocol/openid-connect/certs}
+          audiences: ard-notification-service
+          jws-algorithms: RS256
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:notification_user}
+    password: ${RABBITMQ_PASSWORD}
+    virtual-host: ${RABBITMQ_VHOST:/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: false
+
+notification:
+  rappel:
+    delai-heures: ${NOTIFICATION_RAPPEL_DELAI_HEURES:24}
+    expiration-minutes: ${NOTIFICATION_RAPPEL_EXPIRATION_MINUTES:60}
+    polling-ms: ${NOTIFICATION_RAPPEL_POLLING_MS:60000}

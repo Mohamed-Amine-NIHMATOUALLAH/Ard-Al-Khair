@@ -4,10 +4,10 @@ import java.net.HttpURLConnection;
 import java.net.Proxy;
 import java.net.URI;
 
-import ma.ardalkhair.access.application.port.in.ComptesPersonnels;
-import ma.ardalkhair.access.domain.model.IdentiteKeycloak;
-import ma.ardalkhair.access.domain.model.Role;
-import ma.ardalkhair.access.domain.model.StatutCompte;
+import ma.ardalkhair.access.services.ComptesPersonnels;
+import ma.ardalkhair.access.entities.IdentiteKeycloak;
+import ma.ardalkhair.access.entities.Role;
+import ma.ardalkhair.access.entities.StatutCompte;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,9 +19,9 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.context.ApplicationContext;
 import org.springframework.aop.support.AopUtils;
-import ma.ardalkhair.access.application.port.in.AdministrationComptes;
-import ma.ardalkhair.access.application.port.in.SessionsComptes;
-import ma.ardalkhair.access.application.port.out.IdentitesKeycloak;
+import ma.ardalkhair.access.services.AdministrationComptes;
+import ma.ardalkhair.access.services.SessionsComptes;
+import ma.ardalkhair.access.clients.IdentitesKeycloak;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -114,43 +114,43 @@ class AccessApplicationIT {
     }
 
     @Autowired
-    ma.ardalkhair.access.application.port.in.ModificationProfilPersonnel profils;
+    ma.ardalkhair.access.services.ModificationProfilPersonnel profils;
 
     @Test
     void updatesOnlyAnActiveOwnProfileAndRejectsAStaleVersion() {
         var identite = new IdentiteKeycloak("https://issuer.example.test", "profile-owner");
         var actif = comptes.inscrireAgriculteur(identite, true);
-        var modification = new ma.ardalkhair.access.domain.model.ProfilPersonnel("Nom", null, null);
+        var modification = new ma.ardalkhair.access.entities.ProfilPersonnel("Nom", null, null);
         var modifie = profils.modifier(identite, modification, actif.version());
         assertThat(modifie.profil().nom()).isEqualTo("Nom");
         assertThat(modifie.version()).isEqualTo(actif.version() + 1);
         org.assertj.core.api.Assertions.assertThatThrownBy(
                 () -> profils.modifier(identite, modification, actif.version()))
-                .isInstanceOf(ma.ardalkhair.access.application.port.in.VersionProfilIncompatible.class);
+                .isInstanceOf(ma.ardalkhair.access.exceptions.VersionProfilIncompatible.class);
     }
 
     @Autowired
-    ma.ardalkhair.access.application.port.in.ConsultationAdministration consultationAdministration;
+    ma.ardalkhair.access.services.ConsultationAdministration consultationAdministration;
 
     @Autowired
-    ma.ardalkhair.access.application.port.in.PreparationChangementEmail changementEmail;
+    ma.ardalkhair.access.services.PreparationChangementEmail changementEmail;
 
     @Test
     void controleLaLectureAdministrativeAvecLeRoleCourantEtSesFiltres() {
         var identite = new IdentiteKeycloak("https://issuer.example.test", "admin-read");
         var acteur = comptes.inscrireAgriculteur(identite, true);
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> consultationAdministration.roles(identite))
-                .isInstanceOf(ma.ardalkhair.access.application.port.in.AccesCompteRefuse.class);
+                .isInstanceOf(ma.ardalkhair.access.exceptions.AccesCompteRefuse.class);
         jdbc.update("update access_account set role = 'ADMINISTRATEUR', nom = 'Test%V1' where id = ?", acteur.id());
         assertThat(consultationAdministration.rechercher(identite, 0, 10, StatutCompte.ACTIF,
                 Role.ADMINISTRATEUR, "%V1").comptes()).extracting(
-                ma.ardalkhair.access.application.port.in.ConsultationAdministration.Ligne::id).containsExactly(acteur.id());
+                ma.ardalkhair.access.services.ConsultationAdministration.Ligne::id).containsExactly(acteur.id());
         assertThat(consultationAdministration.compte(identite, acteur.id()).role()).isEqualTo(Role.ADMINISTRATEUR);
         var reserve = comptes.inscrireAgriculteur(new IdentiteKeycloak(identite.issuer(), "reserve-admin"), true);
         jdbc.update("update access_account set role = 'ADMINISTRATEUR' where id = ?", reserve.id());
         jdbc.update("update access_account set statut = 'BLOQUE' where id = ?", acteur.id());
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> consultationAdministration.compte(identite, acteur.id()))
-                .isInstanceOf(ma.ardalkhair.access.application.port.in.AccesCompteRefuse.class);
+                .isInstanceOf(ma.ardalkhair.access.exceptions.AccesCompteRefuse.class);
     }
 
     @Test
@@ -158,7 +158,7 @@ class AccessApplicationIT {
         var identite = new IdentiteKeycloak("https://issuer.example.test", "email-change");
         var compte = comptes.inscrireAgriculteur(identite, true);
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> changementEmail.preparer(identite, null, "old@example.test"))
-                .isInstanceOf(ma.ardalkhair.access.application.port.in.ReauthentificationRequise.class);
+                .isInstanceOf(ma.ardalkhair.access.exceptions.ReauthentificationRequise.class);
         changementEmail.preparer(identite, java.time.Instant.now().minusSeconds(1), "old@example.test");
         assertThat(jdbc.queryForObject("""
                 select count(*) from access_account_audit
@@ -167,7 +167,7 @@ class AccessApplicationIT {
     }
 
     @Autowired
-    ma.ardalkhair.access.application.port.in.ConfirmationChangementEmail confirmationEmail;
+    ma.ardalkhair.access.services.ConfirmationChangementEmail confirmationEmail;
 
     @Test
     void confirmeLaNouvelleAdresseEtConserveUnAuditUnique() {
@@ -178,7 +178,7 @@ class AccessApplicationIT {
         var emission = java.time.Instant.now().plusSeconds(1);
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> confirmationEmail.confirmer(
                 identite, correlation, compte.version(), "old@example.test", emission, authentification))
-                .isInstanceOf(ma.ardalkhair.access.application.port.in.ConfirmationEmailEnConflit.class);
+                .isInstanceOf(ma.ardalkhair.access.exceptions.ConfirmationEmailEnConflit.class);
         long version = confirmationEmail.confirmer(identite, correlation, compte.version(),
                 "new@example.test", emission, authentification);
         assertThat(version).isEqualTo(compte.version() + 1);
@@ -233,15 +233,15 @@ class AccessApplicationIT {
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> confirmationEmail.confirmer(
                 identite, correlation, compte.version(), "expired@example.test",
                 java.time.Instant.now(), authentification))
-                .isInstanceOf(ma.ardalkhair.access.application.port.in.ConfirmationEmailEnConflit.class);
+                .isInstanceOf(ma.ardalkhair.access.exceptions.ConfirmationEmailEnConflit.class);
     }
 
-    private boolean tenterConfirmation(ma.ardalkhair.access.domain.model.Compte compte, java.util.UUID correlation,
+    private boolean tenterConfirmation(ma.ardalkhair.access.entities.Compte compte, java.util.UUID correlation,
                                         String email, java.time.Instant emission, java.time.Instant authentifieLe) {
         try {
             confirmationEmail.confirmer(compte.identite(), correlation, compte.version(), email, emission, authentifieLe);
             return true;
-        } catch (ma.ardalkhair.access.application.port.in.ConfirmationEmailEnConflit exception) {
+        } catch (ma.ardalkhair.access.exceptions.ConfirmationEmailEnConflit exception) {
             return false;
         }
     }

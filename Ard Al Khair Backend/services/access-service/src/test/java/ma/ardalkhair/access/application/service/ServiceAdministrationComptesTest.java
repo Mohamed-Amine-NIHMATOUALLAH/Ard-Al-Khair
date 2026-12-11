@@ -1,13 +1,15 @@
-package ma.ardalkhair.access.application.service;
+package ma.ardalkhair.access.services.impl;
 
 import static org.junit.jupiter.api.Assertions.*;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.*;
-import ma.ardalkhair.access.application.port.in.*;
-import ma.ardalkhair.access.application.port.out.*;
-import ma.ardalkhair.access.domain.model.*;
+import ma.ardalkhair.access.services.*;
+import ma.ardalkhair.access.exceptions.*;
+import ma.ardalkhair.access.clients.IdentitesKeycloak;
+import ma.ardalkhair.access.repositories.*;
+import ma.ardalkhair.access.entities.*;
 import org.junit.jupiter.api.Test;
 
 class ServiceAdministrationComptesTest {

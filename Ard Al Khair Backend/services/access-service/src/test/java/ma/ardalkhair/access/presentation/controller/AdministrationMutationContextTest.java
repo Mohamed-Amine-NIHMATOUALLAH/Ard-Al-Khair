@@ -1,8 +1,8 @@
-package ma.ardalkhair.access.presentation.controller;
+package ma.ardalkhair.access.restcontrollers;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import ma.ardalkhair.access.application.port.in.AdministrationComptes;
-import ma.ardalkhair.access.domain.model.*;
+import ma.ardalkhair.access.services.AdministrationComptes;
+import ma.ardalkhair.access.entities.*;
 import java.util.UUID;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;

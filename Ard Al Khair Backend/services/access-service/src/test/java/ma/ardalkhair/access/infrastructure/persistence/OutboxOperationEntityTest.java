@@ -1,8 +1,9 @@
-package ma.ardalkhair.access.infrastructure.persistence;
+package ma.ardalkhair.access.repositories;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import java.time.Instant;
 import java.util.UUID;
+import ma.ardalkhair.access.entities.OutboxOperationEntity;
 import org.junit.jupiter.api.Test;
 
 class OutboxOperationEntityTest {

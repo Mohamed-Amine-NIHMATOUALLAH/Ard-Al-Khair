@@ -1,17 +1,25 @@
 package ma.ardalkhair.parcel;
 
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
-
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
-@AnalyzeClasses(packages = "ma.ardalkhair.parcel")
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+/** Règles ArchUnit pour la layered architecture (ADR-013). */
+@AnalyzeClasses(packages = "ma.ardalkhair.parcel",
+        importOptions = com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests.class)
 class ParcelArchitectureTest {
-    @ArchTest static final ArchRule domainMustNotDependOnFrameworks = noClasses()
-            .that().resideInAPackage("..domain..")
-            .should().dependOnClassesThat().resideInAnyPackage("org.springframework..", "jakarta.persistence..");
-    @ArchTest static final ArchRule presentationMustNotDependOnPersistence = noClasses()
-            .that().resideInAPackage("..presentation..")
-            .should().dependOnClassesThat().resideInAPackage("..infrastructure.persistence..");
+
+    @ArchTest
+    static final ArchRule controllers_ne_touchent_pas_repositories =
+            noClasses().that().resideInAPackage("..restcontrollers..")
+                    .should().accessClassesThat().resideInAPackage("..repositories..")
+                    .because("Les controllers passent par les services");
+
+    @ArchTest
+    static final ArchRule controllers_ne_touchent_pas_entities =
+            noClasses().that().resideInAPackage("..restcontrollers..")
+                    .should().accessClassesThat().resideInAPackage("..entities..")
+                    .because("Les controllers utilisent uniquement les services");
 }

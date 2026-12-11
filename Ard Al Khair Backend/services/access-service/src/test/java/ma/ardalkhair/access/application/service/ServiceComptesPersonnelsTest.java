@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.application.service;
+package ma.ardalkhair.access.services.impl;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -7,12 +7,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-import ma.ardalkhair.access.application.port.in.AccesCompteRefuse;
-import ma.ardalkhair.access.application.port.in.CompteIntrouvable;
-import ma.ardalkhair.access.application.port.out.StockageComptes;
-import ma.ardalkhair.access.domain.model.Compte;
-import ma.ardalkhair.access.domain.model.IdentiteKeycloak;
-import ma.ardalkhair.access.domain.model.StatutCompte;
+import ma.ardalkhair.access.exceptions.AccesCompteRefuse;
+import ma.ardalkhair.access.exceptions.CompteIntrouvable;
+import ma.ardalkhair.access.repositories.StockageComptes;
+import ma.ardalkhair.access.entities.Compte;
+import ma.ardalkhair.access.entities.IdentiteKeycloak;
+import ma.ardalkhair.access.entities.StatutCompte;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

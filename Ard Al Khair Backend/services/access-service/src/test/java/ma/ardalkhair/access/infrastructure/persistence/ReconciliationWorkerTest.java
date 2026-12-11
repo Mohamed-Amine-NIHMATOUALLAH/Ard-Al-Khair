@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.infrastructure.persistence;
+package ma.ardalkhair.access.repositories;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -6,9 +6,12 @@ import static org.mockito.Mockito.*;
 import java.lang.reflect.Field;
 import java.time.Instant;
 import java.util.*;
-import ma.ardalkhair.access.application.port.out.IdentitesKeycloak;
-import ma.ardalkhair.access.domain.model.Role;
-import ma.ardalkhair.access.domain.model.StatutCompte;
+import ma.ardalkhair.access.clients.IdentitesKeycloak;
+import ma.ardalkhair.access.entities.Role;
+import ma.ardalkhair.access.entities.StatutCompte;
+import ma.ardalkhair.access.entities.OutboxOperationEntity;
+import ma.ardalkhair.access.entities.CompteEntity;
+import ma.ardalkhair.access.schedulers.ReconciliationWorker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

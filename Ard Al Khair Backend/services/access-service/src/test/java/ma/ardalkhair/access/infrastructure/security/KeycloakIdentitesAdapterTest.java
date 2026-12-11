@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.infrastructure.security;
+package ma.ardalkhair.access.config;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -8,8 +8,9 @@ import java.util.List;
 import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
-import ma.ardalkhair.access.application.port.in.ErreurKeycloakTechnique;
-import ma.ardalkhair.access.domain.model.Role;
+import ma.ardalkhair.access.exceptions.ErreurKeycloakTechnique;
+import ma.ardalkhair.access.entities.Role;
+import ma.ardalkhair.access.clients.KeycloakIdentitesAdapter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.keycloak.admin.client.Keycloak;

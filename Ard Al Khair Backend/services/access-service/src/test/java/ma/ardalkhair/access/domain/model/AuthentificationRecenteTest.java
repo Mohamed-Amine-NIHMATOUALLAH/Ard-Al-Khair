@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.domain.model;
+package ma.ardalkhair.access.entities;
 
 import java.time.Instant;
 

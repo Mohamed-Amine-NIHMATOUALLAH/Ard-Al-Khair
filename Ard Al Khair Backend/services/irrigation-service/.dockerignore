@@ -1,0 +1,5 @@
+target/*
+!target/irrigation-service-0.1.0.jar
+.env
+.env.*
+.git

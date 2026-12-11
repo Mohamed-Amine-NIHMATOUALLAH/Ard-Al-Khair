@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Irrigation AMQP result a07.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "message_id",
+    "correlation_id",
+    "request_message_id",
+    "operation",
+    "status",
+    "result"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "a07.v1"
+    },
+    "message_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Stable UUIDv5 result identity derived from request message_id."
+    },
+    "correlation_id": {
+      "type": "string"
+    },
+    "request_message_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "operation": {
+      "enum": [
+        "FORECAST",
+        "WATER_NEEDS",
+        "RECOMMENDATION",
+        "SCHEDULE",
+        "RECALCULATE",
+        "SCENARIOS"
+      ]
+    },
+    "status": {
+      "enum": [
+        "COMPLETED",
+        "ABSTAINED"
+      ]
+    },
+    "result": {
+      "$ref": "./dashboard-response.schema.json"
+    }
+  }
+}

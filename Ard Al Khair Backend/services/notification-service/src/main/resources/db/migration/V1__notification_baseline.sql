@@ -1,0 +1,3 @@
+-- Baseline : rôle et schéma notification
+-- Ce script est exécuté par Flyway au démarrage.
+-- La base ard_notification_db et le rôle notification_user sont créés par le script PostgreSQL d'init.

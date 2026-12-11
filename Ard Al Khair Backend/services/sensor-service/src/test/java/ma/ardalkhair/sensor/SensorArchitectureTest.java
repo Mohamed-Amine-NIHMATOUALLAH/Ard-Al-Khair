@@ -1,3 +1,19 @@
 package ma.ardalkhair.sensor;
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses; import com.tngtech.archunit.junit.*; import com.tngtech.archunit.lang.ArchRule;
-@AnalyzeClasses(packages="ma.ardalkhair.sensor") class SensorArchitectureTest { @ArchTest static final ArchRule domaineIndependant=noClasses().that().resideInAPackage("..domain..").should().dependOnClassesThat().resideInAnyPackage("org.springframework..","jakarta.persistence.."); @ArchTest static final ArchRule presentationSansJpa=noClasses().that().resideInAPackage("..presentation..").should().dependOnClassesThat().resideInAPackage("..infrastructure.persistence.."); }
+
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchRule;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+@AnalyzeClasses(packages = "ma.ardalkhair.sensor",
+        importOptions = ImportOption.DoNotIncludeTests.class)
+class SensorArchitectureTest {
+
+    @ArchTest
+    static final ArchRule controllers_ne_touchent_pas_repositories =
+            noClasses().that().resideInAPackage("..restcontrollers..")
+                    .should().accessClassesThat().resideInAPackage("..repositories..")
+                    .because("Les controllers passent par les services");
+}

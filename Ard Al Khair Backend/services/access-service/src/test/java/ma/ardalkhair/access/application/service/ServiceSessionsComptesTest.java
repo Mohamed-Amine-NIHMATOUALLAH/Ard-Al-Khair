@@ -1,10 +1,10 @@
-package ma.ardalkhair.access.application.service;
+package ma.ardalkhair.access.services.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 import java.util.List;
-import ma.ardalkhair.access.application.port.out.IdentitesKeycloak;
-import ma.ardalkhair.access.domain.model.IdentiteKeycloak;
+import ma.ardalkhair.access.clients.IdentitesKeycloak;
+import ma.ardalkhair.access.entities.IdentiteKeycloak;
 import org.junit.jupiter.api.Test;
 
 class ServiceSessionsComptesTest {

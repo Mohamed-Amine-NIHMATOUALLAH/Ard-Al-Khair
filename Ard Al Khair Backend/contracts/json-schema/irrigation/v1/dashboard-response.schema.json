@@ -1,0 +1,188 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "a07.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "title": "Metadata",
+      "type": "object"
+    },
+    "parcel_context": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parcel Context"
+    },
+    "current_conditions": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Current Conditions"
+    },
+    "soil_moisture_history": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Soil Moisture History",
+      "type": "array"
+    },
+    "soil_moisture_forecast": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Soil Moisture Forecast",
+      "type": "array"
+    },
+    "evapotranspiration_series": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Evapotranspiration Series",
+      "type": "array"
+    },
+    "precipitation_series": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Precipitation Series",
+      "type": "array"
+    },
+    "water_needs_series": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Water Needs Series",
+      "type": "array"
+    },
+    "irrigation_threshold": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Irrigation Threshold"
+    },
+    "recommendation": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Recommendation"
+    },
+    "planning_proposal": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Planning Proposal"
+    },
+    "recalculation": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Recalculation"
+    },
+    "scenario_comparison": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Scenario Comparison"
+    },
+    "model_information": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model Information"
+    },
+    "data_quality": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Data Quality"
+    },
+    "warnings": {
+      "items": {},
+      "title": "Warnings",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {},
+      "title": "Limitations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "metadata"
+  ],
+  "title": "DashboardResponse",
+  "type": "object"
+}

@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Irrigation AMQP request a07.v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "message_id",
+        "correlation_id",
+        "operation",
+        "issued_at",
+        "expires_at",
+        "payload"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "a07.v1"
+        },
+        "message_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "operation": {
+          "const": "FORECAST"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "payload": {
+          "$ref": "./calculation-input.schema.json"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "message_id",
+        "correlation_id",
+        "operation",
+        "issued_at",
+        "expires_at",
+        "payload"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "a07.v1"
+        },
+        "message_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "operation": {
+          "const": "WATER_NEEDS"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "payload": {
+          "$ref": "./calculation-input.schema.json"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "message_id",
+        "correlation_id",
+        "operation",
+        "issued_at",
+        "expires_at",
+        "payload"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "a07.v1"
+        },
+        "message_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "operation": {
+          "const": "RECOMMENDATION"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "payload": {
+          "$ref": "./calculation-input.schema.json"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "message_id",
+        "correlation_id",
+        "operation",
+        "issued_at",
+        "expires_at",
+        "payload"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "a07.v1"
+        },
+        "message_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "operation": {
+          "const": "SCHEDULE"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "payload": {
+          "$ref": "./schedule-input.schema.json"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "message_id",
+        "correlation_id",
+        "operation",
+        "issued_at",
+        "expires_at",
+        "payload"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "a07.v1"
+        },
+        "message_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "operation": {
+          "const": "RECALCULATE"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "payload": {
+          "$ref": "./recalculation-input.schema.json"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "message_id",
+        "correlation_id",
+        "operation",
+        "issued_at",
+        "expires_at",
+        "payload"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "a07.v1"
+        },
+        "message_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "correlation_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "operation": {
+          "const": "SCENARIOS"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "payload": {
+          "$ref": "./scenarios-input.schema.json"
+        }
+      }
+    }
+  ]
+}

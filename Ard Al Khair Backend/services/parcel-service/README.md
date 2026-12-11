@@ -14,6 +14,17 @@ Les coordonnées latitude/longitude sont facultatives mais doivent être fournie
 
 Le client public Keycloak `ard-frontend` doit émettre l'audience `ard-parcel-service`. Le mapper correspondant est ajouté au realm fourni. Après modification, les realms déjà importés doivent être mis à jour dans Keycloak par l'administration; la mise à jour du fichier ne modifie pas un volume existant.
 
+## Historique Flyway
+
+Cette publication intermédiaire conserve `V1__parcel_baseline.sql` (checksum
+`-2039462389`) et `V2__parcels_and_soil_history.sql` de `main`. Cette séquence
+couvre l'installation neuve et la mise à niveau depuis le V1 actuel.
+
+L'environnement expérimental issu de `a8cf5fe` a pu enregistrer
+`V1__parcels_and_soil_history.sql` avec le checksum `-1343863446`. Flyway
+refuse de valider cet historique avec les migrations actuelles. La
+compatibilité avec cet ancien historique est reportée à la validation finale.
+
 ## Exécution locale
 
 Depuis `Ard Al Khair Backend`, démarrer PostgreSQL et Keycloak avec `docker compose up -d --wait postgres keycloak`, exporter `PARCEL_DB_PASSWORD`, puis lancer `./mvnw -pl services/parcel-service spring-boot:run -Dspring-boot.run.profiles=local`. Swagger UI est disponible sur `http://127.0.0.1:8082/swagger-ui.html`.

@@ -1,0 +1,14 @@
+spring:
+  cloud:
+    config:
+      enabled: true
+      username: ${CONFIG_SERVER_USERNAME:}
+      password: ${CONFIG_SERVER_PASSWORD:}
+  config:
+    import: "configserver:http://config-server:8888"
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://discovery-client:@discovery-server:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true

@@ -1,0 +1,19 @@
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  datasource:
+    url: jdbc:postgresql://postgres:5432/ard_irrigation_db
+    username: ard_irrigation_user
+  rabbitmq:
+    host: rabbitmq
+    port: 5672
+    virtual-host: ${RABBITMQ_VHOST:/ard-irrigation}
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL}
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true

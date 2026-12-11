@@ -1,0 +1,18 @@
+spring:
+  config:
+    import: configserver:${CONFIG_SERVER_URL:http://config-server:8888/internal-config}
+  cloud:
+    config:
+      username: ${CONFIG_SERVER_USERNAME}
+      password: ${CONFIG_SERVER_PASSWORD}
+      request-connect-timeout: 3000
+      request-read-timeout: 5000
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL}
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true

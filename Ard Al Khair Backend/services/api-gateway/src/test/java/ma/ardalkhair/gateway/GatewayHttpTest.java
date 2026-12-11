@@ -19,10 +19,12 @@ import com.nimbusds.jwt.SignedJWT;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cloud.client.discovery.simple.InstanceProperties;
 import org.springframework.cloud.client.discovery.simple.reactive.SimpleReactiveDiscoveryProperties;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -52,12 +54,23 @@ class GatewayHttpTest {
     @Autowired
     private SimpleReactiveDiscoveryProperties discoveryProperties;
 
+    @BeforeEach
+    void configureAccessServiceInstance() {
+        var instance = new InstanceProperties();
+        instance.setInstanceId("access-test");
+        instance.setServiceId("access-service");
+        instance.setHost("127.0.0.1");
+        instance.setPort(DOWNSTREAM.getAddress().getPort());
+        discoveryProperties.setInstances(Map.of("access-service", java.util.List.of(instance)));
+    }
+
     @DynamicPropertySource
     static void infrastructure(DynamicPropertyRegistry properties) {
         var baseUri = "http://127.0.0.1:" + DOWNSTREAM.getAddress().getPort();
         properties.add("spring.security.oauth2.resourceserver.jwt.issuer-uri", () -> ISSUER);
         properties.add("spring.security.oauth2.resourceserver.jwt.jwk-set-uri", () -> baseUri + "/jwks");
         properties.add("spring.cloud.discovery.client.simple.instances.access-service[0].uri", () -> baseUri);
+        properties.add("spring.cloud.discovery.client.simple.instances.irrigation-service[0].uri", () -> baseUri);
     }
 
     @AfterAll
@@ -81,6 +94,26 @@ class GatewayHttpTest {
                     .expectStatus().isOk()
                     .expectHeader().valueEquals("X-Correlation-ID", "test-correlation")
                     .expectBody(String.class).isEqualTo("POST " + registration);
+        }
+    }
+
+    @Test
+    void routesIrrigationRequestsToTheDiscoveredService() throws Exception {
+        var path = "/api/v1/irrigation/calculations/" + java.util.UUID.randomUUID();
+        var previous = discoveryProperties.getInstances("irrigation-service");
+        var instance = new InstanceProperties();
+        instance.setInstanceId("irrigation-test");
+        instance.setServiceId("irrigation-service");
+        instance.setHost("127.0.0.1");
+        instance.setPort(DOWNSTREAM.getAddress().getPort());
+        discoveryProperties.setInstances(Map.of("irrigation-service", java.util.List.of(
+                instance)));
+        try {
+            request(HttpMethod.GET, path).exchange()
+                    .expectStatus().isOk()
+                    .expectBody(String.class).isEqualTo("GET " + path);
+        } finally {
+            discoveryProperties.setInstances(Map.of("irrigation-service", previous));
         }
     }
 
@@ -238,6 +271,15 @@ class GatewayHttpTest {
                     return;
                 }
                 exchange.getResponseHeaders().set(HttpHeaders.CONTENT_TYPE, "text/plain");
+                respond(exchange, 200, exchange.getRequestMethod() + " " + path);
+            });
+            server.createContext("/api/v1/irrigation", exchange -> {
+                var path = exchange.getRequestURI().getPath();
+                var authorization = exchange.getRequestHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+                if (authorization == null || !authorization.startsWith("Bearer ")) {
+                    respond(exchange, 400, "Missing forwarded authorization");
+                    return;
+                }
                 respond(exchange, 200, exchange.getRequestMethod() + " " + path);
             });
             server.start();

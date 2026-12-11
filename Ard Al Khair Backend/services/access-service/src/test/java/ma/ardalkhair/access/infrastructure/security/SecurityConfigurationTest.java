@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.infrastructure.security;
+package ma.ardalkhair.access.config;
 
 import java.io.IOException;
 import java.net.HttpURLConnection;

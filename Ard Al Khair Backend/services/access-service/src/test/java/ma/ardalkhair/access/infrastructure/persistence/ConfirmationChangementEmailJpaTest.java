@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.infrastructure.persistence;
+package ma.ardalkhair.access.repositories;
 
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
@@ -7,12 +7,13 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
-import ma.ardalkhair.access.application.port.in.AccesCompteRefuse;
-import ma.ardalkhair.access.application.port.in.ConfirmationEmailEnConflit;
-import ma.ardalkhair.access.application.port.in.ReauthentificationRequise;
-import ma.ardalkhair.access.domain.model.IdentiteKeycloak;
-import ma.ardalkhair.access.domain.model.Role;
-import ma.ardalkhair.access.domain.model.StatutCompte;
+import ma.ardalkhair.access.exceptions.AccesCompteRefuse;
+import ma.ardalkhair.access.exceptions.ConfirmationEmailEnConflit;
+import ma.ardalkhair.access.exceptions.ReauthentificationRequise;
+import ma.ardalkhair.access.entities.IdentiteKeycloak;
+import ma.ardalkhair.access.entities.Role;
+import ma.ardalkhair.access.entities.StatutCompte;
+import ma.ardalkhair.access.entities.CompteEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.util.ReflectionTestUtils;

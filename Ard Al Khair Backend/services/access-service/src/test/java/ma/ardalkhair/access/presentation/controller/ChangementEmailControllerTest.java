@@ -1,10 +1,10 @@
-package ma.ardalkhair.access.presentation.controller;
+package ma.ardalkhair.access.restcontrollers;
 
 import java.time.Instant;
 import java.util.UUID;
 
-import ma.ardalkhair.access.application.port.in.ConfirmationEmailEnConflit;
-import ma.ardalkhair.access.application.port.in.ReauthentificationRequise;
+import ma.ardalkhair.access.exceptions.ConfirmationEmailEnConflit;
+import ma.ardalkhair.access.exceptions.ReauthentificationRequise;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.Jwt;
 

@@ -1,14 +1,14 @@
-package ma.ardalkhair.access.presentation.controller;
+package ma.ardalkhair.access.restcontrollers;
 
 import java.util.List;
 import java.util.UUID;
 
-import ma.ardalkhair.access.application.port.in.AccesCompteRefuse;
-import ma.ardalkhair.access.application.port.in.ConsultationAdministration;
-import ma.ardalkhair.access.domain.model.Droit;
-import ma.ardalkhair.access.domain.model.IdentiteKeycloak;
-import ma.ardalkhair.access.domain.model.Role;
-import ma.ardalkhair.access.domain.model.StatutCompte;
+import ma.ardalkhair.access.exceptions.AccesCompteRefuse;
+import ma.ardalkhair.access.services.ConsultationAdministration;
+import ma.ardalkhair.access.entities.Droit;
+import ma.ardalkhair.access.entities.IdentiteKeycloak;
+import ma.ardalkhair.access.entities.Role;
+import ma.ardalkhair.access.entities.StatutCompte;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.Jwt;
 

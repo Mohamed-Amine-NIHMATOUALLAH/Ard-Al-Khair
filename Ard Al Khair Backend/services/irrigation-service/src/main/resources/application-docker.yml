@@ -1,0 +1,22 @@
+server:
+  address: 0.0.0.0
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/ard_irrigation_db
+    username: ard_irrigation_user
+  rabbitmq:
+    host: ${RABBITMQ_HOST:ard-al-khair-full-rabbitmq-1}
+    username: ${RABBITMQ_USER}
+    password: ${RABBITMQ_PASSWORD}
+    virtual-host: ${RABBITMQ_VHOST:/ard-irrigation}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9090/realms/ard-al-khair
+          jwk-set-uri: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
+springdoc:
+  api-docs:
+    enabled: ${IRRIGATION_API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${IRRIGATION_API_DOCS_ENABLED:false}

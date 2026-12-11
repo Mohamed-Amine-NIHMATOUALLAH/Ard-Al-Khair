@@ -5,8 +5,8 @@ Access Service est le premier module exécutable. Le projet parent définit la c
 | Composant cible | Responsabilité |
 |---|---|
 | api-gateway | Point d’entrée et routage |
-| parcel-service | Parcelles de l’exploitation |
-| sensor-service | Mesures et capteurs |
+| parcel-service | Parcelles appartenant à l’agriculteur authentifié — première tranche CRUD implémentée |
+| sensor-service | Capteurs et mesures IoT — première tranche CRUD et historique implémentée |
 | disease-service | Prédictions et validation par le conseiller |
 | irrigation-service | Décisions et planification après validation par le conseiller |
 | notification-service | Acheminement des notifications |

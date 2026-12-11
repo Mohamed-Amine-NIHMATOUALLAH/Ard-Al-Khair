@@ -1,11 +1,11 @@
-package ma.ardalkhair.access.presentation.controller;
+package ma.ardalkhair.access.restcontrollers;
 
 import java.nio.charset.StandardCharsets;
 
-import ma.ardalkhair.access.application.port.in.AccesCompteRefuse;
-import ma.ardalkhair.access.application.port.in.ComptesPersonnels;
-import ma.ardalkhair.access.domain.model.Compte;
-import ma.ardalkhair.access.domain.model.IdentiteKeycloak;
+import ma.ardalkhair.access.exceptions.AccesCompteRefuse;
+import ma.ardalkhair.access.services.ComptesPersonnels;
+import ma.ardalkhair.access.entities.Compte;
+import ma.ardalkhair.access.entities.IdentiteKeycloak;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletRequest;
