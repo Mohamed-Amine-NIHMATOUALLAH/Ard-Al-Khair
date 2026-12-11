@@ -82,3 +82,34 @@ KIRO_SPRING_CLOUD_PROGRESS.md
 # Local validation reports
 /SPRING_CLOUD_FINAL_REPORT.md
 /docs/fullstack-audit/
+
+# Local backend and AI artifacts
+**/assets/timesfm/
+**/assets/protocols/
+.DS_Store
+**/__pycache__/
+*.py[cod]
+**/.amqp-deps/
+**/.venv*/
+**/.kiro/
+**/AGENTS.md
+**/.codex/
+**/.claude/
+**/.cursor/
+**/v4_research/experiments/accelerated_timesfm_a06_frozen/protocol.json
+**/AGENT_REPORT*.md
+**/*_AGENT_REPORT*.md
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+venv/
+migrate_access.py
+fix_access*.py
+fix_bom.py
+fix_test_pkgs.py
+
+# Keep the small TimesFM configuration alongside the download manifest
+!/Ard Al Khair AI/irrigation-engine/assets/timesfm/
+/Ard Al Khair AI/irrigation-engine/assets/timesfm/*
+!/Ard Al Khair AI/irrigation-engine/assets/timesfm/config.json
