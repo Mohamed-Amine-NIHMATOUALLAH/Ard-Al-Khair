@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.config;
+package ma.ardalkhair.access.infrastructure.security;
 
 import java.net.InetSocketAddress;
 import java.net.URI;

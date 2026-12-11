@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.restcontrollers;
+package ma.ardalkhair.access.presentation.controller;
 
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;

@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.services.impl;
+package ma.ardalkhair.access.application.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;

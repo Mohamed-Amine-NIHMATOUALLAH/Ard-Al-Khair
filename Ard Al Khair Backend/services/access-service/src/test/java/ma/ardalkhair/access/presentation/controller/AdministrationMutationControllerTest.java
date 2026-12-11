@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.restcontrollers;
+package ma.ardalkhair.access.presentation.controller;
 
 import static org.junit.jupiter.api.Assertions.*;
 import java.time.Instant;

@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.entities;
+package ma.ardalkhair.access.domain.model;
 
 import java.time.Instant;
 import java.util.UUID;

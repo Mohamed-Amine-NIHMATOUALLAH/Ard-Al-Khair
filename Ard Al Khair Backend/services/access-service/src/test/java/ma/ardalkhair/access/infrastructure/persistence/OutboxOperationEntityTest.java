@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.repositories;
+package ma.ardalkhair.access.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import java.time.Instant;

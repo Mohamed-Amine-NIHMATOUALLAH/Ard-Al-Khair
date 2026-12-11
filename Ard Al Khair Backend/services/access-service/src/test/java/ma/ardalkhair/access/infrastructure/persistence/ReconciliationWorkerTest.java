@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.repositories;
+package ma.ardalkhair.access.infrastructure.persistence;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;

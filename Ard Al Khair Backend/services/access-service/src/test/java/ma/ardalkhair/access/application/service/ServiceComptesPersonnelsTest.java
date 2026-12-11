@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.services.impl;
+package ma.ardalkhair.access.application.service;
 
 import java.time.Clock;
 import java.time.Instant;

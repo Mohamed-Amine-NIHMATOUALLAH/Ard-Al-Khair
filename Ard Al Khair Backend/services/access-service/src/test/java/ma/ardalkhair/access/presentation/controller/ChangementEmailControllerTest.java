@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.restcontrollers;
+package ma.ardalkhair.access.presentation.controller;
 
 import java.time.Instant;
 import java.util.UUID;

@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.repositories;
+package ma.ardalkhair.access.infrastructure.persistence;
 
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;

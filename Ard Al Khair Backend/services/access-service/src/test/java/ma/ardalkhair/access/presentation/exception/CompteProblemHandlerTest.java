@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.exceptions;
+package ma.ardalkhair.access.presentation.exception;
 
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.UUID;

@@ -1,4 +1,4 @@
-package ma.ardalkhair.access.config;
+package ma.ardalkhair.access.infrastructure.security;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
