@@ -8,8 +8,11 @@ ARD AL KHAIR est une plateforme d’aide à la décision pour l’agriculture ma
 | --- | --- |
 | `Ard Al Khair frontend/` | Angular, ressources et dépendances verrouillées |
 | `Ard Al Khair Backend/` | Spring Boot, Compose, PostgreSQL, Keycloak, contrats et tests |
+| `Ard Al Khair AI/` | Moteur Python de prévision TimesFM et de calcul d’irrigation FAO-56 |
 | `docs/` | Guide de reprise et état des validations |
 
-Le développement local utilise Node 20.19.5, npm 11.2.0, Java 21 et Docker Compose v2. Le [guide de reprise](docs/REPRISE_DEVELOPPEMENT.md) décrit le clonage, l’installation, la configuration, les commandes et les vérifications. Les projets IA sont développés séparément et leur intégration sera examinée après validation des modèles.
+Le backend réunit Access, Parcel, Sensor, Irrigation et Notification. Config Server centralise la configuration Spring Cloud, Discovery Server enregistre les services et API Gateway expose leurs routes. Le service Spring Boot Irrigation porte la logique applicative. Le moteur Python fournit les prévisions et les calculs scientifiques.
+
+Le développement local utilise Node 20.19.5, npm 11.2.0, Java 21, Docker Compose v2 et Python 3.12. Le [guide de reprise](docs/REPRISE_DEVELOPPEMENT.md) détaille l’installation du projet. Le [guide du moteur IA](Ard%20Al%20Khair%20AI/irrigation-engine/README.md) décrit le démarrage, la récupération du modèle et le protocole privé requis. La validation globale reste à réaliser.
 
 [Audit frontend/backend et résultats de validation](docs/fullstack-audit/RAPPORT_FINAL.md)
