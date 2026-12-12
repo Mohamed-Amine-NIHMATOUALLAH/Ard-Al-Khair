@@ -1,0 +1,24 @@
+<div class="public-layout">
+  <header class="public-header">
+    <a class="brand" routerLink="/accueil" (click)="closeMenu()" aria-label="ARD AL KHAIR - Accueil">
+      <img src="assets/images/dashboard/logo.png" alt="ARD AL KHAIR" aria-hidden="false">
+    </a>
+    <button class="menu-toggle" type="button" (click)="menuOpen=!menuOpen" [attr.aria-expanded]="menuOpen" aria-label="Ouvrir le menu">☰</button>
+    <nav [class.open]="menuOpen" aria-label="Navigation publique">
+      <a routerLink="/accueil" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="closeMenu()">{{language.text('Accueil')}}</a>
+      <a routerLink="/fonctionnalites" routerLinkActive="active" (click)="closeMenu()">{{language.text('Fonctionnalités')}}</a>
+      <a routerLink="/aide" routerLinkActive="active" (click)="closeMenu()">{{language.text('Aide')}}</a>
+      <a routerLink="/a-propos" routerLinkActive="active" (click)="closeMenu()">{{language.text('À propos')}}</a>
+      <a routerLink="/contact" routerLinkActive="active" (click)="closeMenu()">{{language.text('Contact')}}</a>
+      <div class="language-picker"><button class="language-trigger" type="button" aria-haspopup="listbox" [attr.aria-expanded]="languageOpen" (click)="toggleLanguage()"><img [src]="'assets/images/account/'+language.selected()+'.svg'" alt=""><span>{{language.selected().toUpperCase()}}</span><span class="chevron" aria-hidden="true">⌄</span></button><div class="language-menu" role="listbox" [hidden]="!languageOpen"><button type="button" role="option" [attr.aria-selected]="language.selected()==='fr'" (click)="chooseLanguage('fr')"><img src="assets/images/account/fr.svg" alt="">Français <small>FR</small></button><button type="button" role="option" [attr.aria-selected]="language.selected()==='ar'" (click)="chooseLanguage('ar')"><img src="assets/images/account/ar.svg" alt="">العربية <small>AR</small></button><button type="button" role="option" [attr.aria-selected]="language.selected()==='en'" (click)="chooseLanguage('en')"><img src="assets/images/account/en.svg" alt="">English <small>EN</small></button></div></div>
+      <a class="login" routerLink="/connexion" (click)="closeMenu()">{{language.text('Connexion')}}</a>
+      <a class="signup" routerLink="/inscription" (click)="closeMenu()">{{language.text('Créer un compte')}}</a>
+    </nav>
+  </header>
+  <main><router-outlet /></main>
+  <footer class="public-footer">
+    <div><img class="footer-logo" src="assets/images/dashboard/logo.png" alt="ARD AL KHAIR"><p>Des décisions agricoles plus claires, fondées sur vos données.</p></div>
+    <div class="footer-links"><a routerLink="/aide">{{language.text('Centre d’aide')}}</a><a routerLink="/faq">{{language.text('FAQ')}}</a><a routerLink="/confidentialite">{{language.text('Confidentialité')}}</a><a routerLink="/conditions">{{language.text('Conditions')}}</a><a routerLink="/mentions-legales">{{language.text('Mentions légales')}}</a></div>
+    <small>© 2026 ARD AL KHAIR · Informations de démonstration à valider</small>
+  </footer>
+</div>

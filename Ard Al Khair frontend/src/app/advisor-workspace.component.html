@@ -1,0 +1,156 @@
+<div class="dashboard" data-page="conseiller">
+  @if (page.kind === 'advisor') {
+    <picture class="welcome-banner">
+      <source media="(max-width: 700px)" [srcset]="art+'welcome-banner-'+locale.selected()+'-mobile.webp'">
+      <img class="banner" [src]="art+'welcome-banner-'+locale.selected()+'.webp'" width="2692" height="288" [alt]="t('La plateforme intelligente au service de l’agriculture marocaine')">
+    </picture>
+  }
+  <div class="body-grid">
+    @if (page.kind === 'advisor') {
+      <div class="kpis">
+        @for (k of kpis; track k.label) {
+          <a class="card kpi" [routerLink]="k.path">
+            <div class="kpi-icon"><img [src]="art+k.icon+'.png'" alt=""></div>
+            <div class="kpi-info"><strong dir="ltr">{{k.value}}</strong><span>{{t(k.label)}}</span></div>
+          </a>
+        }
+      </div>
+    }
+    <header class="workspace-heading">
+      <div><h1>{{t(page.title)}}</h1><p>{{t(page.description)}}</p></div>
+      <span class="workspace-badge">{{t('Données de démonstration')}}</span>
+    </header>
+    @if (page.kind === 'advisor') {
+      <div class="workspace-grid">
+        <section class="card">
+          <h2><img [src]="art+'trend.png'" alt="">{{t('Répartition par statut')}}</h2>
+          <ul class="workspace-chart">
+            @for (metric of kpis; track metric.label) {
+              <li><span>{{t(metric.label)}}</span><progress [value]="metric.value" [max]="demo.analyses().length+demo.irrigation().length" [attr.aria-label]="t(metric.label)"></progress><b>{{metric.value}}</b></li>
+            }
+          </ul>
+        </section>
+        <section class="card">
+          <h2><img [src]="art+'diagnosis.png'" alt="">{{t('Analyses prioritaires')}}</h2>
+          @for (item of priority; track item.id) {
+            <a class="workspace-row" [routerLink]="['/conseiller/analyses',item.id]">
+              <span><b dir="ltr">{{item.id}}</b> · {{item.farm}}<small><bdi>{{item.plot}}</bdi> · {{t(item.prediction)}}</small></span>
+              <span class="workspace-chip" [attr.data-state]="item.state">{{t(item.state)}}</span>
+            </a>
+          } @empty { <p>{{t('Aucun résultat pour ces filtres.')}}</p> }
+        </section>
+        <section class="card">
+          <h2><img [src]="art+'calendar.png'" alt="">{{t('Avis et validations récents')}}</h2>
+          @for (item of demo.reviews().slice(0,5); track item.sequence) {
+            <a class="workspace-row" [routerLink]="[item.id.startsWith('AN-')?'/conseiller/analyses':'/conseiller/irrigation',item.id]">
+              <b dir="ltr">{{item.id}}</b><span>{{t(item.state)}}</span><time [attr.datetime]="item.date">{{date(item.date)}}</time>
+            </a>
+          } @empty {
+            <a class="workspace-row" routerLink="/conseiller/analyses/AN-023"><b dir="ltr">AN-023</b>{{t('Validée')}}</a>
+            <a class="workspace-row" routerLink="/conseiller/irrigation/IR-005"><b dir="ltr">IR-005</b>{{t('Avis transmis')}}</a>
+          }
+        </section>
+        <section class="card">
+          <h2><img [src]="art+'water-model.png'" alt="">{{t('Décisions d’irrigation')}}</h2>
+          @for (item of demo.irrigation(); track item.id) {
+            <a class="workspace-row" [routerLink]="['/conseiller/irrigation',item.id]"><span>{{item.farm}} · <bdi>{{item.plot}}</bdi></span><b dir="ltr">{{item.dose}}</b></a>
+          }
+          <div class="workspace-actions workspace-links">
+            <a class="workspace-action" routerLink="/conseiller/analyses">{{t('Analyses à valider')}}</a>
+            <a class="workspace-action" routerLink="/conseiller/irrigation">{{t('Décisions d’irrigation')}}</a>
+          </div>
+        </section>
+      </div>
+    } @else if (isList) {
+      <section class="card">
+        <div class="workspace-toolbar">
+          <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="t(isAnalysis?'Rechercher une analyse':'Rechercher une décision')" [attr.aria-label]="t(isAnalysis?'Rechercher une analyse':'Rechercher une décision')">
+          <select ardPicker [attr.aria-label]="t('Filtrer le statut')" [value]="filter()" (change)="filter.set($any($event.target).value)">
+            <option value="">{{t('Tous les statuts')}}</option>
+            @for (state of statuses; track state) { <option [value]="state">{{t(state)}}</option> }
+          </select>
+          <select ardPicker [attr.aria-label]="t('Filtrer par exploitation')" [value]="farm()" (change)="farm.set($any($event.target).value)">
+            <option value="">{{t('Toutes les exploitations')}}</option>
+            @for (name of farms;track name) { <option [value]="name">{{name}}</option> }
+          </select>
+          <select ardPicker [attr.aria-label]="t('Trier par')" [value]="sort()" (change)="sort.set($any($event.target).value)">
+            <option value="reference">{{t('Référence')}}</option><option value="farm">{{t('Exploitation')}}</option><option value="status">{{t('Statut')}}</option>
+          </select>
+          <button type="button" class="workspace-action" (click)="query.set('');filter.set('');farm.set('');sort.set('reference')">{{t('Réinitialiser')}}</button>
+        </div>
+        <p class="workspace-result-count" role="status">{{t('Résultats affichés')}} <strong dir="ltr">{{visible.length}} / {{rows.length}}</strong></p>
+        <div class="table-scroll workspace-table" tabindex="0" role="region" [attr.aria-label]="t(page.title)">
+          <table>
+            <thead><tr>
+              <th scope="col">{{t('Référence')}}</th><th scope="col">{{t('Parcelle')}}</th>
+              <th scope="col">{{t(isAnalysis?'Prédiction':'Dose proposée')}}</th>
+              <th scope="col">{{t(isAnalysis?'Score de confiance':'Humidité du sol')}}</th>
+              <th scope="col">{{t('Statut')}}</th><th scope="col">{{t('Action')}}</th>
+            </tr></thead>
+            <tbody>
+              @for (item of visible; track item.id) {
+                <tr><td dir="ltr">{{item.id}}</td><td>{{item.farm}} · <bdi>{{item.plot}}</bdi></td>
+                  @if ('prediction' in item) { <td>{{t(item.prediction)}}</td><td><bdi>{{item.score}}</bdi></td> }
+                  @else { <td><bdi>{{item.dose}}</bdi></td><td><bdi>{{item.soil}}</bdi></td> }
+                  <td><span class="workspace-chip" [attr.data-state]="item.state">{{t(item.state)}}</span></td>
+                  <td><a class="workspace-action" [routerLink]="[listPath,item.id]">{{t('Ouvrir')}}</a></td></tr>
+              } @empty { <tr><td colspan="6">{{t('Aucun résultat pour ces filtres.')}}</td></tr> }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    } @else {
+      <section class="card">
+        <a class="workspace-action workspace-detail-top" [routerLink]="listPath">{{t('Retour à la liste')}}</a>
+        @if (detail; as item) {
+          <h2><bdi>{{item.id}}</bdi> · {{item.farm}} · <bdi>{{item.plot}}</bdi></h2>
+          <dl class="workspace-fields">
+            @if ('prediction' in item) {
+              <div><dt>{{t('Prédiction')}}</dt><dd>{{t(item.prediction)}}</dd></div>
+              <div><dt>{{t('Score de confiance')}}</dt><dd dir="ltr">{{item.score}}</dd></div>
+              <div><dt>{{t('Photo de la parcelle')}}</dt><dd>{{t('Non fournie dans ces données de démonstration')}}</dd></div>
+            } @else {
+              <div><dt>{{t('Dose proposée')}}</dt><dd dir="ltr">{{item.dose}}</dd></div>
+              <div><dt>{{t('Humidité du sol')}}</dt><dd dir="ltr">{{item.soil}}</dd></div>
+              <div><dt>{{t('Météo')}}</dt><dd>{{t('Non fournie dans ces données de démonstration')}}</dd></div>
+            }
+            <div><dt>{{t('Statut')}}</dt><dd><span class="workspace-chip" [attr.data-state]="item.state">{{t(item.state)}}</span></dd></div>
+          </dl>
+          @if (!isAnalysis) { <p>{{t('L’avis du conseiller est facultatif. Seul l’agriculteur confirme son programme.') }}</p> }
+          @if (canReview) {
+            <form class="workspace-form" (submit)="save($event,item.id,reason.value)">
+              @if (isAnalysis) {
+                <label>{{t('Avis expert')}}
+                  <select ardPicker [value]="selectedAction()" (change)="selectedAction.set($any($event.target).value)">
+                    @if ('prediction' in item && item.prediction !== 'Données insuffisantes') {
+                      <option value="Validée">{{t('Validée')}}</option>
+                    }
+                    <option value="Rejetée">{{t('Rejetée')}}</option>
+                    <option value="Nouvelle photo requise">{{t('Nouvelle photo requise')}}</option>
+                    <option value="À vérifier">{{t('À vérifier')}}</option>
+                  </select>
+                </label>
+              }
+              <label>{{t(isAnalysis?'Justification':'Avis consultatif')}}
+                <textarea #reason rows="4" required maxlength="1000" [attr.aria-invalid]="invalid() || null" (input)="invalid.set(false)"></textarea>
+              </label>
+              @if (invalid()) { <p class="workspace-error" role="alert">{{t('Un motif est obligatoire.')}}</p> }
+              <button class="workspace-action primary" type="submit">{{t(isAnalysis?'Confirmer la simulation':'Enregistrer l’avis simulé')}}</button>
+            </form>
+          }
+          @if (message()) { <p class="workspace-message" role="status">{{t(message())}}</p> }
+          <details class="workspace-history" [open]="history(item.id).length>0">
+            <summary>{{t('Historique des simulations')}}</summary>
+            @for (entry of history(item.id); track entry.sequence) {
+              <article>
+                <time [attr.datetime]="entry.date">{{date(entry.date)}}</time>
+                <p>{{t(entry.previous)}} → <strong>{{t(entry.state)}}</strong></p>
+                <p dir="auto">{{entry.reason}}</p>
+              </article>
+            } @empty { <p>{{t('Aucune action simulée pour cette fiche.')}}</p> }
+          </details>
+        } @else { <h2>{{t('Élément introuvable')}}</h2> }
+      </section>
+    }
+  </div>
+</div>

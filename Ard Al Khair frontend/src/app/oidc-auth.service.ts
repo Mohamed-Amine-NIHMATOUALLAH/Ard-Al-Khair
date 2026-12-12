@@ -1,13 +1,81 @@
 import { Injectable } from '@angular/core';
+
 const issuer = 'http://localhost:9090/realms/ard-al-khair';
 const clientId = 'ard-frontend';
-const callback = `${location.origin}/auth/callback`;
-@Injectable({ providedIn: 'root' })
+const tokenKey = 'ard_access_token';
+const expirationKey = 'ard_access_expires_at';
+const verifierKey = 'ard_pkce_verifier';
+const stateKey = 'ard_oidc_state';
+const returnKey = 'ard_oidc_return';
+
+@Injectable({providedIn:'root'})
 export class OidcAuthService {
-  get authenticated() { return !!sessionStorage.getItem('ard_access_token'); }
-  async login(action?: string) { const verifier=this.random(48), challenge=await this.challenge(verifier); sessionStorage.setItem('ard_pkce_verifier',verifier); const state=this.random(32); sessionStorage.setItem("ard_oidc_state",state); const p=new URLSearchParams({state,client_id:clientId,redirect_uri:callback,response_type:'code',scope:'openid profile email',code_challenge:challenge,code_challenge_method:'S256'}); if(action)p.set('kc_action',action); location.assign(`${issuer}/protocol/openid-connect/auth?${p}`); }
-  async callback(code: string, state: string|null) { const expected=sessionStorage.getItem('ard_oidc_state'); sessionStorage.removeItem('ard_oidc_state'); if(!expected||state!==expected)throw new Error('Session OIDC introuvable.'); const verifier=sessionStorage.getItem('ard_pkce_verifier'); if(!verifier) throw new Error('Session OIDC introuvable.'); const r=await fetch(`${issuer}/protocol/openid-connect/token`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',client_id:clientId,redirect_uri:callback,code,code_verifier:verifier})}); if(!r.ok) throw new Error('La connexion OIDC a échoué.'); const t=await r.json() as {access_token:string,refresh_token?:string}; sessionStorage.setItem('ard_access_token',t.access_token); if(t.refresh_token)sessionStorage.setItem('ard_refresh_token',t.refresh_token); sessionStorage.removeItem('ard_pkce_verifier'); }
-  logout() { for(const key of ['ard_access_token','ard_refresh_token','ard_pkce_verifier','ard_oidc_state'])sessionStorage.removeItem(key); location.assign(`${issuer}/protocol/openid-connect/logout?client_id=${encodeURIComponent(clientId)}&post_logout_redirect_uri=${encodeURIComponent(location.origin)}`); }
-  private random(n:number){const b=crypto.getRandomValues(new Uint8Array(n));return btoa(String.fromCharCode(...b)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');}
-  private async challenge(v:string){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return btoa(String.fromCharCode(...new Uint8Array(d))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');}
+  private starting = false;
+  get accessToken() { return sessionStorage.getItem(tokenKey); }
+  get expiresAt() { return Number(sessionStorage.getItem(expirationKey)) || null; }
+  get authenticated() {
+    const expiry = this.expiresAt;
+    return !!this.accessToken && (!expiry || expiry > Date.now());
+  }
+
+  async login(action?: string, returnTo?: string) {
+    if (this.starting) return;
+    this.starting = true;
+    try {
+      const verifier = this.random(48);
+      const challenge = await this.challenge(verifier);
+      const state = this.random(32);
+      sessionStorage.setItem(verifierKey,verifier);
+      sessionStorage.setItem(stateKey,state);
+      if (returnTo) sessionStorage.setItem(returnKey,returnTo);
+      else sessionStorage.removeItem(returnKey);
+      const params = new URLSearchParams({
+        state,client_id:clientId,redirect_uri:location.origin+'/auth/callback',
+        response_type:'code',scope:'openid profile email',code_challenge:challenge,code_challenge_method:'S256'
+      });
+      if (action) params.set('kc_action',action);
+      location.assign(issuer+'/protocol/openid-connect/auth?'+params);
+    } finally { this.starting = false; }
+  }
+
+  async callback(code: string, state: string | null): Promise<string | null> {
+    const expected = sessionStorage.getItem(stateKey);
+    const verifier = sessionStorage.getItem(verifierKey);
+    const returnTo = sessionStorage.getItem(returnKey);
+    for (const key of [verifierKey,stateKey,returnKey]) sessionStorage.removeItem(key);
+    if (!expected || state !== expected || !verifier) throw new Error('Session OIDC introuvable.');
+    this.clearSession();
+    const response = await fetch(issuer+'/protocol/openid-connect/token',{
+      method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:new URLSearchParams({
+        grant_type:'authorization_code',client_id:clientId,redirect_uri:location.origin+'/auth/callback',code,code_verifier:verifier
+      })
+    });
+    if (!response.ok) throw new Error('La connexion OIDC a échoué.');
+    const token = await response.json() as {access_token?:string;expires_in?:number};
+    if (!token.access_token) throw new Error('Réponse OIDC sans jeton d’accès.');
+    sessionStorage.setItem(tokenKey,token.access_token);
+    if (token.expires_in && token.expires_in > 0) {
+      sessionStorage.setItem(expirationKey,String(Date.now()+token.expires_in*1000));
+    }
+    return returnTo;
+  }
+
+  clearSession() {
+    for (const key of [tokenKey,expirationKey,'ard_refresh_token',verifierKey,stateKey,returnKey]) sessionStorage.removeItem(key);
+  }
+
+  logout() {
+    this.clearSession();
+    const params = new URLSearchParams({client_id:clientId,post_logout_redirect_uri:location.origin});
+    location.assign(issuer+'/protocol/openid-connect/logout?'+params);
+  }
+
+  private random(length: number) {
+    return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(length)))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+  }
+  private async challenge(verifier: string) {
+    const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier));
+    return btoa(String.fromCharCode(...new Uint8Array(digest))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+  }
 }

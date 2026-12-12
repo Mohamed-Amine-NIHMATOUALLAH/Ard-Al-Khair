@@ -5,9 +5,17 @@ import { navigation } from './navigation';
 import { DashboardLanguage, Language, languages } from './dashboard-language';
 import { Account } from './account';
 import { AccountPanel, accountActions } from './personal-account.component';
+import { AccessRole } from './access-service';
+import { SessionContext } from './session-context';
+import { navigationByRole } from './session-navigation';
+import { sharedHeaderIcons } from './role-workspace-layout';
+import { roleText } from './role-workspace-language';
+import { additionalPages } from './additional-pages';
 @Injectable({providedIn:'root'})
 export class LayoutState {
   readonly i18n = inject(DashboardLanguage);
+  readonly session = inject(SessionContext);
+  readonly agricultural = computed(() => this.session.activeRole() === 'AGRICULTEUR');
   readonly accountActions = accountActions;
   readonly panel = signal<AccountPanel | null>(null);
   openPanel(key: AccountPanel) { this.menu.set(null); this.panel.set(key); }
@@ -21,7 +29,16 @@ export class LayoutState {
     return url && url !== this.failedPhoto() ? url : this.fallbackAvatar;
   });
 
-  label(key: string | undefined) { return this.i18n.text(key); }
+  label(key: string | undefined) { return this.agricultural() ? this.i18n.text(key) : roleText(this.i18n,key); }
+  roleName(role: AccessRole) { return roleText(this.i18n,role); }
+
+  async chooseRole(role: AccessRole) {
+    if (!this.session.selectRole(role)) return;
+    this.dashboardGroup.set('');
+    this.closeMenus();
+    this.closeDrawer();
+    await this.router.navigateByUrl(this.session.dashboard());
+  }
 
   selectLanguage(code: Language) {
     this.i18n.select(code);
@@ -45,12 +62,15 @@ export class LayoutState {
       document.querySelector<HTMLElement>('.language-options [aria-checked="true"]')?.focus());
   }
 
-  readonly findPage = findPage;
+  readonly findPage = (slug: string) => findPage(slug) ?? additionalPages.find(page => page.slug === slug);
   readonly current = signal(findPage('tableau-de-bord'));
   readonly menu = signal<'profile' | 'alerts' | 'help' | 'language' | null>(null);
 
   readonly router = inject(Router);
-  readonly dashboardNav = navigation;
+  readonly dashboardNav = computed(() => {
+    const role = this.session.activeRole();
+    return role ? navigationByRole[role] : [];
+  });
   readonly noticeCount = 3;
   readonly dashboardGroup = signal('');
   readonly collapsed = signal(matchMedia('(min-width:768px) and (max-width:1023px)').matches);
@@ -60,10 +80,19 @@ export class LayoutState {
   readonly hint = signal<{label:string;top:number;left:number}|null>(null);
   readonly activeIcon = computed(() => {
     const slug=this.current()?.slug;
+    if (!this.agricultural()) {
+      return this.dashboardNav().find(item => item.children.includes(slug ?? '') || item.route === slug ||
+        (slug?.endsWith('/:id') && slug.startsWith(item.route+'/') && item.route.includes('/')))?.icon;
+    }
     if (['ferme','parcelle','parcelle-saine'].includes(slug??'')) return 'farm';
     return navigation.find(item=>item.route===slug)?.icon ?? navigation.find(item=>item.children.includes(slug??''))?.icon;
   });
-  readonly headerIcon = computed(() => 'assets/images/dashboard/'+(this.current()?.slug==='tableau-de-bord'?'header-home':'nav-'+this.activeIcon())+'.png');
+  readonly headerIcon = computed(() => {
+    const slug = this.current()?.slug ?? '';
+    const icon = this.activeIcon();
+    const asset = sharedHeaderIcons[slug] ?? (slug === this.session.dashboard().slice(1) ? 'header-home' : icon ? 'nav-'+icon : 'header-home');
+    return 'assets/images/dashboard/'+asset+'.png';
+  });
   closeDrawer() {
     if (!this.drawerOpen()) return;
     this.drawerOpen.set(false);
@@ -131,7 +160,6 @@ export class LayoutState {
   }
 
   constructor() {
-    if (sessionStorage.getItem('ard_access_token')) this.account.loadFromBackend();
     const mobile=matchMedia('(max-width:767px)'), tablet=matchMedia('(min-width:768px) and (max-width:1023px)');
     const resize=()=>{this.compact.set(mobile.matches);this.collapsed.set(tablet.matches);this.drawerOpen.set(false);this.hint.set(null);};
     mobile.addEventListener('change',resize);tablet.addEventListener('change',resize);
@@ -142,7 +170,7 @@ export class LayoutState {
         while(node.firstChild) node=node.firstChild;
         this.current.set(node.data['page']);
         this.closeDrawer();this.hint.set(null);this.panel.set(null);this.menu.set(null);
-        const group=navigation.find(item=>item.icon===this.activeIcon());
+        const group=this.dashboardNav().find(item=>item.icon===this.activeIcon());
         this.dashboardGroup.set(group?.children.length?group.icon:'');
 
       }
@@ -158,4 +186,5 @@ export class LayoutState {
   toggleMenu(menu: 'profile' | 'alerts' | 'help' | 'language'): void {
     this.menu.update(value => value === menu ? null : menu);
   }
+  closeMenus(): void { this.menu.set(null); }
 }

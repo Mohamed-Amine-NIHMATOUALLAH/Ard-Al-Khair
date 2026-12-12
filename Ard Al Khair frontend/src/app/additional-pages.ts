@@ -1,0 +1,38 @@
+import { Page } from './pages';
+
+export interface AdditionalPage extends Page { public?: boolean; status?: number; role?: 'CONSEILLER_AGRICOLE'|'ADMINISTRATEUR'; kind: string; }
+export const additionalPages: readonly AdditionalPage[] = [
+  {slug:'connexion',title:'Connexion',label:'Connexion',description:'Accédez à votre espace ARD AL KHAIR avec Keycloak',group:'public',public:true,kind:'auth'},
+  {slug:'inscription',title:'Inscription',label:'Inscription',description:'Créez votre compte via Keycloak',group:'public',public:true,kind:'auth'},
+  {slug:'mot-de-passe-oublie',title:'Mot de passe oublié',label:'Mot de passe oublié',description:'La récupération est gérée par Keycloak',group:'public',public:true,kind:'auth'},
+  {slug:'verification-email',title:'Vérification de l’email',label:'Vérification de l’email',description:'Vérifiez votre adresse via Keycloak',group:'public',public:true,kind:'auth'},
+  {slug:'profil',title:'Mon profil',label:'Mon profil',description:'Identité et informations professionnelles',group:'account',kind:'profile'},
+  {slug:'parametres',title:'Paramètres',label:'Paramètres',description:'Préférences générales et accessibilité',group:'account',kind:'settings'},
+  {slug:'personnalisation',title:'Personnalisation',label:'Personnalisation',description:'Préférences d’affichage de votre espace',group:'account',kind:'settings'},
+  {slug:'preferences-notifications',title:'Préférences de notifications',label:'Préférences de notifications',description:'Canaux et types de notifications',group:'account',kind:'notification-preferences'},
+  {slug:'securite',title:'Sécurité du compte',label:'Sécurité du compte',description:'Sessions et fonctions Keycloak',group:'account',kind:'security'},
+  {slug:'notifications',title:'Centre de notifications',label:'Notifications',description:'Alertes et événements de votre exploitation',group:'notifications',kind:'notifications'},
+  {slug:'conseiller',title:'Espace conseiller agricole',label:'Espace conseiller agricole',description:'Validation sanitaire et avis d’irrigation',group:'advisor',kind:'advisor',role:'CONSEILLER_AGRICOLE'},
+  {slug:'conseiller/analyses',title:'Analyses à valider',label:'Analyses à valider',description:'Validation experte des prédictions',group:'advisor',kind:'analyses',role:'CONSEILLER_AGRICOLE'},
+  {slug:'conseiller/analyses/:id',title:'Détail de l’analyse',label:'Détail de l’analyse',description:'Photo, modèle et avis expert',group:'advisor',kind:'analysis-detail',role:'CONSEILLER_AGRICOLE'},
+  {slug:'conseiller/irrigation',title:'Décisions d’irrigation',label:'Décisions d’irrigation',description:'Avis facultatifs sur les propositions',group:'advisor',kind:'irrigation-review',role:'CONSEILLER_AGRICOLE'},
+  {slug:'conseiller/irrigation/:id',title:'Détail de la décision',label:'Détail de la décision',description:'Données du sol, météo et décision proposée',group:'advisor',kind:'irrigation-detail',role:'CONSEILLER_AGRICOLE'},
+  {slug:'administration',title:'Administration',label:'Administration',description:'Vue d’ensemble des comptes et permissions',group:'admin',kind:'admin',role:'ADMINISTRATEUR'},
+  {slug:'administration/comptes',title:'Comptes utilisateurs',label:'Comptes utilisateurs',description:'Recherche et gestion des comptes',group:'admin',kind:'accounts',role:'ADMINISTRATEUR'},
+  {slug:'administration/comptes/:id',title:'Détail du compte',label:'Détail du compte',description:'Statut, rôle et sessions du compte',group:'admin',kind:'account-detail',role:'ADMINISTRATEUR'},
+  {slug:'administration/validations',title:'Validations de comptes',label:'Validations de comptes',description:'Comptes en attente de validation',group:'admin',kind:'account-validations',role:'ADMINISTRATEUR'},
+  {slug:'administration/roles',title:'Rôles et permissions',label:'Rôles et permissions',description:'Consultation des droits applicatifs',group:'admin',kind:'roles',role:'ADMINISTRATEUR'},
+  {slug:'rapports',title:'Rapports agricoles',label:'Rapports',description:'Synthèses par période, ferme et catégorie',group:'reports',kind:'reports'},
+  {slug:'historique-activites',title:'Historique des activités',label:'Historique des activités',description:'Événements métier de la session',group:'reports',kind:'activity-history'},
+  {slug:'tracabilite',title:'Traçabilité',label:'Traçabilité',description:'Traces et versions des résultats',group:'reports',kind:'traceability'},
+  {slug:'accueil',title:'ARD AL KHAIR',label:'Accueil',description:'Plateforme intelligente au service de l’agriculture',group:'public',public:true,kind:'landing'},
+  {slug:'a-propos',title:'À propos',label:'À propos',description:'Présentation de la plateforme',group:'public',public:true,kind:'public-info'},
+  {slug:'fonctionnalites',title:'Fonctionnalités',label:'Fonctionnalités',description:'Les parcours agricoles disponibles',group:'public',public:true,kind:'public-info'},
+  {slug:'contact',title:'Contact',label:'Contact',description:'Un contenu institutionnel à valider',group:'public',public:true,kind:'public-info'},
+  {slug:'aide',title:'Centre d’aide',label:'Aide',description:'Guides et assistance',group:'public',public:true,kind:'public-info'},
+  {slug:'faq',title:'FAQ',label:'FAQ',description:'Questions fréquentes',group:'public',public:true,kind:'public-info'},
+  {slug:'confidentialite',title:'Confidentialité',label:'Confidentialité',description:'Contenu juridique à valider',group:'public',public:true,kind:'legal'},
+  {slug:'conditions',title:'Conditions d’utilisation',label:'Conditions',description:'Contenu juridique à valider',group:'public',public:true,kind:'legal'},
+  {slug:'mentions-legales',title:'Mentions légales',label:'Mentions légales',description:'Contenu juridique à valider',group:'public',public:true,kind:'legal'},
+  ...([401,403,404,500,503] as const).map(status=>({slug:String(status),title:`Erreur ${status}`,label:`Erreur ${status}`,description:'État système',group:'system',public:true,status,kind:'system'} as AdditionalPage))
+];

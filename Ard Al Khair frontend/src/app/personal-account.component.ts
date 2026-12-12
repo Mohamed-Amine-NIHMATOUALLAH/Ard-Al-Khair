@@ -3,6 +3,7 @@ import { AccessService } from './access-service';
 import { OidcAuthService } from './oidc-auth.service';
 import { Account } from './account';
 import { DashboardLanguage, languages, Language } from './dashboard-language';
+import { SessionContext } from './session-context';
 
 export const accountActions = [
   {key: 'profile', label: 'Mon profil', icon: 'User'},
@@ -26,6 +27,7 @@ export class PersonalAccountComponent implements AfterViewInit {
   readonly account = inject(Account);
   readonly locale = inject(DashboardLanguage);
   readonly auth=inject(OidcAuthService);
+  readonly session=inject(SessionContext);
   readonly languages = languages;
   get title() { return this.locale.text(accountActions.find(a => a.key === this.panel())!.label); }
   private readonly access=inject(AccessService);

@@ -1,0 +1,75 @@
+:host { min-inline-size: 0; }
+
+.kpis .kpi { min-block-size: 135.375px; }
+@media (max-width:1300px) { .kpis .kpi { min-block-size: 127.375px; } }
+@media (max-width:700px) { .kpis .kpi { min-block-size: 159px; } }
+
+.workspace-heading,.workspace-toolbar,.workspace-actions,.workspace-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.workspace-heading h1 { margin: 0; line-height: 1.2; }
+.workspace-heading p { margin: 4px 0 0; color: #495e55; }
+.workspace-badge { color: #765211; background: #fff3da; padding: 4px 10px; border-radius: 8px; }
+.workspace-table { margin-block-start: 16px; }
+.workspace-table table { width: 100%; min-width: 510px; border-collapse: collapse; }
+.workspace-table th,.workspace-table td {
+  padding: 10px 12px;
+  text-align: start;
+  border-block-end: 1px solid #e4ebe7;
+}
+.workspace-table th { background: #f0f6f2; color: #143e34; font-weight: 700; }
+.workspace-table tbody tr:hover { background: #f7faf7; }
+.workspace-row { padding-block: 10px; border-block-end: 1px solid #e4ebe7; text-decoration: none; }
+.workspace-row small { display: block; color: #495e55; }
+.workspace-chip { display: inline-block; border-radius: 20px; padding: 3px 9px; color: #14552c; background: #e8f5ea; font-weight: 700; }
+.workspace-chip[data-state='EN_ATTENTE'],.workspace-chip[data-state='À examiner'],.workspace-chip[data-state='À valider'] { color: #775100; background: #fff3da; }
+.workspace-chip[data-state='BLOQUE'],.workspace-chip[data-state='Rejetée'] { color: #8c2529; background: #fcebea; }
+.workspace-action,.workspace-toolbar input,.workspace-form :is(textarea,input) {
+  border: 1px solid #cbd7cf;
+  min-block-size: var(--ak-button-height, 40px);
+  border-radius: var(--ak-button-radius, 8px);
+  padding: 8px 12px;
+  font: inherit;
+}
+.workspace-toolbar :is(input,select) { flex: 1 1 180px; min-inline-size: 0; margin: 0; }
+.workspace-toolbar select,.workspace-form select { min-block-size: var(--ak-button-height, 40px); margin: 0; }
+.workspace-action {
+  display: inline-flex;
+  align-items: center;
+  background: #f5f9f6;
+  color: #144e37;
+  text-decoration: none;
+  font-weight: 700;
+}
+.workspace-action:hover { background: #e7f2ea; }
+.workspace-action.primary { background: #176843; color: white; border-color: #176843; }
+.workspace-action.primary:hover { background: #125138; }
+.workspace-form { display: grid; gap: 14px; max-inline-size: 620px; margin-block-start: 20px; }
+.workspace-form label { display: grid; gap: 6px; font-weight: 700; }
+.workspace-form textarea { resize: vertical; }
+.workspace-form button { justify-self: start; }
+.workspace-message { padding: 12px; border-radius: 8px; background: #eef6ef; color: #16462e; }
+.workspace-error { color: #8c2529; }
+.workspace-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--ak-card-gap,24px); }
+.workspace-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.workspace-fields div { padding: 10px; background: #f4f8f5; border-radius: 8px; overflow-wrap: anywhere; }
+.workspace-fields dt { color: #495e55; }
+.workspace-fields dd { margin: 4px 0 0; font-weight: 700; }
+.workspace-chart { display: grid; gap: 12px; margin: 16px 0 0; }
+.workspace-chart li { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 2ch; align-items: center; gap: 8px; }
+.workspace-chart progress { width: 100%; accent-color: #29823c; }
+.workspace-links { justify-content: flex-start; margin-block-start: 12px; }
+.workspace-detail-top { margin-block-end: 14px; }
+.workspace-result-count { margin-block: 12px 0; color: #495e55; }
+.workspace-history { margin-block-start: 16px; padding: 12px; border: 1px solid #e4ebe7; border-radius: 8px; }
+.workspace-history summary { cursor: pointer; font-weight: 700; }
+.workspace-history article { padding-block-start: 10px; border-block-start: 1px solid #e4ebe7; margin-block-start: 10px; }
+.workspace-history article p { margin-block: 5px; overflow-wrap: anywhere; }
+@media(max-width:767px) {
+  .workspace-grid,.workspace-fields {grid-template-columns: minmax(0,1fr);}
+  .workspace-toolbar > * {flex: 1 1 100%;}
+}

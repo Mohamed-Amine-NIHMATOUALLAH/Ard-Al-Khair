@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { DashboardLanguage } from './dashboard-language';
 import { IconComponent } from './icon.component';
 import { pages, sections } from './pages';
+import { LayoutState } from './layout-state';
 
 function normalize(value: string) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase().trim();
@@ -30,9 +31,21 @@ export class DashboardSearchComponent {
   readonly links = viewChildren<ElementRef<HTMLAnchorElement>>('link');
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly router = inject(Router);
+  private readonly layout = inject(LayoutState);
   readonly results = computed(() => {
     const needle = normalize(this.query());
     if (!needle) return [];
+    if (!this.layout.agricultural()) {
+      const entries = new Map<string,{slug:string;title:string;category:string;icon:string}>();
+      for (const item of this.layout.dashboardNav()) {
+        const category = this.layout.label(item.title);
+        for (const slug of new Set([item.route,...item.children])) {
+          const title = this.layout.label(slug === item.route ? item.title : this.layout.findPage(slug)?.label);
+          entries.set(slug,{slug,title,category,icon:'Search'});
+        }
+      }
+      return [...entries.values()].filter(page => normalize(page.title).includes(needle));
+    }
     return pages.map(page => {
       const section = sections.find(group => group.id === page.group);
       return {slug: page.slug, title: this.locale.text(page.label), category: this.locale.text(section?.title), icon: section?.icon ?? 'Search'};
@@ -73,7 +86,7 @@ export class DashboardSearchComponent {
     if (event.key === 'Enter' && event.target === this.input().nativeElement && this.opened()) {
       event.preventDefault();
       this.clear();
-      void this.router.navigate(['/',results[0].slug]);
+      void this.router.navigateByUrl('/'+results[0].slug);
     }
     if (!['ArrowDown','ArrowUp'].includes(event.key)) return;
     event.preventDefault();

@@ -1,4 +1,4 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, effect, inject, ViewEncapsulation } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { HeaderComponent } from './header.component';
 import { SidebarComponent } from './sidebar.component';
@@ -6,7 +6,7 @@ import { LayoutState } from './layout-state';
 import { PersonalAccountComponent } from './personal-account.component';
 @Component({selector:'app-business-shell',standalone:true,imports:[RouterOutlet,SidebarComponent,HeaderComponent,PersonalAccountComponent],
   host:{'(document:pointerdown)':'ui.outside($event)','(document:focusin)':'ui.outside($event)','(document:keydown.escape)':'ui.escape($event)'},
-  templateUrl:'./business-shell.component.html'})
+  templateUrl:'./business-shell.component.html',styleUrl:'./role-shell-context.scss',encapsulation:ViewEncapsulation.None})
 export class BusinessShellComponent { readonly ui=inject(LayoutState);
   constructor() {
     effect(onCleanup => {

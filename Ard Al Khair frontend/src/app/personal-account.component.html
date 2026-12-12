@@ -18,7 +18,7 @@
           <label>{{locale.text('Téléphone')}}<input #phone type="tel" maxlength="32" [value]="person.profil.telephone||''"></label>
           <button [disabled]="account.loading()" type="submit">{{locale.text('Enregistrer')}}</button></form>
         }
-      }@else{<p class="note">{{locale.text('Données de démonstration.')}}</p><button (click)="auth.login()">{{locale.text('Se connecter')}}</button>}
+      }@else{<p class="note">{{locale.text('Données de démonstration.')}}</p>@if(!session.preview){<button (click)="auth.login()">{{locale.text('Se connecter')}}</button>}}
     }
     @case('settings'){
       <label class="field">{{locale.text('Langue préférée')}}
@@ -40,7 +40,7 @@
        }@else{
       <dl>@for(item of ['Modification du mot de passe','Gestion des sessions','Authentification à deux facteurs'];track item){<dt>{{locale.text(item)}}</dt><dd>{{locale.text('Disponible après intégration de l’authentification.')}}</dd>}</dl>}
     }
-    @case('logout'){@if(auth.authenticated){<button (click)="auth.logout()">{{locale.text('Se déconnecter')}}</button>}@else{<p>{{locale.text('Cette démonstration utilise un profil local. Aucune session authentifiée à fermer.')}}</p>}}
+    @case('logout'){@if(auth.authenticated||session.preview){<button (click)="auth.logout()">{{locale.text('Se déconnecter')}}</button>}@else{<p>{{locale.text('Cette démonstration utilise un profil local. Aucune session authentifiée à fermer.')}}</p>}}
   }
   <footer><button (click)="modal.close()">{{locale.text('Fermer')}}</button></footer>
 </dialog>

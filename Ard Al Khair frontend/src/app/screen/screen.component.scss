@@ -272,4 +272,8 @@ $green:#005d12;
   :host .page .panel-grid.composed > .panel { grid-area:auto !important; min-width:0; }
   :host .page .table-scroll { max-width:100%; overflow-x:auto; }
   :host .page .calendar-and-key { grid-template-columns:minmax(0,1fr); }
+  :host .page:is([data-page=mesures],[data-page=historique-meteo]) .filters .select > select {
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
 }
