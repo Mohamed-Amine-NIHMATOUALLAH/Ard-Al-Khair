@@ -8,3 +8,8 @@ header h2{font-size:21px}header small{font-size:13px}dl{margin:10px 0 0}.sources
 dt{font-size:14px;flex:1}dt app-icon,aside app-icon{color:#16742a;font-size:20px}dd{margin:0;max-width:49%;text-align:right;font-size:15px;font-weight:650}.warn{background:#fff1ae}
 aside{grid-area:note;background:#eff8ed;padding:18px;border:1px solid #c7e5c3;border-radius:9px}
 @media(max-width:1000px){.sources{grid-template-columns:1fr}.sources,aside{grid-area:auto}}
+
+@media (1001px <= width <= 1199px) {
+  .sources header { flex-wrap:wrap; }
+  .sources header > div { min-inline-size:0; overflow-wrap:anywhere; }
+}

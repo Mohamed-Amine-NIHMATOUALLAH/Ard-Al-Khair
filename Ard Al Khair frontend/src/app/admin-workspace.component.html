@@ -1,0 +1,142 @@
+<div class="dashboard" data-page="administration">
+  @if (page.kind === 'admin') {
+    <picture class="welcome-banner">
+      <source media="(max-width: 700px)" [srcset]="art+'welcome-banner-'+locale.selected()+'-mobile.webp'">
+      <img class="banner" [src]="art+'welcome-banner-'+locale.selected()+'.webp'" width="2692" height="288" [alt]="t('La plateforme intelligente au service de l’agriculture marocaine')">
+    </picture>
+  }
+  <div class="body-grid">
+    @if (page.kind === 'admin') {
+      <div class="kpis">
+        @for (k of kpis; track k.label) {
+          <a class="card kpi" [routerLink]="k.path">
+            <div class="kpi-icon"><img [src]="art+k.icon+'.png'" alt=""></div>
+            <div class="kpi-info"><strong dir="ltr">{{k.value}}</strong><span>{{t(k.label)}}</span></div>
+          </a>
+        }
+      </div>
+    }
+    <header class="workspace-heading">
+      <div><h1>{{t(page.title)}}</h1><p>{{t(page.description)}}</p></div>
+      <span class="workspace-badge">{{t('Données de démonstration')}}</span>
+    </header>
+    @if (page.kind === 'admin') {
+      <div class="workspace-grid">
+        <section class="card">
+          <h2><img [src]="art+'trend.png'" alt="">{{t('Répartition par statut')}}</h2>
+          <ul class="workspace-chart">
+            @for (state of statuses; track state) {
+              <li><span>{{t(state)}}</span><progress [value]="countState(state)" [max]="demo.accounts().length" [attr.aria-label]="t(state)"></progress><b>{{countState(state)}}</b></li>
+            }
+          </ul>
+        </section>
+        <section class="card">
+          <h2><img [src]="art+'nav-admin.png'" alt="">{{t('Répartition par rôle')}}</h2>
+          <ul class="workspace-chart">
+            @for (item of roles; track item.role) {
+              <li><span>{{t(item.role)}}</span><progress [value]="countRole(item.role)" [max]="demo.accounts().length" [attr.aria-label]="t(item.role)"></progress><b>{{countRole(item.role)}}</b></li>
+            }
+          </ul>
+        </section>
+        <section class="card">
+          <h2><img [src]="art+'calendar.png'" alt="">{{t('Comptes à valider')}}</h2>
+          @for (item of pending; track item.id) {
+            <a class="workspace-row" [routerLink]="['/administration/comptes',item.id]"><span>{{t(item.name)}}</span><b>{{t(item.role)}}</b></a>
+          } @empty { <p>{{t('Aucun résultat pour ces filtres.')}}</p> }
+        </section>
+        <section class="card">
+          <h2><img [src]="art+'nav-chart.png'" alt="">{{t('Actions rapides')}}</h2>
+          <div class="workspace-actions workspace-links">
+            <a class="workspace-action primary" routerLink="/administration/comptes">{{t('Consulter les comptes')}}</a>
+            <a class="workspace-action" routerLink="/administration/validations">{{t('Voir les validations')}}</a>
+            <a class="workspace-action" routerLink="/administration/roles">{{t('Rôles et permissions')}}</a>
+          </div>
+          <details class="workspace-history">
+            <summary>{{t('Historique des simulations')}}</summary>
+            @for (entry of demo.accountChanges().slice(0,5); track entry.sequence) {
+              <a class="workspace-row" [routerLink]="['/administration/comptes',entry.id]">
+                <b dir="ltr">{{entry.id}}</b><strong>{{t(entry.state)}}</strong><time [attr.datetime]="entry.date">{{date(entry.date)}}</time>
+              </a>
+            } @empty { <p>{{t('Aucune action simulée pour cette fiche.')}}</p> }
+          </details>
+        </section>
+      </div>
+    } @else if (page.kind === 'account-detail') {
+      <section class="card">
+        <a class="workspace-action workspace-detail-top" routerLink="/administration/comptes">{{t('Retour à la liste')}}</a>
+        @if (detail; as item) {
+          <h2><bdi>{{item.id}}</bdi> · {{t(item.name)}}</h2>
+          <dl class="workspace-fields">
+            <div><dt>{{t('Rôle')}}</dt><dd>{{t(item.role)}}</dd></div>
+            <div><dt>{{t('Statut')}}</dt><dd><span class="workspace-chip" [attr.data-state]="item.state">{{t(item.state)}}</span></dd></div>
+            <div><dt>{{t('Adresse électronique')}}</dt><dd>{{t('Non fournie dans ces données de démonstration')}}</dd></div>
+            <div><dt>{{t('Sessions')}}</dt><dd>{{t('Non fournies dans ces données de démonstration')}}</dd></div>
+          </dl>
+          <form class="workspace-form" (submit)="save($event,item,state.value,reason.value)">
+            <label>{{t('Simuler un changement de statut')}}
+              <select ardPicker #state>
+                @for (status of availableStatuses(item.state); track status) {<option [value]="status">{{t(status)}}</option>}
+              </select>
+            </label>
+            <label>{{t('Justification')}}
+              <textarea #reason rows="4" required maxlength="1000" [attr.aria-invalid]="invalid() || null" (input)="invalid.set(false)"></textarea>
+            </label>
+            @if (invalid()) { <p class="workspace-error" role="alert">{{t('Un motif est obligatoire.')}}</p> }
+            <button type="submit" class="workspace-action primary">{{t('Confirmer la simulation')}}</button>
+          </form>
+          @if (message()) { <p class="workspace-message" role="status">{{t(message())}}</p> }
+          <details class="workspace-history" [open]="history(item.id).length>0">
+            <summary>{{t('Historique des simulations')}}</summary>
+            @for (entry of history(item.id); track entry.sequence) {
+              <article><time [attr.datetime]="entry.date">{{date(entry.date)}}</time><p>{{t(entry.previous)}} → <strong>{{t(entry.state)}}</strong></p><p dir="auto">{{entry.reason}}</p></article>
+            } @empty { <p>{{t('Aucune action simulée pour cette fiche.')}}</p> }
+          </details>
+        } @else { <h2>{{t('Élément introuvable')}}</h2> }
+      </section>
+    } @else if (page.kind === 'roles') {
+      <section class="card">
+        <h2>{{t('Rôles et permissions')}}</h2>
+        <div class="table-scroll workspace-table" tabindex="0" role="region" [attr.aria-label]="t(page.title)">
+          <table>
+            <thead><tr><th scope="col">{{t('Rôle')}}</th><th scope="col">{{t('Périmètre')}}</th><th scope="col">{{t('Comptes utilisateurs')}}</th></tr></thead>
+            <tbody>
+              @for (item of roles; track item.role) {
+                <tr><td>{{t(item.role)}}</td><td>{{t(item.summary)}}</td><td>{{countRole(item.role)}}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="workspace-message">{{t('La gestion des droits est indisponible en démonstration.')}}</p>
+      </section>
+    } @else {
+      <section class="card">
+        <div class="workspace-toolbar">
+          <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="t('Rechercher un compte')" [attr.aria-label]="t('Rechercher un compte')">
+          @if (page.kind !== 'account-validations') {
+            <select ardPicker [attr.aria-label]="t('Filtrer le statut')" [value]="filter()" (change)="filter.set($any($event.target).value)">
+              <option value="">{{t('Tous les statuts')}}</option>
+              @for (state of statuses; track state) {<option [value]="state">{{t(state)}}</option>}
+            </select>
+          }
+          <select ardPicker [attr.aria-label]="t('Trier par')" [value]="sort()" (change)="sort.set($any($event.target).value)">
+            <option value="reference">{{t('Référence')}}</option><option value="name">{{t('Compte')}}</option><option value="status">{{t('Statut')}}</option>
+          </select>
+          <button type="button" class="workspace-action" (click)="query.set('');filter.set('');sort.set('reference')">{{t('Réinitialiser')}}</button>
+        </div>
+        <p class="workspace-result-count" role="status">{{t('Résultats affichés')}} <strong dir="ltr">{{visible.length}} / {{page.kind==='account-validations' ? pending.length : demo.accounts().length}}</strong></p>
+        <div class="table-scroll workspace-table" tabindex="0" role="region" [attr.aria-label]="t(page.title)">
+          <table>
+            <thead><tr><th scope="col">{{t('Référence')}}</th><th scope="col">{{t('Compte')}}</th><th scope="col">{{t('Rôle')}}</th><th scope="col">{{t('Statut')}}</th><th scope="col">{{t('Action')}}</th></tr></thead>
+            <tbody>
+              @for (item of visible; track item.id) {
+                <tr><td><bdi>{{item.id}}</bdi></td><td>{{t(item.name)}}</td><td>{{t(item.role)}}</td>
+                  <td><span class="workspace-chip" [attr.data-state]="item.state">{{t(item.state)}}</span></td>
+                  <td><a class="workspace-action" [routerLink]="['/administration/comptes',item.id]">{{t('Ouvrir')}}</a></td></tr>
+              } @empty { <tr><td colspan="5">{{t('Aucun résultat pour ces filtres.')}}</td></tr> }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  </div>
+</div>

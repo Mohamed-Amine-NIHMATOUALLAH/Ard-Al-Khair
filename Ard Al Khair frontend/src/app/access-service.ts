@@ -14,7 +14,8 @@ export interface AccessPage { comptes: AccessAccountRow[]; page: number; taille:
 export class AccessService {
   private readonly http = inject(HttpClient);
   private readonly base = '/api/v1/accounts';
-  me(): Observable<AccessProfile> { return this.http.get<AccessProfile>(`${this.base}/me`).pipe(this.errors()); }
+  sessionProfile(): Observable<AccessProfile> { return this.http.get<AccessProfile>(`${this.base}/me`); }
+  me(): Observable<AccessProfile> { return this.sessionProfile().pipe(this.errors()); }
   updateProfile(value: { nom?: string; prenom?: string; telephone?: string; version: number }): Observable<AccessProfile> { return this.http.patch<AccessProfile>(`${this.base}/me`, value).pipe(this.errors()); }
   register(): Observable<unknown> { return this.http.post(`${this.base}/register`, {}).pipe(this.errors()); }
   prepareEmailChange(): Observable<unknown> { return this.http.post(`${this.base}/me/email-change`, {}).pipe(this.errors()); }

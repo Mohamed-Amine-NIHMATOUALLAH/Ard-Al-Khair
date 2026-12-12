@@ -1,40 +1,59 @@
-import { Injectable, signal, inject } from '@angular/core';
-import { AccessProfile, AccessService } from './access-service';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { AccessService } from './access-service';
+import { SessionContext } from './session-context';
 
-export interface AccountProfile { name: string; roleLabel: string; photoUrl: string | null; email: string | null; phone: string | null; }
+export interface AccountProfile {
+  name: string;
+  roleLabel: string;
+  photoUrl: string | null;
+  email: string | null;
+  phone: string | null;
+}
 
-@Injectable({providedIn: 'root'})
+const labels = {AGRICULTEUR:'Agriculteur',CONSEILLER_AGRICOLE:'Conseiller agricole',ADMINISTRATEUR:'Administrateur'};
+
+@Injectable({providedIn:'root'})
 export class Account {
   private readonly access = inject(AccessService);
+  private readonly context = inject(SessionContext);
+  private readonly updating = signal(false);
+  private readonly updateError = signal('');
   readonly notifications = signal(this.readNotifications());
+  readonly loading = computed(() => this.context.session().status === 'loading' || this.updating());
+  readonly problem = computed(() => this.updateError() ||
+    (this.context.session().status === 'unavailable' ? 'Le profil distant est indisponible.' : ''));
+  readonly remote = computed(() => this.context.preview ? null : this.context.session().identity?.profile ?? null);
+  readonly profile = computed<AccountProfile>(() => {
+    const session = this.context.session();
+    const details = session.identity?.profile.profil;
+    return {
+      name:[details?.prenom,details?.nom].filter(Boolean).join(' ') || 'Utilisateur',
+      roleLabel:session.role ? labels[session.role] : '',
+      photoUrl:null,email:null,phone:details?.telephone ?? null
+    };
+  });
+
   private readNotifications() {
     try { return localStorage.getItem('ard-al-khair.notifications') === 'true'; }
     catch { return false; }
   }
   setNotifications(enabled: boolean) {
     this.notifications.set(enabled);
-    try { localStorage.setItem('ard-al-khair.notifications', String(enabled)); } catch { /* Session only. */ }
-  }
-  readonly profile = signal<AccountProfile>({name: 'Mohamed Amine', roleLabel: 'Agriculteur', photoUrl: null, email: null, phone: null});
-  readonly remote = signal<AccessProfile|null>(null);
-  readonly loading = signal(false);
-  readonly problem = signal('');
-  private receive(profile: AccessProfile) {
-    this.remote.set(profile);
-    this.profile.set({name:[profile.profil?.prenom,profile.profil?.nom].filter(Boolean).join(' ')||'Utilisateur',roleLabel:profile.role,phone:profile.profil?.telephone??null,email:null,photoUrl:null});
-    this.loading.set(false);
+    if (this.context.preview) return;
+    try { localStorage.setItem('ard-al-khair.notifications',String(enabled)); } catch { /* In memory. */ }
   }
   loadFromBackend() {
-    this.problem.set(''); this.loading.set(true); this.remote.set(null);
-    this.profile.set({name:'Utilisateur',roleLabel:'',photoUrl:null,phone:null,email:null});
-    this.access.me().subscribe({next:p=>this.receive(p),error:(e:Error)=>{this.problem.set(e.message);this.loading.set(false);}});
+    this.updateError.set('');
+    void this.context.verify(true);
   }
-  update(changes:{nom?:string;prenom?:string;telephone?:string}) {
-    const current=this.remote();
-    if(!current||this.loading()||!Object.keys(changes).length)return;
-    this.problem.set('');this.loading.set(true);
+  update(changes: {nom?:string;prenom?:string;telephone?:string}) {
+    const current = this.remote();
+    if (!current || this.loading() || !Object.values(changes).some(value => value !== undefined)) return;
+    this.updateError.set('');
+    this.updating.set(true);
     this.access.updateProfile({...changes,version:current.version}).subscribe({
-      next:p=>this.receive(p),error:(e:Error)=>{this.problem.set(e.message);this.loading.set(false);}
+      next:profile => {this.context.acceptProfileDetails(profile);this.updating.set(false);},
+      error:(error:Error) => {this.updateError.set(error.message);this.updating.set(false);}
     });
   }
 }

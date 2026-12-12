@@ -33,6 +33,13 @@
             "development": {
               "sourceMap": true,
               "optimization": false
+            },
+            "preview": {
+              "sourceMap": true,
+              "optimization": false,
+              "fileReplacements": [
+                { "replace": "src/app/runtime.ts", "with": "src/app/runtime.preview.ts" }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -40,8 +47,20 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "buildTarget": "ard-al-khair:build:development",
-            "proxyConfig": "proxy.conf.json"
+            "buildTarget": "ard-al-khair:build:development"
+          },
+          "defaultConfiguration": "development",
+          "configurations": {
+            "development": {
+              "proxyConfig": "proxy.conf.json"
+            },
+            "preview": {
+              "buildTarget": "ard-al-khair:build:preview",
+              "host": "127.0.0.1",
+              "port": 4200,
+              "hmr": false,
+              "liveReload": false
+            }
           }
         }
       }

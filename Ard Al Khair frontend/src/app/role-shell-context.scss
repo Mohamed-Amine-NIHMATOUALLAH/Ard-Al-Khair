@@ -1,0 +1,13 @@
+@media (min-width:1024px) {
+  html body app-root .shell.dashboard-shell.business-layout[data-role-context] {
+    .topbar .section-title { flex: 1 1 0; }
+    .topbar .section-title strong { white-space: normal; line-height: 1.05; }
+    .topbar .section-title small { max-inline-size: 100%; }
+    .topbar .dashboard-search { flex: 0 0 clamp(152px,calc(25vw - 80px),280px); }
+  }
+}
+@media (min-width:1024px) and (max-width:1399px) {
+  html body app-root .shell.dashboard-shell.business-layout[data-role-context] .topbar .section-title strong {
+    font-size: clamp(18px, 1.65vw, 23px);
+  }
+}

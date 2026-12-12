@@ -9,7 +9,7 @@
   <section class="popover search-results" id="dashboard-search-panel" aria-labelledby="dashboard-search-heading">
     <h2 id="dashboard-search-heading">{{locale.text('Résultats de recherche')}}</h2>
     @for(page of results();track page.slug){
-      <a #link [routerLink]="['/',page.slug]" (click)="type('')">
+      <a #link [routerLink]="'/'+page.slug" (click)="type('')">
         <app-icon [name]="page.icon" aria-hidden="true"/>
         <div><strong>{{page.title}}</strong><small>{{page.category}}</small></div>
         <app-icon class="search-chevron" name="Chevron" aria-hidden="true"/>

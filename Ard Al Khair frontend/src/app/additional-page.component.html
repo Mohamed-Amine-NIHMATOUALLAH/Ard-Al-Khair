@@ -1,0 +1,199 @@
+<section class="additional-page" [attr.data-page]="page.slug"><picture class="welcome-banner"><img [src]="language.selected()==='en'?'assets/images/dashboard/welcome-banner-en.webp':language.selected()==='ar'?'assets/images/dashboard/welcome-banner-ar.webp':'assets/images/dashboard/welcome-banner-fr.webp'" alt="ARD AL KHAIR — agriculture connectée"></picture>
+  @if(page.kind==='system'){
+    <div class="system-status" data-i18n-explicit>
+      <span class="code" dir="ltr">{{page.status}}</span>
+      <h1>{{tr(systemTitle)}}</h1>
+      <p>{{tr(systemDescription)}}</p>
+      @if(page.status===401 && !preview){<a routerLink="/connexion" class="button primary">{{tr('Connexion')}}</a>}
+      @else{<a [routerLink]="session.dashboard()" class="button primary">{{tr(session.activeRole()?'Retour au tableau de bord':'Retour à l’accueil')}}</a>}
+    </div>
+  }
+  @else if(page.kind==='landing'){<div class="landing premium-hero"><div class="landing-copy"><p class="eyebrow">{{tr('ARD AL KHAIR · AGRICULTURE CONNECTÉE')}}</p><h1>Une plateforme intelligente pour une agriculture durable</h1><p>Suivez vos exploitations, analysez vos parcelles, optimisez l’irrigation et détectez les maladies des cultures.</p><div class="actions"><a routerLink="/connexion" class="button primary">Accéder à mon espace <span aria-hidden="true">→</span></a><a routerLink="/fonctionnalites" class="button">Découvrir les fonctionnalités</a></div><p class="landing-note">Les résultats et recommandations restent soumis à la disponibilité des données et à la validation experte.</p></div><div class="landing-image"><img src="assets/images/banniere-accueil.png" alt="Paysage agricole marocain"></div></div><div class="landing-sections premium-sections"><section class="domain-strip"><a routerLink="/exploitations"><span class="feature-icon">⌖</span><b>Exploitations<br>et parcelles</b></a><a routerLink="/capteurs"><span class="feature-icon">◉</span><b>Capteurs<br>et données</b></a><a routerLink="/irrigation"><span class="feature-icon">◌</span><b>Irrigation<br>intelligente</b></a><a routerLink="/diagnostics"><span class="feature-icon">✦</span><b>Diagnostic<br>des maladies</b></a><a routerLink="/meteo"><span class="feature-icon">☼</span><b>Météo<br>et prévisions</b></a><a routerLink="/rapports"><span class="feature-icon">▥</span><b>Rapports<br>et analyses</b></a></section><section class="intro-section premium-intro"><div><p class="eyebrow">DÉCOUVREZ ARD AL KHAIR EN ACTION</p><h2>Une vue claire et unifiée de vos exploitations</h2><p>Une expérience conçue pour relier les observations du terrain aux décisions quotidiennes.</p><a class="video-link" href="/accueil#demonstration" (click)="focusSection($event,'demonstration')" aria-label="Voir la présentation">▶ <span>Voir la présentation (démonstration)</span></a></div><div class="demo-frame"><img src="assets/images/public-demo/dashboard-desktop.png" alt="Capture réelle du tableau de bord ARD AL KHAIR"></div></section><section id="demonstration" tabindex="-1" class="demo-showcase"><div class="demo-copy"><p class="eyebrow">UNE PLATEFORME CONCRÈTE</p><h2>Des outils adaptés à chaque décision agricole</h2><p>Les captures présentées sont issues de l’application réelle et illustrent le parcours de démonstration.</p></div><div class="device-pair"><img src="assets/images/public-demo/dashboard-desktop.png" alt="Dashboard réel"><img src="assets/images/public-demo/exploitations-desktop.png" alt="Mes exploitations réel"></div></section><section class="landing-grid premium-grid"><article><span class="feature-icon">⌂</span><h3>Exploitations et parcelles</h3><p>Retrouvez vos fermes, cultures et cartes virtuelles dans un même parcours.</p><a routerLink="/exploitations">Voir les exploitations</a></article><article><span class="feature-icon">◌</span><h3>Capteurs et sol</h3><p>Consultez les mesures disponibles avant toute interprétation.</p><a routerLink="/capteurs">Découvrir les capteurs</a></article><article><span class="feature-icon">◒</span><h3>Irrigation et météo</h3><p>Préparez vos interventions à partir des indicateurs accessibles.</p><a routerLink="/irrigation">Voir l’irrigation</a></article><article><span class="feature-icon">✦</span><h3>Diagnostic et rapports</h3><p>Les analyses restent des hypothèses jusqu’à validation experte.</p><a routerLink="/diagnostics">Voir les diagnostics</a></article></section><section class="actors-section"><p class="eyebrow">DES SOLUTIONS ADAPTÉES À CHAQUE ACTEUR</p><div class="actors-grid"><article><span class="feature-icon">♧</span><div><h3>Agriculteur</h3><p>Gérez vos exploitations, parcelles et interventions.</p></div></article><article><span class="feature-icon">♙</span><div><h3>Conseiller agricole</h3><p>Analysez, validez les diagnostics et appuyez les décisions.</p></div></article><article><span class="feature-icon">⚙</span><div><h3>Administrateur</h3><p>Gérez les utilisateurs, rôles et règles de la plateforme.</p></div></article></div></section><section class="landing-cta"><h2>Prêt à retrouver votre espace agricole ?</h2><p>Connectez-vous pour accéder à vos exploitations et à vos parcours de démonstration.</p><a routerLink="/inscription" class="button primary">{{tr('Créer un compte')}}</a></section></div>}
+  @else {
+    <header class="page-heading"><div><h1>{{tr(page.title)}}</h1><p>{{tr(page.description)}}</p></div><span class="badge" [class.demo-badge]="demo">{{demo?'Données de démonstration':'Connecté'}}</span></header>
+    @if(page.kind==='auth'){
+      <div class="auth-card">
+        <h2>{{tr('Authentification Keycloak')}}</h2>
+        <p>{{tr('La connexion, l’inscription et la récupération de compte sont hébergées par Keycloak. Aucun mot de passe n’est géré par Angular.')}}</p>
+        @if(preview) {
+          <p class="notice">{{tr('Utilisez le sélecteur de contexte fictif pour la recette locale.')}}</p>
+          @if(session.activeRole()){<a class="button primary" [routerLink]="session.dashboard()">{{tr('Retour au tableau de bord')}}</a>}
+        } @else {
+          @if(page.slug==='inscription'){<p>{{tr('Choisissez Inscription sur la page Keycloak si le service l’autorise.')}}</p>}
+          @if(page.slug==='mot-de-passe-oublie'){<p>{{tr('Choisissez Mot de passe oublié sur la page Keycloak.')}}</p>}
+          @if(page.slug==='verification-email'){<p>{{tr('Utilisez le lien de vérification envoyé par Keycloak à votre adresse électronique.')}}</p>}
+          <button class="button primary" (click)="login()">{{tr(page.slug==='connexion'?'Ouvrir la connexion':'Continuer avec Keycloak')}}</button>
+        }
+      </div>
+    }
+    @else if (page.kind==='profile') {
+      <section class="panel form-grid" data-i18n-explicit>
+        <h2>{{tr('Informations personnelles')}}</h2>
+        @if (account.loading()) { <p role="status">{{tr('Chargement…')}}</p> }
+        @else if (account.problem()) { <p role="alert">{{tr('Le profil distant est indisponible.')}}</p> }
+        @else if (account.remote() || preview) {
+          <label>{{tr('Nom complet')}}<input [value]="account.profile().name" readonly></label>
+          <label>{{tr('Rôle')}}<input [value]="roleLabel()" readonly></label>
+          <label>{{tr('Téléphone')}}<input type="tel" dir="ltr" [value]="account.profile().phone || ''" readonly></label>
+          <button class="button" type="button" (click)="editProfile()">{{tr('Ouvrir le dialogue du profil')}}</button>
+        } @else {
+          <p>{{tr('Connectez-vous pour consulter votre profil.')}}</p><a routerLink="/connexion">{{tr('Connexion')}}</a>
+        }
+      </section>
+    }
+    @else if (page.kind==='settings'||page.kind==='notification-preferences') {
+      <form class="panel form-grid" data-i18n-explicit (submit)="savePreferences($event,locale.value,zone.value,inApp.checked)">
+        <h2>{{tr('Préférences sur cet appareil')}}</h2>
+        <label>{{tr('Langue')}}
+          <select ardPicker #locale [value]="language.selected()">
+            <option value="fr" lang="fr">Français</option>
+            <option value="en" lang="en">English</option>
+            <option value="ar" lang="ar">العربية</option>
+          </select>
+        </label>
+        <label>{{tr('Fuseau des notifications')}}
+          <select ardPicker #zone [value]="notificationZone()"><option value="Africa/Casablanca">Africa/Casablanca</option><option value="UTC">UTC</option></select>
+        </label>
+        <label class="check"><input #inApp type="checkbox" [checked]="account.notifications()">{{tr('Notifications dans l’application')}}</label>
+        <p class="hint">{{tr('Les canaux externes nécessitent un service configuré.')}}</p>
+        <button type="submit" class="button primary">{{tr('Enregistrer')}}</button>
+      </form>
+    }
+    @else if(page.kind==='security'){
+      <div class="panel" data-i18n-explicit>
+        <h2>{{tr('Sécurité Keycloak')}}</h2>
+        <p>{{tr('La modification du mot de passe, le MFA et les identités associées doivent être exécutés par Keycloak.')}}</p>
+        @if (preview) { <p class="notice">{{tr('Les opérations de sécurité sont indisponibles en prévisualisation.')}}</p> }
+        @else {
+          <div class="actions">
+            <button class="button" (click)="login('UPDATE_PASSWORD')">{{tr('Gérer le mot de passe')}}</button>
+            <button class="button" (click)="login('UPDATE_PROFILE')">{{tr('Vérifier le compte')}}</button>
+          </div>
+        }
+      </div>
+    }
+    @else if (page.kind==='notifications') {
+      <section class="panel" data-i18n-explicit>
+        @if (!preview && !auth.authenticated) {
+          <p>{{tr('Connectez-vous pour consulter vos notifications.')}}</p><a class="button" routerLink="/connexion">{{tr('Connexion')}}</a>
+        } @else {
+          <div class="toolbar notification-tools">
+            <label>{{tr('État de lecture')}}
+              <select ardPicker [value]="unread()?'unread':'all'" [disabled]="loading()||busy()" (change)="filterNotifications($any($event.target).value==='unread')">
+                <option value="all">{{tr('Tous')}}</option><option value="unread">{{tr('Non lues')}}</option>
+              </select>
+            </label>
+            <button type="button" class="button" [disabled]="loading()||busy()||!visibleNotifications.length" (click)="confirm.showModal()">{{tr('Tout marquer comme lu')}}</button>
+          </div>
+          <dialog #confirm [attr.aria-label]="tr('Confirmer la lecture')" class="notification-dialog">
+            <h2>{{tr('Tout marquer comme lu')}}</h2>
+            <p>{{tr(preview?'La simulation agit uniquement sur les notifications fictives.':'Cette action marque toutes vos notifications non lues comme lues.')}}</p>
+            <div class="actions">
+              <button type="button" class="button" autofocus (click)="confirm.close()">{{tr('Annuler')}}</button>
+              <button type="button" class="button primary" (click)="confirm.close();markAll()">{{tr('Confirmer la lecture')}}</button>
+            </div>
+          </dialog>
+          @if (error()) {
+            <p class="notice" role="alert">{{tr(error())}}</p>
+            <button class="button" type="button" (click)="loadNotifications()">{{tr('Réessayer')}}</button>
+          }
+          @if (loading()) { <p role="status">{{tr('Chargement…')}}</p> }
+          @else {
+            <div class="notification-list">
+              @for(item of visibleNotifications; track item.id) {
+                <article [class.unread]="item.status==='NON_LUE'">
+                  <strong>{{notificationText(item.title, 'Notification')}}</strong>
+                  <p>{{notificationText(item.message, 'Consultez les informations de cette notification.')}}</p>
+                  <small>{{tr(item.type)}} · <time [attr.datetime]="item.date">{{formatDate(item.date)}}</time>@if(item.reference){ · <bdi>{{item.reference}}</bdi>}</small>
+                  @if(item.status==='NON_LUE'){
+                    <p><button class="button" type="button" [disabled]="busy()" (click)="markRead(item)">{{tr('Marquer comme lu')}}</button></p>
+                  }
+                </article>
+              } @empty {
+                @if (!error()) { <p class="empty" role="status">{{tr(unread()?'Aucune notification non lue.':'Aucune notification.') }}</p> }
+              }
+            </div>
+          }
+          @if(!preview && !loading() && total() > notifications.pageSize) {
+            <nav class="actions" [attr.aria-label]="tr('Pagination')">
+              <button class="button" type="button" [disabled]="pageIndex()===0||busy()" (click)="loadNotifications(pageIndex()-1)">{{tr('Page précédente')}}</button>
+              <span>{{pageIndex()+1}}</span>
+              <button class="button" type="button" [disabled]="(pageIndex()+1)*notifications.pageSize>=total()||busy()" (click)="loadNotifications(pageIndex()+1)">{{tr('Page suivante')}}</button>
+            </nav>
+          }
+        }
+      </section>
+    }
+    @else if(page.slug==='fonctionnalites'){<div class="public-content"><p class="lead">Un espace unique pour suivre vos exploitations, comprendre vos parcelles et planifier vos interventions.</p><div class="feature-grid"><article><h2>Exploitations et parcelles</h2><p>Retrouvez vos fermes, leurs cultures et les cartes virtuelles de chaque parcelle.</p><a routerLink="/exploitations">Voir les exploitations</a></article><article><h2>Capteurs et météo</h2><p>Consultez les mesures disponibles et les indicateurs météo associés à vos décisions.</p><a routerLink="/capteurs">Découvrir les capteurs</a></article><article><h2>Irrigation intelligente</h2><p>Analysez les besoins en eau et préparez vos interventions avec les données disponibles.</p><a routerLink="/irrigation">Voir l’irrigation</a></article><article><h2>Diagnostic agricole</h2><p>Les résultats d’analyse sont présentés comme des hypothèses jusqu’à validation experte.</p><a routerLink="/diagnostics">Voir les diagnostics</a></article></div></div>}
+    @else if(page.slug==='a-propos'){<div class="public-content prose"><h2>Une plateforme pensée pour le terrain</h2><p>ARD AL KHAIR rassemble les informations utiles au suivi quotidien des exploitations agricoles : parcelles, cultures, capteurs, météo, irrigation et analyses.</p><h2>Notre approche</h2><p>Les interfaces privilégient une lecture claire des données disponibles, la traçabilité des actions et une distinction explicite entre données réelles, données de démonstration et résultats à valider.</p><div class="notice">Les informations institutionnelles, chiffres, partenariats et certifications doivent être validés avant publication.</div></div>}
+    @else if (page.slug==='contact') {
+      <div class="public-content contact-grid" data-i18n-explicit>
+        <div><h2>{{tr('Parlons de votre exploitation')}}</h2><p>{{tr('Utilisez ce formulaire pour préparer votre demande. Aucun message n’est envoyé tant qu’un service de contact n’est pas connecté.')}}</p></div>
+        <form class="panel form-grid" (submit)="prepareContact($event,subject.value,message.value)">
+          <label>{{tr('Sujet')}}<input #subject required maxlength="120" [placeholder]="tr('Objet de la demande')"></label>
+          <label>{{tr('Message')}}<textarea #message required rows="5" maxlength="3000" [placeholder]="tr('Votre message')"></textarea></label>
+          <button class="button primary" type="submit">{{tr('Préparer le message')}}</button>
+          @if(draft(); as value) {
+            <section class="contact-draft"><h3>{{tr('Brouillon')}}</h3><strong dir="auto">{{value.subject}}</strong><p dir="auto">{{value.message}}</p></section>
+          }
+        </form>
+      </div>
+    }
+    @else if (page.slug==='aide') {
+      <div class="public-content help-layout" data-i18n-explicit>
+        <aside class="help-categories">
+          <strong>{{tr('Guides')}}</strong>
+          @for (entry of visibleHelp; track entry.id) {
+            <a [attr.href]="'/aide#'+entry.id" (click)="focusSection($event,entry.id)">{{tr(entry.label)}}</a>
+          }
+          <a routerLink="/faq">{{tr('Questions fréquentes')}}</a>
+        </aside>
+        <div class="help-main">
+          <label class="search-field">{{tr('Rechercher dans les guides')}}
+            <input type="search" [value]="helpQuery()" (input)="helpQuery.set($any($event.target).value)">
+          </label>
+          @for(entry of visibleHelp; track entry.id) {
+            <section [id]="entry.id" tabindex="-1"><h2>{{tr(entry.title)}}</h2><p>{{tr(entry.text)}}</p></section>
+          } @empty { <p class="empty" role="status">{{tr('Aucun guide ne correspond à cette recherche.')}}</p> }
+          <a class="button" routerLink="/contact">{{tr('Contacter l’assistance')}}</a>
+        </div>
+      </div>
+    }
+    @else if(page.slug==='faq'){
+      <div class="public-content faq-list" data-i18n-explicit>
+        <label class="search-field">{{tr('Rechercher une question')}}
+          <input type="search" [placeholder]="tr('Rechercher une question')" [value]="faqQuery()" (input)="faqQuery.set($any($event.target).value)">
+        </label>
+        @for(entry of visibleFaq; track entry.question) {
+          <details [open]="$first && !faqQuery()">
+            <summary>{{tr(entry.question)}}</summary>
+            <p>{{tr(entry.answer)}}</p>
+            @if(entry.links) {
+              <div class="actions"><a routerLink="/aide">{{tr('Centre d’aide')}}</a><a routerLink="/contact">{{tr('Contact')}}</a></div>
+            }
+          </details>
+        } @empty {
+          <p class="empty" role="status">{{tr('Aucune question ne correspond à cette recherche.')}}</p>
+        }
+      </div>
+    }
+    @else if(page.kind==='legal'){<div class="public-content prose legal"><nav><strong>Sommaire</strong><a href="#objet">Objet</a><a href="#donnees">Données</a><a href="#contact">Contact</a></nav><div><h2 id="objet">Objet</h2><p>Cette page présente la structure d’information {{page.title.toLowerCase()}} de la plateforme.</p><h2 id="donnees">Données et démonstration</h2><p>Les contenus affichés dans cette version peuvent contenir des éléments de démonstration. Aucune donnée juridique officielle n’est publiée sans validation humaine.</p><h2 id="contact">Validation</h2><div class="notice">Texte officiel à compléter et valider avant mise en production.</div></div></div>}
+    @else if (page.kind==='reports'||page.kind==='activity-history'||page.kind==='traceability') {
+      <section class="panel" data-i18n-explicit>
+        <h2>{{tr('Données métier indisponibles')}}</h2>
+        <p>{{tr('La consultation et les exports nécessitent une source de données autorisée.')}}</p>
+        <nav class="actions" [attr.aria-label]="tr('Rapports et suivi')">
+          @for(link of reportLinks; track link.path){
+            @if(page.slug!==link.path){<a class="button" [routerLink]="['/',link.path]">{{tr(link.label)}}</a>}
+          }
+        </nav>
+      </section>
+    }
+    @if(status()){<p data-i18n-explicit class="status" role="status">{{tr(status())}}</p>}
+    @if(['account','notifications','reports'].includes(page.group) && session.activeRole()){
+      <div class="actions" data-i18n-explicit>
+        <a [routerLink]="session.dashboard()" class="button">{{tr('Retour au tableau de bord')}}</a>
+      </div>
+    }
+  }
+</section>
