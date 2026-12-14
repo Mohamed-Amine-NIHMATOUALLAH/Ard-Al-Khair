@@ -1,8 +1,13 @@
 {
   "realm": "ard-al-khair",
+  "displayName": "ARD AL KHAIR",
+  "loginTheme": "ard-al-khair",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["fr", "en", "ar"],
+  "defaultLocale": "fr",
   "enabled": true,
   "registrationAllowed": true,
-  "verifyEmail": true,
+  "verifyEmail": false,
   "resetPasswordAllowed": true,
   "smtpServer": {
     "host": "mailpit",
@@ -14,7 +19,15 @@
   },
   "duplicateEmailsAllowed": false,
   "defaultSignatureAlgorithm": "RS256",
-  "accessTokenLifespan": 300,
+  "accessTokenLifespan": 3600,
+  "accessTokenLifespanForImplicitFlow": 3600,
+  "ssoSessionIdleTimeout": 7200,
+  "ssoSessionMaxLifespan": 36000,
+  "offlineSessionIdleTimeout": 2592000,
+  "offlineSessionMaxLifespan": 5184000,
+  "accessCodeLifespan": 60,
+  "accessCodeLifespanUserAction": 300,
+  "accessCodeLifespanLogin": 1800,
   "roles": {
     "realm": [
       {
@@ -28,6 +41,9 @@
       }
     ]
   },
+  "scopeMappings": [
+    {"client": "ard-frontend", "roles": ["AGRICULTEUR", "CONSEILLER_AGRICOLE", "ADMINISTRATEUR"]}
+  ],
   "clients": [
     {
       "clientId": "ard-frontend",
@@ -48,6 +64,16 @@
       },
       "protocolMappers": [
         {
+          "name": "notification-service-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "ard-notification-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
           "name": "access-service-audience",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-audience-mapper",
@@ -62,7 +88,7 @@
           "protocol": "openid-connect",
           "protocolMapper": "oidc-audience-mapper",
           "config": {
-            "included.client.audience": "ard-parcel-service",
+            "included.custom.audience": "ard-parcel-service",
             "access.token.claim": "true",
             "id.token.claim": "false"
           }
@@ -82,7 +108,7 @@
           "protocol": "openid-connect",
           "protocolMapper": "oidc-audience-mapper",
           "config": {
-            "included.client.audience": "ard-irrigation-service",
+            "included.custom.audience": "ard-irrigation-service",
             "access.token.claim": "true",
             "id.token.claim": "false"
           }
