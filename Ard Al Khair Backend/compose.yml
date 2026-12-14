@@ -87,7 +87,7 @@ services:
     networks: [backend]
 
   access-service:
-    profiles: [access]
+    profiles: [access, cloud]
     build:
       context: .
       dockerfile: services/access-service/Dockerfile
@@ -215,7 +215,7 @@ services:
       SPRING_APPLICATION_NAME: discovery-server
       SPRING_PROFILES_ACTIVE: docker
       SPRING_CLOUD_CONFIG_ENABLED: "true"
-      SPRING_CONFIG_IMPORT: configserver:http://config-server:8888
+      SPRING_CONFIG_IMPORT: configserver:http://config-server:8888/internal-config
       CONFIG_SERVER_USERNAME: ${CONFIG_SERVER_USERNAME:-config-client}
       CONFIG_SERVER_PASSWORD: ${CONFIG_SERVER_PASSWORD:-}
       SPRING_CLOUD_CONFIG_USERNAME: ${CONFIG_SERVER_USERNAME:-config-client}
@@ -242,12 +242,13 @@ services:
       SPRING_APPLICATION_NAME: api-gateway
       SPRING_PROFILES_ACTIVE: docker
       SPRING_CLOUD_CONFIG_ENABLED: "true"
-      SPRING_CONFIG_IMPORT: configserver:http://config-server:8888
+      SPRING_CONFIG_IMPORT: configserver:http://config-server:8888/internal-config
       SPRING_CLOUD_CONFIG_USERNAME: ${CONFIG_SERVER_USERNAME:-config-client}
       SPRING_CLOUD_CONFIG_PASSWORD: ${CONFIG_SERVER_PASSWORD:-}
       EUREKA_URL: http://${EUREKA_USERNAME:-discovery-client}:${EUREKA_PASSWORD:-}@discovery-server:8761/eureka/
       KEYCLOAK_ISSUER_URI: http://localhost:9090/realms/ard-al-khair
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
+      GATEWAY_IRRIGATION_URI: http://irrigation-service:8084
       GATEWAY_CORS_ALLOWED_ORIGINS: ${GATEWAY_CORS_ALLOWED_ORIGINS:-http://localhost:4200}
     ports:
       - "127.0.0.1:8080:8080"
@@ -264,6 +265,7 @@ services:
     networks: [backend]
 
   irrigation-engine:
+    profiles: [irrigation]
     build:
       context: ../Ard Al Khair AI/irrigation-engine
       dockerfile: Dockerfile

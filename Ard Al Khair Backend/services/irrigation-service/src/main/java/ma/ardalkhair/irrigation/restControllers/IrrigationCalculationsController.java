@@ -7,6 +7,7 @@ import ma.ardalkhair.irrigation.dtos.CalculationAcceptedResponse;
 import ma.ardalkhair.irrigation.dtos.CalculationStatusResponse;
 import ma.ardalkhair.irrigation.dtos.CreateCalculationRequest;
 import ma.ardalkhair.irrigation.dtos.IrrigationDashboardResponse;
+import ma.ardalkhair.irrigation.enums.CalculationOperation;
 import ma.ardalkhair.irrigation.services.CalculationSubmissionService;
 import ma.ardalkhair.irrigation.services.IrrigationQueryService;
 import org.springdoc.core.annotations.ParameterObject;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -65,7 +67,8 @@ public class IrrigationCalculationsController {
     public Page<CalculationStatusResponse> recommendations(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID parcelId,
+            @RequestParam(required = false) CalculationOperation operation,
             @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
-        return queries.history(parcelId, jwt, pageable);
+        return queries.history(parcelId, jwt, pageable, operation);
     }
 }

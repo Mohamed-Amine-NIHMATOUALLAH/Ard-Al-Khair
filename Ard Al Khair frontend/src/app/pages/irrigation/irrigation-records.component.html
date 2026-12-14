@@ -1,0 +1,103 @@
+@if (mode() === 'recalculation') {
+  <section class="card">
+    <h2>Recalcul automatique</h2>
+    @if (settingsError()) { <p role="alert">{{ settingsError() }}</p> }
+    @if (settings(); as current) {
+      <form (submit)="$event.preventDefault(); saveSettings(enabled.checked, interval.value)">
+        <label><input #enabled type="checkbox" [checked]="current.enabled"> Activer le recalcul automatique</label>
+        <label for="irrigation-interval">Fréquence</label>
+        <select id="irrigation-interval" #interval [value]="current.intervalHours">
+          <option value="6">Toutes les 6 h</option><option value="12">Toutes les 12 h</option><option value="24">Toutes les 24 h</option>
+        </select>
+        <button type="submit" [disabled]="saving()">Enregistrer</button>
+      </form>
+      @if (current.nextDueAt) { <p>Prochaine échéance · {{ current.nextDueAt | date:'dd/MM/yyyy HH:mm' }}</p> }
+      <p>Le service vérifie la disponibilité des données qualifiées à chaque échéance.</p>
+    }
+  </section>
+}
+<section class="card">
+  @switch (section()) {
+    @case ('recalculation') { <h2>Tentatives de recalcul</h2> }
+    @case ('plans') { <h2>Programmes d’irrigation</h2> }
+    @case ('executions') { <h2>Exécutions enregistrées</h2> }
+  }
+  @if (mode() === 'history') {
+    <div class="pagination">
+      <button type="button" [attr.aria-pressed]="section() === 'plans'" (click)="choose('plans')">Programmes</button>
+      <button type="button" [attr.aria-pressed]="section() === 'executions'" (click)="choose('executions')">Exécutions</button>
+    </div>
+  }
+  @if (mode() === 'planning' && calculation(); as row) {
+    @if (row.scientificOutcome !== 'ABSTAINED' && row.result?.planning_proposal?.constraints_satisfied && row.result?.planning_proposal?.possible_time_window; as window) {
+      <p>Créneau proposé · {{ window.start_at | date:'dd/MM/yyyy HH:mm' }} – {{ window.end_at | date:'dd/MM/yyyy HH:mm' }}</p>
+      <form (submit)="$event.preventDefault(); createPlan(previous.value || undefined)">
+        <label for="revises-plan">Programme à réviser</label>
+        <select id="revises-plan" #previous>
+          <option value="">Nouveau programme</option>
+          @for (plan of plans(); track plan.id) {
+            @if (plan.status === 'CONFIRMED') {
+              <option [value]="plan.id">{{ (plan.scheduledStart || plan.createdAt) | date:'dd/MM/yyyy HH:mm' }}</option>
+            }
+          }
+        </select>
+        <button type="submit" [disabled]="saving() || savedCalculation() === row.taskId">Enregistrer la proposition</button>
+      </form>
+    }
+  }
+  @if (mutationError()) { <p role="alert">{{ mutationError() }}</p> }
+  @if (loading()) { <p role="status">Chargement…</p> }
+  @else if (listError()) {
+    <p role="alert">{{ listError() }}</p>
+    <button type="button" (click)="load()">Réessayer</button>
+  } @else {
+    @switch (section()) {
+      @case ('plans') {
+        <ul>
+          @for (plan of plans(); track plan.id) {
+            <li>
+              <strong>{{ planStatus(plan.status) }}</strong> · {{ (plan.scheduledStart || plan.createdAt) | date:'dd/MM/yyyy HH:mm' }}
+              @if (plan.scientificProposal.water_volume_m3 != null) { · {{ plan.scientificProposal.water_volume_m3 | number:'1.0-2' }} m³ }
+              @if (plan.scientificProposal.duration_minutes != null) { · {{ plan.scientificProposal.duration_minutes | number:'1.0-2' }} min }
+              @if (plan.decisionReason) { <p>{{ plan.decisionReason }}</p> }
+              @if (mode() === 'planning' && plan.status === 'PROPOSED') {
+                <button type="button" (click)="pendingDecision.set({plan, action:'confirm'})">Confirmer</button>
+                <button type="button" (click)="pendingDecision.set({plan, action:'reject'})">Rejeter</button>
+              }
+              @if (mode() === 'planning' && plan.status === 'CONFIRMED') {
+                <button type="button" (click)="pendingDecision.set({plan, action:'cancel'})">Annuler le programme</button>
+              }
+              @if (pendingDecision()?.plan?.id === plan.id && pendingDecision(); as decision) {
+                <form (submit)="$event.preventDefault(); finalizeDecision(reason.value)">
+                  <p>{{ decision.action === 'confirm' ? 'Valider la confirmation du programme ?' : 'Justifier votre décision.' }}</p>
+                  <input #reason type="text" [hidden]="decision.action === 'confirm'" [required]="decision.action !== 'confirm'" maxlength="500" aria-label="Motif de décision">
+                  <button type="submit" [disabled]="saving()">Valider la décision</button>
+                  <button type="button" (click)="pendingDecision.set(null)">Retour</button>
+                </form>
+              }
+            </li>
+          } @empty { <li>Aucun programme enregistré.</li> }
+        </ul>
+      }
+      @case ('executions') {
+        <ul>@for (execution of executions(); track execution.id) {
+          <li>{{ execution.executedAt | date:'dd/MM/yyyy HH:mm' }} · {{ execution.volumeM3 | number:'1.0-2' }} m³ · {{ execution.durationMinutes | number:'1.0-2' }} min · {{ execution.method }}</li>
+        } @empty { <li>Aucune exécution enregistrée.</li> }</ul>
+      }
+      @case ('recalculation') {
+        <ul>@for (attempt of attempts(); track attempt.id) {
+          <li>{{ attempt.createdAt | date:'dd/MM/yyyy HH:mm' }} · {{ attempt.status === 'SKIPPED_NO_VERIFIED_INPUT' ? 'Recalcul ignoré · données vérifiées indisponibles' : attempt.status }}
+            @if (attempt.reason) { <p>{{ attempt.reason }}</p> }
+          </li>
+        } @empty { <li>Aucune tentative enregistrée.</li> }</ul>
+      }
+    }
+    @if (totalPages() > 1) {
+      <div class="pagination">
+        <button type="button" [disabled]="page() === 0" (click)="load(page() - 1)">Précédent</button>
+        <span>{{ page() + 1 }} / {{ totalPages() }}</span>
+        <button type="button" [disabled]="page() + 1 >= totalPages()" (click)="load(page() + 1)">Suivant</button>
+      </div>
+    }
+  }
+</section>

@@ -1,6 +1,6 @@
 spring:
   config:
-    import: configserver:${CONFIG_SERVER_URL:http://config-server:8888/internal-config}
+    import: optional:configserver:${CONFIG_SERVER_URL:http://config-server:8888/internal-config}
   cloud:
     config:
       username: ${CONFIG_SERVER_USERNAME}
@@ -12,7 +12,7 @@ eureka:
     service-url:
       defaultZone: ${EUREKA_URL}
     fetch-registry: true
-    healthcheck:
-      enabled: true
+    register-with-eureka: true
   instance:
-    prefer-ip-address: true
+    prefer-ip-address: false
+    hostname: irrigation-service

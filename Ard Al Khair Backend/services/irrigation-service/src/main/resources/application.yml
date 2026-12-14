@@ -62,8 +62,8 @@ ard:
     parcel-service-url: ${PARCEL_SERVICE_URL:http://parcel-service:8082}
     contract-version: a07.v1
     request-routing-key: irrigation.engine.request
-    results-queue: ${IRRIGATION_RESULTS_QUEUE:irrigation.engine.results}
-    dead-letter-queue: ${IRRIGATION_DLQ:irrigation.engine.dlq}
+    results-queue: ${IRRIGATION_RESULTS_QUEUE:irrigation.service.results}
+    dead-letter-queue: ${IRRIGATION_DLQ:irrigation.service.engine.dlq}
     request-expiry: ${IRRIGATION_REQUEST_EXPIRY:PT10M}
     outbox:
       max-attempts: ${IRRIGATION_OUTBOX_MAX_ATTEMPTS:5}

@@ -1,3 +1,4 @@
+@if (preview) {
 <app-screen #ui columnsLayout="1.65fr 1fr" areasLayout="'calendar advice' 'scheduled form'">
   @if (ui.panels.includes(ui.screen.panels[0])) {
     <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[0], area: 'calendar' }"/>
@@ -12,3 +13,7 @@
     <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[3], area: 'form' }"/>
   }
 </app-screen>
+
+} @else {
+  <app-irrigation-live view="planning"/>
+}

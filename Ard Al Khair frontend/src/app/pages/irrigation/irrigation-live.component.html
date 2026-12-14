@@ -1,0 +1,193 @@
+<section class="irrigation-page" aria-labelledby="irrigation-title">
+  <header>
+    <h1 id="irrigation-title">{{ title() | localize }}</h1>
+  </header>
+  <div class="workspace">
+    <section class="card" aria-labelledby="irrigation-calculation">
+      <h2 id="irrigation-calculation">{{ 'Parcelle et données' | localize }}</h2>
+      <label for="irrigation-parcel">{{ 'Parcelle' | localize }}</label>
+      <select id="irrigation-parcel" #parcel [value]="parcelId()" [disabled]="parcelsLoading() || submitting() || !parcels().length"
+        (change)="chooseParcel(parcel.value)">
+        @if (!parcels().length) { <option value="">—</option> }
+        @for (item of parcels(); track item.id) { <option [value]="item.id">{{ item.nom }} · {{ item.localisation }}</option> }
+      </select>
+      @if (parcelsLoading()) { <p role="status">{{ 'Chargement des parcelles…' | localize }}</p> }
+      @else if (parcelError()) {
+        <p role="alert">{{ parcelError() | localize }}</p>
+        <button type="button" (click)="loadParcels()">{{ 'Réessayer' | localize }}</button>
+      } @else if (!parcels().length) {
+        <p>{{ 'Aucune parcelle enregistrée.' | localize }}</p>
+      }
+      @if (parcelId() && operation()) {
+        @if (view() === 'recalculation') {
+          <label><input type="checkbox" #compare [checked]="comparison()" [disabled]="submitting() || waiting()" (change)="selectComparison(compare.checked)"> Comparer les scénarios</label>
+        }
+        <label for="irrigation-input">{{ 'Dossier agronomique (JSON)' | localize }}</label>
+        <p id="irrigation-input-help">@if (operation() === 'SCHEDULE' || operation() === 'RECALCULATE') {
+          Le dossier opérationnel doit contenir le contexte de la parcelle et la charge utile du moteur.
+        } @else {
+          {{ 'Importez le dossier de cette parcelle contenant les données qualifiées du sol, de la météo et de l’irrigation.' | localize }}
+        }</p>
+        <input id="irrigation-input" #file type="file" accept=".json,application/json" aria-describedby="irrigation-input-help"
+          [disabled]="submitting() || waiting() || !!historyError()" (change)="readInput(file)">
+        @if (fileName()) { <p>{{ fileName() }}</p> }
+        @if (formError()) { <p role="alert">{{ formError() | localize }}</p> }
+        @if (waiting()) { <p role="status">{{ 'Une demande est en cours pour cette parcelle.' | localize }}</p> }
+        <button class="primary" type="button" [disabled]="!fileName() || reading() || submitting() || waiting() || historyLoading() || !!historyError()"
+          (click)="submit()">
+          {{ (submitting() ? 'Envoi de la demande…' : 'Lancer le calcul') | localize }}
+        </button>
+      }
+    </section>
+
+    <section class="card" aria-labelledby="irrigation-result">
+      <h2 id="irrigation-result">{{ 'Résultat du calcul' | localize }}</h2>
+      @if (selected(); as row) {
+        <p role="status"><strong>{{ status(row) | localize }}</strong> · {{ row.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
+        @if (row.errorDetail && row.status === 'FAILED') { <p>Le moteur a refusé la demande ou n’a pas pu terminer le calcul.</p> }
+        @if (row.result; as result) {
+          @if (decision(result); as recommendation) {
+            @if (recommendation.decision) { <p>{{ decisionLabel(recommendation.decision) }}</p> }
+            @if (recommendation.human_confirmation_required) { <p>Validation humaine requise.</p> }
+            @if (row.scientificOutcome !== 'ABSTAINED') {
+            <dl>
+              @if (recommendation.irrigation_recommended != null) {
+                <dt>{{ 'Irrigation conseillée' | localize }}</dt>
+                <dd>{{ (recommendation.irrigation_recommended ? 'Oui' : 'Non') | localize }}</dd>
+              }
+              @if (recommendation.recommended_date) {
+                <dt>{{ 'Date conseillée' | localize }}</dt><dd>{{ recommendation.recommended_date | date:'dd/MM/yyyy' }}</dd>
+              }
+              @if (recommendation.net_dose_mm != null) {
+                <dt>Dose nette</dt><dd>{{ recommendation.net_dose_mm | number:'1.0-2' }} mm</dd>
+              }
+              @if ((recommendation.gross_dose_mm ?? recommendation.recommended_water_mm) != null) {
+                <dt>Dose brute</dt><dd>{{ (recommendation.gross_dose_mm ?? recommendation.recommended_water_mm) | number:'1.0-2' }} mm</dd>
+              }
+              @if ((recommendation.water_volume_m3 ?? recommendation.total_water_volume_m3) != null) {
+                <dt>Volume</dt><dd>{{ (recommendation.water_volume_m3 ?? recommendation.total_water_volume_m3) | number:'1.0-2' }} m³</dd>
+              }
+              @if (recommendation.recommended_volume_liters != null) {
+                <dt>{{ 'Volume d’eau' | localize }}</dt><dd>{{ recommendation.recommended_volume_liters | number:'1.0-2' }} L</dd>
+              }
+              @if ((recommendation.estimated_duration_minutes ?? recommendation.duration_minutes) != null) {
+                <dt>{{ 'Durée estimée' | localize }}</dt><dd>{{ (recommendation.estimated_duration_minutes ?? recommendation.duration_minutes) | number:'1.0-2' }} min</dd>
+              }
+            </dl>
+            }
+            @for (message of recommendation.explanation_fr ?? []; track $index) {
+              @if (!warnings(result).includes(message)) { <p>{{ message }}</p> }
+            }
+          }
+          @if (forecast().length) {
+            <div class="table-wrap">
+              <table>
+                <caption>Quantiles d’humidité prévus (m³/m³)</caption>
+                <thead><tr><th scope="col">Horizon</th><th scope="col">Q10</th><th scope="col">Q50</th><th scope="col">Q90</th></tr></thead>
+                <tbody>
+                  @for (point of forecast(); track point.valid_at) {
+                    <tr><td>{{ point.horizon_hours }} h</td><td>{{ point.q10 | number:'1.2-4' }}</td><td>{{ point.q50 | number:'1.2-4' }}</td><td>{{ point.q90 | number:'1.2-4' }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+          @if (moisturePlot()) {
+            <figure>
+              <svg viewBox="0 0 300 96" role="img" aria-label="Historique relatif des mesures d’humidité du sol" style="width:100%;max-height:10rem;color:#0f632d">
+                <polyline [attr.points]="moisturePlot()" stroke="currentColor" stroke-width="2" fill="none"/>
+              </svg>
+              <figcaption>Évolution historique · {{ historicalMoisture().length }} observations</figcaption>
+            </figure>
+          }
+          @if (result.evapotranspiration_series?.length || result.precipitation_series?.length || result.water_needs_series?.length) {
+            <details>
+              <summary>Bilan hydrique et météo du calcul</summary>
+              <ul>
+                @for (day of result.evapotranspiration_series ?? []; track $index) {
+                  <li>{{ day.date }} · ET₀ {{ day.et0_mm_day ?? '—' }} mm · ETc {{ day.etc_mm_day ?? '—' }} mm</li>
+                }
+                @for (day of result.precipitation_series ?? []; track $index) {
+                  <li>{{ day.valid_at | date:'dd/MM/yyyy HH:mm' }} · Précipitations {{ day.precipitation_mm ?? '—' }} mm</li>
+                }
+                @for (day of result.water_needs_series ?? []; track $index) {
+                  <li>{{ day.date }} · Déficit projeté {{ day.projected_deficit_mm ?? '—' }} mm</li>
+                }
+              </ul>
+            </details>
+          }
+          @if (result.current_conditions; as current) {
+            <p>Conditions relevées @if (current.valid_at) { le {{ current.valid_at | date:'dd/MM/yyyy HH:mm' }} }</p>
+            <dl>
+              @if (current.temperature_c != null) { <dt>Température</dt><dd>{{ current.temperature_c }} °C</dd> }
+              @if (current.relative_humidity_pct != null) { <dt>Humidité de l’air</dt><dd>{{ current.relative_humidity_pct }} %</dd> }
+              @if (current.precipitation_mm != null) { <dt>Précipitations</dt><dd>{{ current.precipitation_mm }} mm</dd> }
+              @if (current.source) { <dt>Source</dt><dd>{{ current.source }}</dd> }
+            </dl>
+          }
+          @if (result.recalculation; as recalculation) {
+            @if (recalculation.previous_volume_m3 != null || recalculation.proposed_volume_m3 != null) {
+              <p>Volume précédent · {{ recalculation.previous_volume_m3 ?? '—' }} m³.
+                Volume révisé · {{ recalculation.proposed_volume_m3 ?? '—' }} m³.</p>
+            }
+            @if (recalculation.revision_required) { <p>Le recalcul propose une révision à examiner.</p> }
+          }
+          @if (scenarios().length) {
+            <div class="table-wrap"><table>
+              <caption>Comparaison de scénarios</caption>
+              <thead><tr><th>Scénario</th><th>Décision</th><th>Dose nette (mm)</th><th>Volume (m³)</th></tr></thead>
+              <tbody>@for (entry of scenarios(); track entry[0]) {
+                <tr><td>{{ entry[0] }}</td><td>{{ decisionLabel(entry[1].status) }}</td>
+                  <td>{{ entry[1].net_dose_mm ?? '—' }}</td><td>{{ entry[1].total_water_volume_m3 ?? '—' }}</td></tr>
+              }</tbody>
+            </table></div>
+          }
+          @if (result.model_information?.model_id) { <p>{{ result.model_information?.model_id }}</p> }
+          @if (result.data_quality?.sources?.length) { <p>Sources du calcul · {{ result.data_quality?.sources?.join(', ') }}</p> }
+          @for (warning of warnings(result); track $index) { <p>{{ warning }}</p> }
+        }
+      } @else if (!historyError() && !historyLoading()) {
+        <p>{{ 'Aucun calcul sélectionné.' | localize }}</p>
+      }
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="irrigation-history">
+    <h2 id="irrigation-history">{{ 'Historique des calculs' | localize }}</h2>
+    @if (historyError()) {
+      <p role="alert">{{ historyError() | localize }}</p>
+      <button type="button" (click)="loadHistory()">{{ 'Réessayer' | localize }}</button>
+    } @else if (historyLoading()) {
+      <p role="status">{{ 'Chargement de l’historique…' | localize }}</p>
+    } @else if (rows().length) {
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">{{ 'Date' | localize }}</th><th scope="col">Calcul</th><th scope="col">{{ 'Statut' | localize }}</th><th scope="col">{{ 'Action' | localize }}</th></tr></thead>
+          <tbody>
+            @for (row of rows(); track row.taskId) {
+              <tr>
+                <td>{{ row.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td>{{ operationLabel(row.operation) }}</td><td>{{ status(row) | localize }}</td>
+                <td><button type="button" [attr.aria-pressed]="selected()?.taskId === row.taskId" (click)="select(row)">{{ 'Consulter' | localize }}</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (totalPages() > 1) {
+        <div class="pagination">
+          <button type="button" [disabled]="page() === 0" (click)="loadHistory(page() - 1)">{{ 'Précédent' | localize }}</button>
+          <span>{{ page() + 1 }} / {{ totalPages() }}</span>
+          <button type="button" [disabled]="page() + 1 >= totalPages()" (click)="loadHistory(page() + 1)">{{ 'Suivant' | localize }}</button>
+        </div>
+      }
+    } @else if (parcelId()) {
+      <p>{{ 'Aucune demande enregistrée pour cette parcelle.' | localize }}</p>
+    }
+  </section>
+  @if (parcelId()) {
+    @if (recordsMode(); as mode) {
+      <app-irrigation-records [parcel]="parcelId()" [mode]="mode" [calculation]="selected()"/>
+    }
+  }
+</section>
