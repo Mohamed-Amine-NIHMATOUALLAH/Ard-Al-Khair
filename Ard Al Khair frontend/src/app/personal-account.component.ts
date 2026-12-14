@@ -1,9 +1,10 @@
-import { AfterViewInit, Component, ElementRef, inject, signal, input, output, viewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, signal, input, output, viewChild, OnInit } from '@angular/core';
 import { AccessService } from './access-service';
 import { OidcAuthService } from './oidc-auth.service';
 import { Account } from './account';
 import { DashboardLanguage, languages, Language } from './dashboard-language';
 import { SessionContext } from './session-context';
+import { UserProfileService } from './core/user-profile.service';
 
 export const accountActions = [
   {key: 'profile', label: 'Mon profil', icon: 'User'},
@@ -19,7 +20,7 @@ export type AccountPanel = typeof accountActions[number]['key'];
   templateUrl: './personal-account.component.html',
   styleUrl: './personal-account.component.scss'
 })
-export class PersonalAccountComponent implements AfterViewInit {
+export class PersonalAccountComponent implements AfterViewInit, OnInit {
   readonly panel = input.required<AccountPanel>();
   readonly avatar = input.required<string>();
   readonly closed = output<void>();
@@ -28,6 +29,21 @@ export class PersonalAccountComponent implements AfterViewInit {
   readonly locale = inject(DashboardLanguage);
   readonly auth=inject(OidcAuthService);
   readonly session=inject(SessionContext);
+  
+  // Nouveau: service pour charger le profil réel
+  private readonly userProfile = inject(UserProfileService);
+  readonly profile = this.userProfile.profile;
+
+  ngOnInit() {
+    // Charger le profil utilisateur depuis le backend
+    this.loadUserProfile();
+  }
+
+  private loadUserProfile() {
+    this.userProfile.getProfile().subscribe({
+      error: (err) => console.warn('Impossible de charger le profil depuis le backend:', err)
+    });
+  }
   readonly languages = languages;
   get title() { return this.locale.text(accountActions.find(a => a.key === this.panel())!.label); }
   private readonly access=inject(AccessService);
