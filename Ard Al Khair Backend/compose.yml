@@ -215,7 +215,7 @@ services:
       SPRING_APPLICATION_NAME: discovery-server
       SPRING_PROFILES_ACTIVE: docker
       SPRING_CLOUD_CONFIG_ENABLED: "true"
-      SPRING_CONFIG_IMPORT: configserver:http://config-server:8888/internal-config
+      SPRING_CONFIG_IMPORT: configserver:http://config-server:8888
       CONFIG_SERVER_USERNAME: ${CONFIG_SERVER_USERNAME:-config-client}
       CONFIG_SERVER_PASSWORD: ${CONFIG_SERVER_PASSWORD:-}
       SPRING_CLOUD_CONFIG_USERNAME: ${CONFIG_SERVER_USERNAME:-config-client}
@@ -242,7 +242,7 @@ services:
       SPRING_APPLICATION_NAME: api-gateway
       SPRING_PROFILES_ACTIVE: docker
       SPRING_CLOUD_CONFIG_ENABLED: "true"
-      SPRING_CONFIG_IMPORT: configserver:http://config-server:8888/internal-config
+      SPRING_CONFIG_IMPORT: configserver:http://config-server:8888
       SPRING_CLOUD_CONFIG_USERNAME: ${CONFIG_SERVER_USERNAME:-config-client}
       SPRING_CLOUD_CONFIG_PASSWORD: ${CONFIG_SERVER_PASSWORD:-}
       EUREKA_URL: http://${EUREKA_USERNAME:-discovery-client}:${EUREKA_PASSWORD:-}@discovery-server:8761/eureka/
