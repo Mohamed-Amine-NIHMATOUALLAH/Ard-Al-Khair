@@ -2,7 +2,9 @@
 
 The project does not declare a license for its own source code in the supplied
 repository; this package does not assign one. The TimesFM 2.5 checkpoint is
-identified as Apache-2.0 in its model metadata. Direct runtime package license
+identified as Apache-2.0 in its model metadata. The original Google TimesFM
+configuration tracked in this repository is from the frozen model revision.
+Its license text is included in `LICENSE-TIMESFM.txt`. Direct runtime package license
 metadata observed in the validated environment:
 
 | Package | Version | License metadata |

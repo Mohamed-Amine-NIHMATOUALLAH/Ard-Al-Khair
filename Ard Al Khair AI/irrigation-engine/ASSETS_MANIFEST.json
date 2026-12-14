@@ -12,6 +12,8 @@
     "sha256": "2f776efe6245e42b24bc4153ffdf61810140210e4bd3b01fb21f7aa779ab6ce8"
   },
   "protected_protocol": {
+    "installation_path": "assets/protocols/protocol.json",
+    "bytes": 491436,
     "path": "v4_research/experiments/accelerated_timesfm_a06_frozen/protocol.json",
     "sha256": "dc3a69d6f427a637653a64bc4f49228bfd33eaa6a3997a713bce4a3a795c6533",
     "included_in_archives": false,

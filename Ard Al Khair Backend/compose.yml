@@ -3,8 +3,8 @@ services:
   rabbitmq:
     image: rabbitmq:4.1-management-alpine
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in the engine .env file}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in the engine .env file}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in backend .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in backend .env}
       RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/ard-irrigation}
     expose:
       - "5672"
@@ -24,6 +24,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Définir POSTGRES_ADMIN_PASSWORD}
+      IRRIGATION_DB_PASSWORD: ${IRRIGATION_DB_PASSWORD:?Set IRRIGATION_DB_PASSWORD in backend .env}
       ACCESS_DB_PASSWORD: ${ACCESS_DB_PASSWORD:?Définir ACCESS_DB_PASSWORD}
       KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Définir KEYCLOAK_DB_PASSWORD}
       PARCEL_DB_PASSWORD: ${PARCEL_DB_PASSWORD:?Set PARCEL_DB_PASSWORD}
@@ -34,6 +35,7 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./infrastructure/postgres/10-create-databases.sh:/docker-entrypoint-initdb.d/10-create-databases.sh:ro
+      - ./infrastructure/postgres/20-create-irrigation-database.sql:/docker-entrypoint-initdb.d/20-create-irrigation-database.sql:ro
     healthcheck:
       test:
         - CMD-SHELL
@@ -267,10 +269,10 @@ services:
       dockerfile: Dockerfile
     environment:
       ARD_AMQP_ENABLED: ${ARD_AMQP_ENABLED:-true}
-      ARD_AMQP_HOST: ard-al-khair-full-rabbitmq-1
+      ARD_AMQP_HOST: rabbitmq
       ARD_AMQP_PORT: "5672"
-      ARD_AMQP_USER: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in the engine .env file}
-      ARD_AMQP_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in the engine .env file}
+      ARD_AMQP_USER: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in backend .env}
+      ARD_AMQP_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in backend .env}
       ARD_AMQP_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/ard-irrigation}
       ARD_AMQP_HEARTBEAT_SECONDS: ${ARD_AMQP_HEARTBEAT_SECONDS:-30}
       ARD_AMQP_MAX_RETRIES: ${ARD_AMQP_MAX_RETRIES:-3}
@@ -286,17 +288,20 @@ services:
     volumes:
       - irrigation-amqp-state:/var/lib/ard-irrigation
       - type: bind
-        source: ${ARD_TIMESFM_MODEL_DIR:?Set ARD_TIMESFM_MODEL_DIR in the engine .env file}
+        source: ${ARD_TIMESFM_MODEL_DIR:-../Ard Al Khair AI/irrigation-engine/assets/timesfm}
         target: /models/timesfm
         read_only: true
         bind:
           create_host_path: false
       - type: bind
-        source: ${ARD_TIMESFM_PROTOCOL_PATH:?Set ARD_TIMESFM_PROTOCOL_PATH in the engine .env file}
+        source: ${ARD_TIMESFM_PROTOCOL_PATH:-../Ard Al Khair AI/irrigation-engine/assets/protocols/protocol.json}
         target: /run/ard-al-khair/protocol.json
         read_only: true
         bind:
           create_host_path: false
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     expose:
       - "8001"
     restart: unless-stopped
@@ -310,7 +315,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
-    networks: [backend, irrigation-broker]
+    networks: [backend]
 
   irrigation-service:
     profiles: [irrigation]
@@ -323,10 +328,10 @@ services:
       IRRIGATION_DB_URL: jdbc:postgresql://postgres:5432/ard_irrigation_db
       IRRIGATION_DB_USER: ard_irrigation_user
       IRRIGATION_DB_PASSWORD: ${IRRIGATION_DB_PASSWORD:?Set IRRIGATION_DB_PASSWORD in backend .env}
-      RABBITMQ_HOST: ard-al-khair-full-rabbitmq-1
+      RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: "5672"
-      RABBITMQ_USER: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in engine .env}
-      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in engine .env}
+      RABBITMQ_USER: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in backend .env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in backend .env}
       RABBITMQ_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/ard-irrigation}
       IRRIGATION_OIDC_ISSUER: http://localhost:9090/realms/ard-al-khair
       IRRIGATION_OIDC_JWKS: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
@@ -341,6 +346,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8084/actuator/health"]
@@ -348,7 +355,7 @@ services:
       timeout: 5s
       retries: 12
       start_period: 60s
-    networks: [backend, irrigation-broker]
+    networks: [backend]
 
   notification-service:
     build:
@@ -390,6 +397,3 @@ volumes:
 networks:
   backend:
     driver: bridge
-  irrigation-broker:
-    external: true
-    name: ard-al-khair-full_backend

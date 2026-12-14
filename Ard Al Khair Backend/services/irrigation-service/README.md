@@ -42,20 +42,10 @@ it uses the existing `/ard-irrigation` vhost and the durable engine exchange.
 The service consumes its own result/failure queues, not the historical engine
 result queue.
 
-From the repository root, with the backend `.env` and engine `.env` already
-configured:
-
-```powershell
-$env:JAVA_HOME = 'C:\Program Files\OpenJDK\jdk-21.0.11.10-hotspot'
-$env:Path = "$env:JAVA_HOME\bin;$env:Path"
-mvn -f "Ard Al Khair Backend\pom.xml" -pl services\irrigation-service -am clean verify
-docker compose --env-file "Ard Al Khair Backend\.env" --env-file "Ard Al Khair AI\irrigation-engine\.env" -f "Ard Al Khair Backend\compose.yml" --profile irrigation up -d --build irrigation-service
-```
-
-The Compose profile starts only this service and its existing PostgreSQL
-dependency. RabbitMQ remains the already-running external broker on
-`ard-al-khair-full_backend`; no broker or persistent volume is created for the
-service.
+See the [irrigation engine deployment guide](../../../Ard%20Al%20Khair%20AI/irrigation-engine/README.md)
+for the asset installer, backend environment variables, and Java and Docker
+build commands. The engine and Java service connect to the same Compose
+`rabbitmq` service on the backend network.
 
 Automatic recalculation is currently guarded by verified-input availability.
 Until a trusted weather/agronomic input provider exists, due schedules are
