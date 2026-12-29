@@ -1,3 +1,4 @@
+@if (preview) {
 <app-screen #ui columnsLayout=".73fr 1.65fr 1.05fr" areasLayout="'risk list detail' 'map list detail'">
   @if (ui.panels.includes(ui.screen.panels[0])) {
     <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[0], area: 'risk' }"/>
@@ -12,3 +13,12 @@
     <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[3], area: 'map' }"/>
   }
 </app-screen>
+ } @else {
+  <section class="insights" aria-labelledby="alerts-weather-title">
+    <header><h1 id="alerts-weather-title">{{ 'Alertes météorologiques' | localize }}</h1></header>
+    <div class="card">
+      <p>{{ 'La source des alertes officielles n’est pas connectée.' | localize }}</p>
+      <a routerLink="/meteo">{{ 'Consulter les prévisions par parcelle' | localize }}</a>
+    </div>
+  </section>
+}

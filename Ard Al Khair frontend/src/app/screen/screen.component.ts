@@ -3,8 +3,10 @@ import { FarmDirectory } from '../pages/exploitations/farm-data';
 import { AtlasRecords } from '../pages/ferme/atlas-data';
 import { StandardSelectDirective } from '../standard-select.directive';
 import { LocalizePipe } from '../localize.pipe';
-import { NgTemplateOutlet } from '@angular/common';
-import { Component, Input, TemplateRef, ViewChild, OnDestroy, inject, signal } from '@angular/core';
+import { NgTemplateOutlet, DatePipe } from '@angular/common';
+import { Component, DestroyRef, Input, TemplateRef, ViewChild, OnDestroy, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription, finalize } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IconComponent } from '../icon.component';
@@ -12,6 +14,11 @@ import { Page, sections } from '../pages';
 import { SeriesChartComponent } from './series-chart.component';
 import { Panel } from './model';
 import { DemoState } from './demo-state';
+import { DiseaseApiService, DiseasePrediction, DiseasePredictionItem, DiseaseResult } from '../disease-api.service';
+import { ReportApiService } from '../report-api.service';
+import { DiagnosticParcel } from '../disease-api.service';
+import { DiseaseImageDirective } from '../disease-image.directive';
+import { OidcAuthService } from '../oidc-auth.service';
 
 
 const options: Record<string,string[]> = {
@@ -28,13 +35,30 @@ const options: Record<string,string[]> = {
   Résultat:['Tous','Saine','Mildiou de la tomate','Alternariose','Oïdium','Tache foliaire'],
   'Type d’alerte':['Tous','Forte pluie','Chaleur intense','Vent violent','Gel','Sécheresse']
 };
+const diseaseCultures = ['Apple','Blueberry','Cherry_(including_sour)','Corn_(maize)','Grape','Orange','Peach','Pepper,_bell','Potato','Raspberry','Soybean','Squash','Strawberry','Tomato'];
+const cultureLabels: Record<string, string> = {
+  Apple: 'Pomme',
+  Blueberry: 'Myrtille',
+  'Cherry_(including_sour)': 'Cerisier',
+  'Corn_(maize)': 'Maïs',
+  Grape: 'Raisin / Vigne',
+  Orange: 'Oranger',
+  Peach: 'Pêcher',
+  'Pepper,_bell': 'Poivron',
+  Potato: 'Pomme de terre',
+  Raspberry: 'Framboisier',
+  Soybean: 'Soja',
+  Squash: 'Courge',
+  Strawberry: 'Fraisier',
+  Tomato: 'Tomate'
+};
 const tabLinks: Record<string,string> = {'Données & Capteurs':'capteurs','Diagnostic maladies':'diagnostic','Irrigation':'irrigation','Historique des interventions':'interventions'};
 const historyPages = new Set(['mesures','historique-meteo','diagnostics','irrigations']);
 
 @Component({
   selector: 'app-screen',
   standalone: true,
-  imports:[StandardSelectDirective,LocalizePipe,NgTemplateOutlet,FormsModule,RouterLink,IconComponent,SeriesChartComponent],
+  imports:[StandardSelectDirective,LocalizePipe,NgTemplateOutlet,FormsModule,RouterLink,IconComponent,SeriesChartComponent,DiseaseImageDirective,DatePipe],
   templateUrl: './screen.component.html',
   styleUrl: './screen.component.scss'
 })
@@ -48,30 +72,69 @@ export class ScreenComponent implements OnDestroy {
   readonly filters: Record<string,string> = {};
   readonly farmDirectory=inject(FarmDirectory);
   readonly plotDirectory=inject(AtlasRecords);
+  readonly diagnosticPage = ['diagnostic', 'diagnostics'].includes(this.page.slug);
+  cultureLabel(option: string): string {
+    return option === 'Toutes' ? 'Détection automatique' : (cultureLabels[option] ?? option);
+  }
   get options():Record<string,string[]>{
     const available=this.plotDirectory.plots().map(p=>p.code);
     const headers=this.screen.panels.find(p=>p.kind==='table');
     const cultureIndex=headers?.headers?.indexOf('Culture')??-1;
     const crops=new Set(this.plotDirectory.plots().map(p=>p.crop));
     if(cultureIndex>=0)for(const row of headers?.rows??[])if(row[cultureIndex])crops.add(row[cultureIndex]);
+    const cultureOptions = ['diagnostic','diagnostics'].includes(this.page.slug) ? diseaseCultures : ['Toutes',...crops];
     return {...options,Exploitation:[...this.farmDirectory.farms().map(f=>f.name),'Toutes'],
-      Parcelle:[...available.filter(c=>c==='P-02'),'Toutes',...available.filter(c=>c!=='P-02')],Culture:['Toutes',...crops]};
+      Parcelle:[...available.filter(c=>c==='P-02'),'Toutes',...available.filter(c=>c!=='P-02')],Culture:cultureOptions};
   }
   ngOnInit(){
     const query=this.routeParams;
     const code=query.get('parcelle');
-    if(query.get('exploitation')==='atlas' && this.plotDirectory.plots().some(p=>p.code===code)){
+    const farmId=query.get('exploitation')||'atlas';
+    if(this.plotDirectory.plots().some(p=>p.code===code&&(p.farmId??'atlas')===farmId)){
       this.filters['Parcelle']=code!;
       this.form.plot=code!;
+      this.filters['Exploitation']=this.farmDirectory.farms().find(f=>f.id===farmId)?.name??'';
       if(this.page.slug==='interventions' && query.get('action')==='ajouter')this.action('Nouvelle intervention');
     }
+    if (this.diagnosticPage && this.auth.authenticated) {
+      this.loadParcels();
+      this.refreshDiseaseHistory();
+      this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy)).subscribe(params => {
+        const id = params.get('diagnostic');
+        if (id) this.openDiagnosis(id);
+      });
+    }
   }
-  private readonly routeParams=inject(ActivatedRoute).snapshot.queryParamMap;
+  private readonly route = inject(ActivatedRoute);
+  private readonly routeParams = this.route.snapshot.queryParamMap;
   readonly tab = signal(this.screen.tabs?.[0] ?? '');
   readonly activeRow = signal<string[] | null>(null);
   readonly status = signal('');
   readonly modal = signal('');
   readonly demo = inject(DemoState);
+  private readonly diseaseApi = inject(DiseaseApiService);
+  private readonly reportApi = inject(ReportApiService);
+  private readonly destroy = inject(DestroyRef);
+  readonly auth = inject(OidcAuthService);
+  readonly parcels = signal<DiagnosticParcel[]>([]);
+  readonly parcelId = signal('');
+  readonly parcelsLoading = signal(false);
+  readonly parcelsError = signal('');
+  readonly parcelFormOpen = signal(false);
+  parcelName = '';
+  parcelLocation = '';
+  parcelArea: number | null = null;
+  parcelSaving = false;
+  readonly assigned = signal(false);
+  readonly reviewSaving = signal(false);
+  readonly reportSaving = signal(false);
+  readonly historyLoading = signal(false);
+  readonly historyError = signal('');
+  reviewEmail = '';
+  reviewNote = '';
+  selectedClass = '';
+  private historyRequest?: Subscription;
+  private detailRequest?: Subscription;
   readonly imageUrl = signal('');
   readonly fileName = signal('');
   readonly automatic = signal(true);
@@ -80,6 +143,12 @@ export class ScreenComponent implements OnDestroy {
     return parseFloat((this.activeRow()?.[4] ?? '96,7').replace(',','.'));
   }
   readonly analyzed = signal(false);
+  readonly analyzing = signal(false);
+  readonly prediction = signal<DiseaseResult | null>(null);
+  readonly predictionRecord = signal<DiseasePrediction | null>(null);
+  readonly diseaseHistory = signal<DiseasePrediction[]>([]);
+  readonly predictionError = signal('');
+  private selectedImage?: File;
   readonly selectedDay = signal(18);
   readonly monthOffset = signal(0);
   readonly zoom = signal(1);
@@ -187,7 +256,8 @@ export class ScreenComponent implements OnDestroy {
     if(label==='Exploitation')return this.farmDirectory.farms().find(f=>f.id==='atlas')?.name??'Toutes';
     if (label === 'Période' && histories.includes(this.page.slug)) return '01 oct. 2026 – 15 nov. 2026';
     if (label === 'Parcelle' && ['diagnostics','irrigations','cultures','interventions'].includes(this.page.slug)) return 'Toutes';
-    if (label === 'Culture' && ['diagnostic','irrigation','recalcul','previsions-irrigation','meteo','planification','evolution-meteo'].includes(this.page.slug)) return this.plotDirectory.plots().find(p=>p.code==='P-02')?.crop??'Toutes';
+    if (label === 'Culture' && ['diagnostic','diagnostics'].includes(this.page.slug)) return 'Tomato';
+    if (label === 'Culture' && ['irrigation','recalcul','previsions-irrigation','meteo','planification','evolution-meteo'].includes(this.page.slug)) return this.plotDirectory.plots().find(p=>p.code==='P-02')?.crop??'Toutes';
     if (label === 'Culture' && ['mesures','capteurs','supervision','simulation'].includes(this.page.slug)) return 'Olivier';
     return this.options[label]?.[0] ?? '';
   }
@@ -197,6 +267,7 @@ export class ScreenComponent implements OnDestroy {
     this.filters[label] = value;
     this.activeRow.set(null);
     if (this.page.slug === 'parcelles' && label === 'Parcelle') this.plot.set(value);
+    if (this.page.slug === 'diagnostics' && label === 'Parcelle') this.refreshDiseaseHistory();
   }
 
   tabRoute(tab: string): string | null {
@@ -218,6 +289,7 @@ export class ScreenComponent implements OnDestroy {
   }
 
   showColumn(panel:Panel,index:number){
+    if (panel.title === 'Historique des diagnostics' && index >= (panel.headers?.length ?? 0)) return false;
     const variable=this.filters['Variable'];
     if(!variable || !panel.headers || index===0 || !['mesures','historique-meteo'].includes(this.page.slug))return true;
     const header=panel.headers[index]??'';
@@ -233,6 +305,10 @@ export class ScreenComponent implements OnDestroy {
       const provided=JSON.stringify(this.screen.panels).includes(source);
       if(!provided)return false;
     }
+    // The diagnostic result belongs to the uploaded image, not to the
+    // static crop assigned to the demo parcel P-02. Keep it visible when a
+    // user tests any of the 14 model cultures.
+    if(this.page.slug === 'diagnostic' && panel.kind !== 'table') return true;
     if(panel.kind==='table')return !this.filters['Variable'] || (panel.headers??[]).some((_,i)=>i>0 && this.showColumn(panel,i));
     if(['upload','forms','calendar'].includes(panel.kind))return true;
     if(plot && !['Toutes','P-02'].includes(plot))return false;
@@ -241,6 +317,7 @@ export class ScreenComponent implements OnDestroy {
     return !period || ['Toutes','7 derniers jours','Novembre 2026','01 oct. 2026 – 15 nov. 2026'].includes(period);
   }
   rowsFor(panel: Panel): string[][] {
+    if (panel.title === 'Historique des diagnostics') return this.diseaseHistoryRows();
     const rows = panel === this.screen.panels.find(item=>item.kind === 'table')
       ? [...(this.demo.additions()[this.page.slug] ?? []),...(panel.rows ?? [])] : (panel.rows ?? []);
     return rows.filter(row => {
@@ -272,6 +349,10 @@ export class ScreenComponent implements OnDestroy {
   }
 
   selectRow(panel: Panel, row: string[]): void {
+    if (panel.title === 'Historique des diagnostics') {
+      this.openDiagnosis(row[5]);
+      return;
+    }
     this.activeRow.set(row);
     if (panel.title === 'Liste des parcelles') {
       this.plot.set(row[0]);
@@ -322,24 +403,222 @@ export class ScreenComponent implements OnDestroy {
   }
 
   setImage(file?: File): void {
-    if (!file) return;
-    if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 10*1024*1024) {
+    if (!file || this.analyzing()) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
       this.status.set('Choisissez un fichier PNG, JPEG ou WEBP de 10 Mo maximum.');
       return;
     }
     if (this.imageUrl()) URL.revokeObjectURL(this.imageUrl());
+    this.selectedImage = file;
     this.imageUrl.set(URL.createObjectURL(file));
     this.fileName.set(file.name);
     this.analyzed.set(false);
+    this.prediction.set(null);
+    this.predictionRecord.set(null);
+    this.predictionError.set('');
+  }
+
+  loadParcels(): void {
+    this.parcelsLoading.set(true);
+    this.parcelsError.set('');
+    this.diseaseApi.parcels().pipe(takeUntilDestroyed(this.destroy), finalize(() => this.parcelsLoading.set(false))).subscribe({
+      next: parcels => this.parcels.set(parcels),
+      error: error => this.parcelsError.set(this.diagnosticError(error, 'Impossible de charger vos parcelles.'))
+    });
+  }
+
+  createDiagnosticParcel(): void {
+    if (this.parcelSaving || !this.parcelArea || this.parcelArea <= 0 || !this.parcelName.trim() || !this.parcelLocation.trim()) return;
+    this.parcelSaving = true;
+    this.diseaseApi.createParcel(this.parcelName.trim(), this.parcelLocation.trim(), this.parcelArea)
+      .pipe(takeUntilDestroyed(this.destroy), finalize(() => this.parcelSaving = false))
+      .subscribe({
+        next: parcel => {
+          this.parcels.update(rows => [parcel, ...rows]);
+          this.parcelId.set(parcel.id);
+          this.parcelFormOpen.set(false);
+        },
+        error: error => this.parcelsError.set(this.diagnosticError(error, 'Impossible d’enregistrer la parcelle.'))
+      });
   }
 
   analyze(): void {
-    this.analyzed.set(true);
-    this.status.set('Exemple de résultat affiché. L’analyse du fichier nécessite un service de diagnostic.');
+    if (this.analyzing()) return;
+    if (!this.selectedImage || !this.parcelId()) {
+      this.status.set('Sélectionnez une parcelle et une image.');
+      return;
+    }
+    this.analyzing.set(true);
+    this.predictionError.set('');
+    this.detailRequest?.unsubscribe();
+    const culture = this.value('Culture');
+    this.diseaseApi.predict(this.selectedImage, this.parcelId(), culture === 'Toutes' ? undefined : culture)
+      .pipe(takeUntilDestroyed(this.destroy), finalize(() => this.analyzing.set(false))).subscribe({
+        next: record => {
+          this.showDiagnosis(record);
+          this.analyzed.set(true);
+          this.status.set('Diagnostic V7.6-E3 enregistré.');
+          this.diseaseHistory.update(rows => [record, ...rows.filter(row => row.id !== record.id)]);
+          this.refreshDiseaseHistory();
+        },
+        error: error => {
+          this.prediction.set(null);
+          this.predictionRecord.set(null);
+          this.analyzed.set(false);
+          this.predictionError.set(this.diagnosticError(error, 'Le diagnostic n’a pas pu être exécuté.'));
+        }
+      });
+  }
+
+  openDiagnosis(id: string): void {
+    if (!id || this.analyzing() || this.reviewSaving()) return;
+    this.detailRequest?.unsubscribe();
+    this.predictionError.set('');
+    this.predictionRecord.set(null);
+    this.prediction.set(null);
+    this.detailRequest = this.diseaseApi.diagnostic(id).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: record => this.showDiagnosis(record),
+      error: error => this.predictionError.set(this.diagnosticError(error, 'Ce diagnostic est indisponible pour votre compte.'))
+    });
+  }
+
+  private showDiagnosis(record: DiseasePrediction): void {
+    const result = this.parseDiseaseResult(record);
+    if (!result) {
+      this.predictionError.set('Le résultat enregistré est illisible.');
+      return;
+    }
+    this.predictionRecord.set(record);
+    this.prediction.set(result);
+    this.reviewEmail = record.reviewEmail ?? '';
+    this.reviewNote = '';
+    this.selectedClass = '';
+  }
+
+  assignAdvisor(): void {
+    const record = this.predictionRecord();
+    if (!record?.owner || record.humanDecision || record.reviewEmail || this.reviewSaving()) return;
+    this.reviewSaving.set(true);
+    this.diseaseApi.assign(record.id, 'conseiller.demo@ardalkhair.local')
+      .pipe(takeUntilDestroyed(this.destroy), finalize(() => this.reviewSaving.set(false))).subscribe({
+        next: updated => {
+          this.showDiagnosis(updated);
+          this.status.set('Diagnostic mis à disposition du conseiller.');
+        },
+        error: error => this.status.set(this.diagnosticError(error, 'Impossible d’adresser le diagnostic.'))
+      });
+  }
+
+  confirmHuman(confirmed: boolean): void {
+    const record = this.predictionRecord();
+    if (!record?.canReview || this.reviewSaving() || (confirmed && !this.selectedClass)) return;
+    this.reviewSaving.set(true);
+    this.diseaseApi.confirm(record.id, confirmed, this.selectedClass, this.reviewNote)
+      .pipe(takeUntilDestroyed(this.destroy), finalize(() => this.reviewSaving.set(false))).subscribe({
+        next: updated => {
+          this.showDiagnosis(updated);
+          this.diseaseHistory.update(rows => rows.map(row => row.id === updated.id ? updated : row));
+          this.status.set(confirmed ? 'Diagnostic confirmé par le conseiller.' : 'Diagnostic rejeté par le conseiller.');
+        },
+        error: error => this.status.set(this.diagnosticError(error, 'La décision humaine n’a pas pu être enregistrée.'))
+      });
+  }
+
+  predictedDisease(result = this.prediction()): string {
+    if (!result) return 'Résultat indisponible';
+    return result.resultat_principal?.maladie ?? this.topHypotheses(result)[0]?.maladie ?? 'Résultat indisponible';
+  }
+
+  predictedCulture(): string {
+    return this.prediction()?.culture ?? this.predictionRecord()?.culture ?? 'Culture indéterminée';
+  }
+
+  predictedScore(result = this.prediction()): string {
+    return this.formatScore(result?.resultat_principal?.score ?? this.topHypotheses(result)[0]?.score ?? result?.score);
+  }
+
+  predictedMeterValue(): number {
+    const result = this.prediction();
+    const score = result?.resultat_principal?.score ?? this.topHypotheses(result)[0]?.score ?? result?.score;
+    return Number.isFinite(score) ? Number(score) * 100 : 0;
+  }
+
+  topHypotheses(result: DiseaseResult | null = this.prediction()): DiseasePredictionItem[] {
+    const items = [result?.resultat_principal, ...(result?.resultats_secondaires ?? [])]
+      .filter((item): item is DiseasePredictionItem => !!item?.classe && Number.isFinite(item.score));
+    return [...new Map(items.map(item => [item.classe, item])).values()].sort((a, b) => b.score - a.score).slice(0, 3);
+  }
+
+  formatScore(score: number | undefined): string {
+    return score == null || !Number.isFinite(score) ? '—' : `${(score * 100).toFixed(1)} %`;
+  }
+
+  humanDecisionLabel(): string {
+    const entry = this.predictionRecord();
+    if (entry?.humanDecision === 'REJECTED') return 'Rejeté par le conseiller';
+    if (entry?.humanDecision === 'CONFIRMED') {
+      const name = this.topHypotheses().find(item => item.classe === entry.humanClass)?.maladie;
+      return name ? `Confirmé par le conseiller · ${name}` : 'Confirmé par le conseiller';
+    }
+    return entry?.reviewEmail ? 'En attente du conseiller' : 'Décision humaine en attente';
+  }
+
+  changeDiagnosticScope(assigned: boolean): void {
+    this.assigned.set(assigned);
+    this.prediction.set(null);
+    this.predictionRecord.set(null);
+    this.predictionError.set('');
+    this.detailRequest?.unsubscribe();
+    this.pageNumber.set(1);
+    this.refreshDiseaseHistory();
+  }
+
+  private refreshDiseaseHistory(): void {
+    this.historyRequest?.unsubscribe();
+    this.historyLoading.set(true);
+    this.historyError.set('');
+    this.historyRequest = this.diseaseApi.history(this.assigned())
+      .pipe(takeUntilDestroyed(this.destroy), finalize(() => this.historyLoading.set(false))).subscribe({
+        next: records => this.diseaseHistory.set(records),
+        error: error => this.historyError.set(this.diagnosticError(error, 'Impossible de charger les diagnostics.'))
+      });
+  }
+
+  private diseaseHistoryRows(): string[][] {
+    return this.diseaseHistory().map(record => {
+      const result = this.parseDiseaseResult(record);
+      return [new Date(record.createdAt).toLocaleString('fr-FR'), record.parcelName ?? 'Parcelle non renseignée',
+        record.culture ?? result?.culture ?? '—', this.predictedDisease(result), this.predictedScore(result), record.id];
+    });
+  }
+
+  private parseDiseaseResult(record: DiseasePrediction): DiseaseResult | null {
+    try {
+      const result = typeof record.result === 'string' ? JSON.parse(record.result) as DiseaseResult : record.result;
+      return result && Array.isArray(result.resultats_secondaires) ? result : null;
+    } catch { return null; }
+  }
+
+  generateReport(): void {
+    if (this.reportSaving()) return;
+    const record = this.predictionRecord();
+    if (!record?.owner) return;
+    this.reportSaving.set(true);
+    this.reportApi.createAndDownload('disease', {diagnosticId: record.id})
+      .pipe(takeUntilDestroyed(this.destroy), finalize(() => this.reportSaving.set(false))).subscribe({
+        next: () => this.status.set('Rapport PDF généré et ajouté à l’historique.'),
+        error: error => this.status.set(this.diagnosticError(error, 'Impossible de générer le rapport PDF.'))
+      });
+  }
+
+  private diagnosticError(error: {status?: number; error?: {message?: string; detail?: string}}, fallback: string): string {
+    if (error.status === 401) return 'Connectez-vous pour accéder à votre espace de diagnostic.';
+    return error.error?.detail?.trim() || error.error?.message?.trim() || fallback;
   }
 
   ngOnDestroy(): void {
     if (this.imageUrl()) URL.revokeObjectURL(this.imageUrl());
+    this.selectedImage = undefined;
   }
 
   download(kind: 'csv' | 'xls'): void {
@@ -376,7 +655,5 @@ export class ScreenComponent implements OnDestroy {
     return /^(Saine|Active|Disponible|Réalisée|Validée|Planifiée|En cours|À surveiller|À risque|Modérée|Faible|Élevée)$/.test(value);
   }
 }
-
-
 
 

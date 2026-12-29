@@ -20,5 +20,9 @@ spring:
     port: 5672
     username: guest
     password: guest
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: false
 
 NOTIFICATION_DB_PASSWORD: test

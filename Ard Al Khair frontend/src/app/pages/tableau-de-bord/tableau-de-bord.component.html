@@ -2,63 +2,64 @@
   <h1 class="visually-hidden">{{t('Bienvenue sur ARD AL KHAIR')}}</h1>
   <picture class="welcome-banner">
     <source media="(max-width: 700px)" [srcset]="art+'welcome-banner-'+i18n.selected()+'-mobile.webp'">
-    <img class="banner" [src]="art+'welcome-banner-'+i18n.selected()+'.webp'" width="2692" height="288" (load)="warmBanners()" fetchpriority="high" [alt]="t('La plateforme intelligente au service de l’agriculture marocaine')">
+    <img class="banner" [src]="art+'welcome-banner-'+i18n.selected()+'.webp'" width="2692" height="288" fetchpriority="high" [alt]="t('La plateforme intelligente au service de l’agriculture marocaine')">
   </picture>
   <div class="body-grid">
-    <div class="kpis">
-      @for(k of kpis;track k.label){
-        <a class="card kpi" [routerLink]="['/',k.route]">
-          @if(k.growth){
-            <div class="kpi-icon"><img [src]="art+k.icon+'.png'" alt=""></div>
-            <div class="kpi-info">
-              <strong dir="ltr">{{k.value}}</strong><span>{{t(k.label)}}</span>
-              <b class="growth" dir="ltr">{{k.growth}}</b>
-            </div>
-          } @else {
-            <img [src]="art+k.icon+'.png'" alt=""><span><strong dir="ltr">{{k.value}}</strong>{{t(k.label)}}</span>
-          }
-        </a>
-      }
-    </div>
+    @if(errors().length){<p role="status">Données indisponibles pour les rubriques suivantes. {{errors().join(', ')}}.</p>}
+    @if(stats(); as data){
+      <div class="kpis">
+        <a class="card kpi" routerLink="/parcelles"><img [src]="art+'field.png'" alt=""><span><strong>{{data.totalParcelles}}</strong>{{t('Parcelles')}}</span></a>
+        <a class="card kpi" routerLink="/parcelles"><img [src]="art+'area.png'" alt=""><span><strong>{{data.surfaceTotale}} ha</strong>{{t('Surface totale')}}</span></a>
+        <a class="card kpi" routerLink="/supervision"><span><strong>{{data.totalCapteurs}}</strong>{{t('Capteurs')}}</span></a>
+        <a class="card kpi" routerLink="/supervision"><span><strong>{{data.capteursActifs}}</strong>Capteurs actifs</span></a>
+      </div>
+    }
     <div class="middle">
       <section class="card state">
-        <h2><img [src]="art+'leaf.png'" alt="">{{t('État général des parcelles')}}</h2>
-        <div class="state-content"><a class="donut" [style.background]="donut" routerLink="/parcelles" [attr.aria-label]="t('Cartographie des parcelles')"><span><strong>{{knownCount}}</strong>{{t('Parcelles')}}</span></a>
-        <ul>@for(item of states;track item.label){<li>{{t(item.label)}} · {{knownCount ? (100*item.count/knownCount).toFixed(0) : 0}} % ({{item.count}})</li>}</ul></div>
+        <h2><img [src]="art+'leaf.png'" alt="">Dernier diagnostic</h2>
+        @if(diagnosis(); as current){
+          <p>{{current.prediction.parcelName || t('Parcelle')}} · {{current.prediction.createdAt | date:'dd/MM/yyyy HH:mm'}}</p>
+          @if(current.result.abstention){<p>{{current.result.message || 'Analyse à confirmer'}}</p>}
+          @else if(current.result.resultat_principal; as prediction){
+            <p>{{prediction.maladie}} · {{(prediction.score * 100).toFixed(1)}} %</p>
+          }
+          <a routerLink="/diagnostics">Consulter les diagnostics</a>
+        } @else {<p>Aucun diagnostic à afficher.</p>}
       </section>
       <section class="card chart">
-        <header><h2><img [src]="art+'trend.png'" alt="">{{t('Évolution de l’humidité du sol')}}</h2>
-          <button class="info" [attr.aria-label]="t('Informations sur les données de démonstration')" [attr.aria-expanded]="info()" (click)="info.set(!info())">ⓘ</button>
-          <select ardPicker [attr.aria-label]="t('Période du graphique')" (change)="period($any($event.target).value)"><option value="7">{{t('7 derniers jours')}}</option><option value="3">{{t('3 derniers jours')}}</option></select>
-        </header>
-        @if(info()){<p class="note" role="status">{{t('Données de démonstration estimées à partir du graphique de référence.')}}</p>}
-        <svg class="plot" direction="ltr" viewBox="0 0 500 173" preserveAspectRatio="none" [attr.aria-label]="t('Humidité du sol par jour, en pourcentage')">
-          <defs><linearGradient id="soil-fill" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#bfe0ad"/><stop offset="1" stop-color="#e7f5df"/></linearGradient></defs>
-          @for(v of [40,35,30,25,20];track v){<line x1="43" x2="492" [attr.y1]="141-(v-20)*6.2" [attr.y2]="141-(v-20)*6.2"/><text x="36" [attr.y]="146-(v-20)*6.2" text-anchor="end">{{v}} %</text>}
-          @for(p of series;track p.day){<line [attr.x1]="p.x" [attr.x2]="p.x" y1="17" y2="141"/><text [attr.x]="p.x" y="165" text-anchor="middle">{{p.day}} {{t('Nov')}}</text>}
-          <polygon [attr.points]="'60,141 '+points+' 470,141'" fill="url(#soil-fill)" opacity=".8"/>
-          <polyline [attr.points]="points" fill="none" stroke="#11820c" stroke-width="3.5"/>
-          <polyline [attr.points]="points" fill="none" stroke="transparent" stroke-width="14" pointer-events="stroke" aria-hidden="true"
-                    (pointermove)="inspectSegment($event)" (pointerleave)="active.set(focused())"/>
-          @for(p of series;track p.day){<g tabindex="0" role="img" [attr.aria-label]="p.day+' '+t('novembre')+', '+p.value+' %'" (mouseenter)="active.set(p.day)" (mouseleave)="active.set(focused())" (focus)="focused.set(p.day);active.set(p.day)" (blur)="focused.set(null);active.set(null)" (keydown.escape)="active.set(null)">
-            <circle [attr.cx]="p.x" [attr.cy]="p.y" r="10" fill="transparent"/><circle [attr.cx]="p.x" [attr.cy]="p.y" r="4.5" fill="white" stroke="#13870e" stroke-width="3.5"/>
-            @if(active()===p.day){<text class="point-label" pointer-events="none" [attr.x]="p.x" [attr.y]="p.y-11" text-anchor="middle">{{p.value}} %</text>}
-          </g>}
-        </svg>
+        <header><h2><img [src]="art+'trend.png'" alt="">Dernières mesures</h2></header>
+        @if(measurementSeries(); as series){
+          <p>{{series.sensor.nom}}</p>
+          <ul>
+            @for(measurement of series.measurements; track measurement.id){
+              <li><time>{{measurement.mesureeLe | date:'dd/MM/yyyy HH:mm'}}</time> · {{measurement.valeur}} {{series.sensor.unite}}</li>
+            } @empty {<li>Aucune mesure enregistrée.</li>}
+          </ul>
+        } @else {<p>Aucune mesure à afficher.</p>}
       </section>
       <section class="card weather">
-        <div class="weather-top"><img [src]="art+'weather.png'" alt=""><h2><a routerLink="/meteo">{{t('Météo – Région de Meknès')}}</a></h2></div>
-        <div class="conditions"><div><strong dir="ltr">{{demo.temperature}}</strong>{{t('Partiellement nuageux')}}</div>
-          <ul>@for(m of demo.weather;track m[0]){<li><img [src]="art+m[0]+'.png'" [alt]="t($index===0?'Humidité':$index===1?'Vent':'Pluie')"><bdi dir="ltr">{{m[1]}}</bdi></li>}</ul></div>
-        <div class="forecast">@for(f of demo.forecasts;track f[0]){<a routerLink="/meteo"><b>{{t(f[0])}}</b><img [src]="art+f[1]+'.png'" [alt]="t(f[1]==='sun'?'Ensoleillé':'Nuageux')"><bdi dir="ltr">{{f[2]}}</bdi></a>}</div>
+        <div class="weather-top"><img [src]="art+'weather.png'" alt=""><h2>{{t('Météo')}} @if(weatherParcel()){· {{weatherParcel()}}}</h2></div>
+        @if(currentWeather(); as current){
+          <div class="conditions">
+            <div>
+              @if(current.temperature_2m !== null){<strong>{{current.temperature_2m}} °C</strong>}
+              <time>{{current.time | date:'dd/MM HH:mm'}}</time>
+            </div>
+            <ul>
+              @if(current.relative_humidity_2m !== null){<li>Humidité · {{current.relative_humidity_2m}} %</li>}
+              @if(current.wind_speed_10m !== null){<li>Vent · {{current.wind_speed_10m}} km/h</li>}
+              @if(current.precipitation !== null){<li>Précipitations · {{current.precipitation}} mm</li>}
+            </ul>
+          </div>
+        } @else {<p>Aucune météo à afficher.</p>}
       </section>
     </div>
     <div class="bottom">
-      <section class="card models"><h2><img [src]="art+'brain.png'" alt="">{{t('Résultats des modèles IA')}} <small>{{t('(dernières analyses)')}}</small></h2>
-        @for(m of demo.models;track m[0]){<a [routerLink]="['/',m[5]]"><img class="model-art" [src]="art+m[4]+'.png'" alt=""><div><h3>@if($first){<img [src]="art+'diagnosis.png'" alt="">}{{t(m[0])}}</h3><p>{{t(m[1])}} @if($index===1){<b dir="ltr">{{m[3]}}</b>}</p><p>{{t(m[2])}} @if($index!==1){<b dir="ltr">{{m[3]}}</b>}</p></div><i class="arrow"></i></a>}
-      </section>
-      <section class="card jobs"><header><h2><img [src]="art+'calendar.png'" alt="">{{t('Suivi des interventions')}}</h2><a class="planning" routerLink="/planification">{{t('Voir le planning →')}}</a></header>
-        @for(j of demo.jobs;track j[0]){<a class="job" [routerLink]="['/',j[4]]"><i class="marker" aria-hidden="true"></i><div><h3>{{t(j[0])}}</h3><p>{{t(j[1])}}</p></div><b class="badge">{{t(j[2])}}</b><time>{{t(j[3])}}</time></a>}
+      <section class="card jobs">
+        <header><h2><img [src]="art+'calendar.png'" alt="">Activité récente</h2></header>
+        @for(item of recentActivity(); track item.id){
+          <div class="job"><i class="marker" aria-hidden="true"></i><div><h3>{{activityLabel(item.description)}}</h3></div><time>{{item.occurredAt | date:'dd/MM/yyyy HH:mm'}}</time></div>
+        } @empty {<p>Aucune activité à afficher.</p>}
       </section>
     </div>
   </div>

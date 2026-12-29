@@ -1,5 +1,6 @@
 package ma.ardalkhair.parcel.services;
 
+import ma.ardalkhair.parcel.dtos.request.UpdateParcelAgronomyRequest;
 import ma.ardalkhair.parcel.entities.ParcelleEntity;
 
 import java.math.BigDecimal;
@@ -15,4 +16,5 @@ public interface ParcelService {
     ParcelleEntity modifier(String proprietaire, UUID id, String nom, BigDecimal superficie,
                              String localisation, BigDecimal latitude, BigDecimal longitude, long version);
     void supprimer(String proprietaire, UUID id);
+    ParcelleEntity modifierCaracteristiquesAgronomiques(String proprietaire, UUID id, UpdateParcelAgronomyRequest req);
 }

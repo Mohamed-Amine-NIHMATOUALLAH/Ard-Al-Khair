@@ -1,0 +1,451 @@
+<main class="irrigation-page" [attr.data-view]="view()" aria-labelledby="irrigation-title">
+  <header class="irrigation-header">
+    <div class="header-copy">
+      <span class="eyebrow">ARD AL KHAIR <span aria-hidden="true">/</span> PILOTAGE DE L’EAU</span>
+      <h1 id="irrigation-title">{{ title() | localize }}</h1>
+      <p>Analysez les besoins, préparez vos interventions et gardez une traçabilité claire, parcelle par parcelle.</p>
+      <div class="header-steps" aria-label="Parcours irrigation">
+        <span><b>01</b> Observer</span><span><b>02</b> Comprendre</span><span><b>03</b> Décider</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="header-note">Vos décisions restent sous contrôle humain.</span>
+      <button class="mode-switch" type="button" [attr.aria-pressed]="demoMode()"
+        (click)="toggleDemoMode(!demoMode())">
+        {{ demoMode() ? 'Revenir au mode connecté' : 'Ouvrir la démonstration' }}
+      </button>
+    </div>
+    <div class="terrain-scene" aria-hidden="true">
+      <span class="terrain terrain-base"></span><span class="terrain terrain-soil"></span>
+      <span class="terrain terrain-field"></span><span class="terrain terrain-water"></span>
+      <span class="terrain-pin"></span>
+    </div>
+  </header>
+
+  @if (demoMode()) {
+
+    <section class="demo-toolbar card" aria-label="Sélection du scénario">
+      <div class="demo-parcel-picker">
+        <label for="demo-parcel">Parcelle du scénario</label>
+        <select id="demo-parcel" #demoParcel [value]="demoParcelId()" (change)="chooseDemoParcel(demoParcel.value)">
+          @for (parcel of demoParcels; track parcel.id) {
+            <option [value]="parcel.id">{{ parcel.name }} · {{ parcel.crop }}</option>
+          }
+        </select>
+      </div>
+      @if (selectedDemoParcel(); as parcel) {
+        <div class="parcel-context">
+          <span class="context-icon" aria-hidden="true">⌖</span>
+          <span><strong>{{ parcel.area | number:'1.1-1' }} ha</strong><small>{{ parcel.cropStage }} · {{ parcel.soilType }}</small></span>
+        </div>
+        <div class="parcel-context">
+          <span class="context-icon water" aria-hidden="true">◉</span>
+          <span><strong>Kc {{ parcel.kc | number:'1.2-2' }}</strong><small>Rendement {{ parcel.irrigationEfficiency * 100 | number:'1.0-0' }} % · {{ parcel.rootDepthM }} m racinaire</small></span>
+        </div>
+      }
+    </section>
+
+    @if (view() === 'planning') {
+      <section class="demo-kpis" aria-label="Indicateurs de planification">
+        <article class="kpi-card"><span>Programmes à venir</span><strong>{{ demoStats().plannedCount }}</strong><small>Planifiés ou reportés</small></article>
+        <article class="kpi-card"><span>Volume prévisionnel</span><strong>{{ demoStats().plannedVolumeM3 | number:'1.0-1' }} <small>m³</small></strong><small>Estimation, non mesurée</small></article>
+        <article class="kpi-card"><span>Opérations terminées</span><strong>{{ demoStats().completedCount }}</strong><small>Dans ce scénario</small></article>
+        <article class="kpi-card accent-water"><span>Prochaine opération</span>
+          @if (demoStats().nextPlan; as next) {
+            <strong class="kpi-date">{{ next.date | date:'dd MMM' }}</strong><small>{{ next.time }} · {{ next.parcelName }}</small>
+          } @else { <strong class="kpi-date">—</strong><small>Aucune opération prévue</small> }
+        </article>
+      </section>
+    }
+
+    @if (view() === 'history') {
+      <section class="demo-kpis" aria-label="Indicateurs d’historique">
+        <article class="kpi-card"><span>Opérations terminées</span><strong>{{ demoStats().completedCount }}</strong><small>Scénario local</small></article>
+        <article class="kpi-card"><span>Volume estimé</span><strong>{{ demoStats().completedEstimatedVolumeM3 | number:'1.0-1' }} <small>m³</small></strong><small>Somme des estimations terminées</small></article>
+        <article class="kpi-card accent-water"><span>Volume réellement saisi</span>
+        <strong>{{ demoStats().completedActualVolumeM3 | number:'1.0-1' }} <small>m³</small></strong><small>Valeurs de démonstration</small></article>
+        <article class="kpi-card accent-alert"><span>Programmes annulés</span><strong>{{ demoStats().cancelledCount }}</strong><small>Conservés dans le journal</small></article>
+      </section>
+    }
+
+    @if (view() === 'recalculation') {
+      <section class="demo-layout">
+        <article class="card demo-control-card">
+          <div class="section-heading"><span class="section-icon">↻</span><div><span class="section-kicker">AJUSTEMENT DU SCÉNARIO</span><h2>Recalcul intelligent</h2></div></div>
+          <p>Modifiez le coefficient cultural pour comparer son effet sur le bilan illustratif.</p>
+          <label for="demo-adjustment">Variation du Kc · {{ demoAdjustmentPercent() }} %</label>
+          <input id="demo-adjustment" type="range" min="-30" max="30" step="5"
+            [value]="demoAdjustmentPercent()" (input)="setDemoAdjustment(adjustment.value)" #adjustment>
+          <div class="range-scale"><span>−30 %</span><span>Valeur de référence</span><span>+30 %</span></div>
+          <button class="primary" type="button" (click)="runDemoAnalysis()">
+            {{ demoAnalysis() ? 'Recalculer le scénario' : 'Calculer le scénario initial' }}
+          </button>
+          <p class="form-hint">Calcul déterministe exécuté dans le navigateur. Ce réglage n’altère aucune fiche agricole.</p>
+          @if (demoError()) { <p class="inline-error" role="alert">{{ demoError() }}</p> }
+        </article>
+        <article class="card demo-explain-card">
+          <span class="section-kicker">CE QUI CHANGE</span>
+          <h2>Une comparaison explicable</h2>
+          <p>La variation s’applique au Kc de référence de la culture sélectionnée. L’ET₀, la pluie du scénario, la surface et l’efficience restent constants.</p>
+          <div class="method-chip"><span>ETc</span><b>=</b><span>ET₀ × Kc ajusté</span></div>
+          <p class="muted-note">Le bilan affiché est une illustration pédagogique, pas une recommandation agronomique validée.</p>
+        </article>
+      </section>
+      @if (demoAnalysis(); as analysis) {
+        <section class="demo-kpis" aria-label="Résultat du recalcul">
+          <article class="kpi-card"><span>Besoin net précédent</span><strong>{{ previousDemoAnalysis()?.totalNetNeed ?? analysis.totalNetNeed | number:'1.1-1' }} <small>mm / 7 j</small></strong><small>Référence du scénario</small></article>
+          <article class="kpi-card accent-water"><span>Nouveau besoin net</span><strong>{{ analysis.totalNetNeed | number:'1.1-1' }} <small>mm / 7 j</small></strong><small>Kc {{ analysis.avgKc | number:'1.2-2' }}</small></article>
+          <article class="kpi-card"><span>Écart du besoin net</span>
+            @if (demoNeedChange(); as change) {
+              <strong [class.positive-change]="change.millimeters > 0" [class.negative-change]="change.millimeters < 0">
+                {{ change.millimeters > 0 ? '+' : '' }}{{ change.millimeters | number:'1.1-1' }} <small>mm</small>
+              </strong><small>{{ change.percent == null ? 'Référence sans besoin' : (change.percent > 0 ? '+' : '') + change.percent + ' %' }} vs référence · Kc réglé {{ analysis.adjustmentPercent > 0 ? '+' : '' }}{{ analysis.adjustmentPercent }} %</small>
+            } @else { <strong>—</strong><small>Comparaison en attente</small> }
+          </article>
+          <article class="kpi-card accent-alert"><span>Volume brut simulé</span><strong>{{ analysis.totalVolume | number:'1.0-1' }} <small>m³</small></strong><small>À ne pas utiliser pour piloter un équipement</small></article>
+        </section>
+        <section class="card comparison-card">
+          <div class="section-heading"><span class="section-icon">⇄</span><div><span class="section-kicker">AVANT / APRÈS</span><h2>Impact du recalcul</h2></div></div>
+          <div class="comparison-grid">
+            <div><span>Référence · Kc {{ selectedDemoParcel()?.kc | number:'1.2-2' }}</span><strong>{{ previousDemoAnalysis()?.totalNetNeed ?? analysis.totalNetNeed | number:'1.1-1' }} <small>mm</small></strong><div class="comparison-track"><i [style.width.%]="previousDemoAnalysis() ? 100 : 50"></i></div></div>
+            <div><span>Scénario recalculé · Kc {{ analysis.avgKc | number:'1.2-2' }}</span><strong>{{ analysis.totalNetNeed | number:'1.1-1' }} <small>mm</small></strong><div class="comparison-track after"><i [style.width.%]="analysis.totalNetNeed / (previousDemoAnalysis()?.totalNetNeed || analysis.totalNetNeed || 1) * 100"></i></div></div>
+          </div>
+          <p class="muted-note">Le premier calcul enregistré sert de référence. Un nouveau clic recalcule à partir des paramètres affichés.</p>
+        </section>
+      }
+    }
+
+    @if (view() === 'recommendation') {
+      <section class="demo-layout analysis-layout">
+        <article class="card demo-control-card">
+          <div class="section-heading"><span class="section-icon">◈</span><div><span class="section-kicker">LECTURE AGRONOMIQUE</span><h2>Analyse de parcelle</h2></div></div>
+          @if (selectedDemoParcel(); as parcel) {
+            <div class="agronomy-grid">
+              <div><span>Culture</span><strong>{{ parcel.crop }}</strong></div><div><span>Stade</span><strong>{{ parcel.cropStage }}</strong></div>
+              <div><span>Texture</span><strong>{{ parcel.soilType }}</strong></div><div><span>Profondeur racinaire</span><strong>{{ parcel.rootDepthM }} m</strong></div>
+              <div><span>Capacité au champ</span><strong>{{ parcel.fieldCapacity | number:'1.2-2' }} m³/m³</strong></div>
+              <div><span>Coordonnées du scénario</span><strong>{{ parcel.latitude | number:'1.3-3' }}, {{ parcel.longitude | number:'1.3-3' }}</strong></div>
+            </div>
+            <div class="data-readiness"><span class="readiness-dot"></span><div><strong>Jeu pédagogique disponible</strong><small>Paramètres synthétiques propres à cette parcelle</small></div><span class="readiness-value">DÉMO</span></div>
+          }
+          <button class="primary" type="button" (click)="runDemoAnalysis()">{{ demoAnalysis() ? 'Actualiser l’analyse' : 'Analyser cette parcelle' }}</button>
+          @if (demoError()) { <p class="inline-error" role="alert">{{ demoError() }}</p> }
+        </article>
+        <article class="card demo-explain-card">
+          <span class="section-kicker">SYNTHÈSE DU SCÉNARIO</span>
+          @if (demoAnalysis(); as analysis) {
+            <div class="demo-outcome"><span class="outcome-mark">↗</span><div><strong>{{ analysis.totalNetNeed | number:'1.1-1' }} mm</strong><small>besoin net illustratif sur 7 jours</small></div></div>
+            <p>{{ analysis.summary }}</p><p class="recommendation-callout">{{ analysis.recommendation }}</p>
+            <span class="confidence-label">Confiance : pédagogique · non évaluée</span>
+          } @else {
+            <div class="empty-state"><span aria-hidden="true">⌁</span><strong>Votre analyse apparaîtra ici</strong><p>Lancez le calcul local pour afficher le bilan, ses hypothèses et ses limites.</p></div>
+          }
+        </article>
+      </section>
+      @if (demoAnalysis(); as analysis) {
+        <section class="demo-kpis" aria-label="Indicateurs de l’analyse">
+          <article class="kpi-card"><span>ET₀ moyen</span><strong>{{ analysis.avgEt0 | number:'1.1-1' }} <small>mm / j</small></strong><small>Profil météo synthétique</small></article>
+          <article class="kpi-card accent-water"><span>ETc moyen</span><strong>{{ analysis.avgEtc | number:'1.1-1' }} <small>mm / j</small></strong><small>ET₀ × Kc</small></article>
+          <article class="kpi-card"><span>Pluie du scénario</span><strong>{{ analysis.totalPrecipitation | number:'1.1-1' }} <small>mm</small></strong><small>Non observée</small></article>
+          <article class="kpi-card accent-alert"><span>Volume brut indicatif</span><strong>{{ analysis.totalVolume | number:'1.0-1' }} <small>m³</small></strong><small>Calculé par surface et efficience</small></article>
+        </section>
+      }
+    }
+
+    @if (view() === 'forecast') {
+      <section class="demo-layout">
+        <article class="card forecast-main-card">
+          <div class="section-heading"><span class="section-icon water">⌁</span><div><span class="section-kicker">HORIZON 7 JOURS</span><h2>Prévision des besoins</h2></div>
+            <button class="primary compact" type="button" (click)="runDemoAnalysis()">{{ demoAnalysis() ? 'Recalculer' : 'Générer la prévision' }}</button>
+          </div>
+          @if (demoError()) { <p class="inline-error" role="alert">{{ demoError() }}</p> }
+          @if (demoAnalysis(); as analysis) {
+            <div class="chart-legend"><span><i class="legend-et"></i> ETc · mm/j</span><span><i class="legend-net"></i> Besoin net · mm/j</span></div>
+            <figure class="forecast-chart">
+              <svg viewBox="0 0 500 160" role="img" aria-label="Comparaison des besoins en eau quotidiens du scénario">
+                <line x1="10" y1="136" x2="490" y2="136" class="chart-axis"/>
+                <line x1="10" y1="80" x2="490" y2="80" class="chart-gridline"/>
+                <polyline [attr.points]="demoChart().etc" class="chart-line chart-line-et"/>
+                <polyline [attr.points]="demoChart().need" class="chart-line chart-line-net"/>
+                @for (day of analysis.forecast; track day.date; let i = $index) {
+                  <circle [attr.cx]="10 + 480 * i / 6" [attr.cy]="136 - 112 * day.etc / demoChart().max" r="3.5" class="chart-point-et"/>
+                  <circle [attr.cx]="10 + 480 * i / 6" [attr.cy]="136 - 112 * day.netNeed / demoChart().max" r="3.5" class="chart-point-net"/>
+                }
+              </svg>
+              <figcaption>ETc et besoin net journalier · estimation synthétique, pas une observation.</figcaption>
+            </figure>
+          } @else {
+            <div class="empty-state compact-empty"><strong>Aucune prévision calculée</strong><p>Générez le scénario pour voir la courbe et le détail quotidien.</p></div>
+          }
+        </article>
+        <article class="card forecast-summary">
+          <span class="section-kicker">BILAN SUR 7 JOURS</span>
+          @if (demoAnalysis(); as analysis) {
+            <strong class="summary-volume">{{ analysis.totalNetNeed | number:'1.1-1' }} <small>mm</small></strong>
+            <span>besoin net estimé</span>
+            <div class="summary-divider"></div>
+            <div class="summary-row"><span>Kc appliqué</span><b>{{ analysis.avgKc | number:'1.2-2' }}</b></div>
+            <div class="summary-row"><span>Volume brut</span><b>{{ analysis.totalVolume | number:'1.0-1' }} m³</b></div>
+            <p class="muted-note">Volume calculé avec l’efficience simulée de la parcelle.</p>
+          } @else { <p>Le bilan s’affiche après calcul du scénario.</p> }
+        </article>
+      </section>
+      @if (demoAnalysis(); as analysis) {
+        <section class="card table-card">
+          <div class="section-heading"><span class="section-icon">▤</span><div><span class="section-kicker">DÉTAIL JOURNALIER</span><h2>Composantes du besoin en eau</h2></div></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Date</th><th>ET₀</th><th>Kc</th><th>ETc</th><th>Pluie</th><th>Besoin net</th><th>Volume brut</th></tr></thead>
+            <tbody>@for (day of analysis.forecast; track day.date) {
+              <tr><td>{{ day.date | date:'EEE dd MMM' }}</td><td>{{ day.et0 | number:'1.1-1' }} mm</td>
+                <td>{{ day.kc | number:'1.2-2' }}</td><td>{{ day.etc | number:'1.1-1' }} mm</td>
+                <td>{{ day.precipitation | number:'1.1-1' }} mm</td><td><strong>{{ day.netNeed | number:'1.1-1' }} mm</strong></td>
+                <td>{{ day.volume | number:'1.0-1' }} m³</td></tr>
+            }</tbody>
+          </table></div>
+        </section>
+      }
+    }
+
+    @if (view() === 'planning') {
+      <section class="demo-layout planning-layout">
+        <article class="card calendar-card">
+          <div class="calendar-heading"><div><span class="section-kicker">ORGANISATION</span><h2>Calendrier des irrigations</h2>
+            <div class="calendar-view-switch"><button type="button" [attr.aria-pressed]="demoCalendarView() === 'month'" (click)="setDemoCalendarView('month')">Mois</button><button type="button" [attr.aria-pressed]="demoCalendarView() === 'week'" (click)="setDemoCalendarView('week')">Semaine</button></div>
+          </div>
+            <div class="calendar-controls"><button type="button" [attr.aria-label]="demoCalendarView() === 'week' ? 'Semaine précédente' : 'Mois précédent'" (click)="changeDemoMonth(-1)">‹</button>
+              <strong>{{ demoCalendarTitle() }}</strong><button type="button" aria-label="Mois suivant" (click)="changeDemoMonth(1)">›</button></div>
+          </div>
+          <div class="calendar-grid" role="grid" aria-label="Calendrier mensuel de démonstration">
+            @for (name of ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']; track name) { <span class="calendar-weekday" role="columnheader">{{ name }}</span> }
+            @for (day of demoCalendarDays(); track day.key) {
+              <div class="calendar-day" role="gridcell" [class.outside]="!day.current" [class.has-plan]="day.plans.length > 0"
+                [attr.aria-label]="(day.date | date:'dd MMMM yyyy') + (day.plans.length ? ', opération prévue' : '')">
+                <time>{{ day.date | date:'d' }}</time>
+                @for (plan of day.plans; track plan.id) { <small>{{ plan.time }} · {{ plan.estimatedVolumeM3 | number:'1.0-0' }} m³</small> }
+              </div>
+            }
+          </div>
+        </article>
+        <article class="card plan-advice">
+          <span class="section-kicker">PROPOSITION PÉDAGOGIQUE</span><h2>Préparer une opération</h2>
+          @if (demoAnalysis(); as analysis) {
+            <p>Le scénario prévoit {{ analysis.totalNetNeed | number:'1.1-1' }} mm de besoin net sur 7 jours.</p>
+            <button class="primary" type="button" (click)="showDemoPlanForm.set(true)">Créer un programme à partir du scénario</button>
+          } @else {
+            <p>Calculez d’abord un scénario si vous souhaitez vous en inspirer.</p>
+            <button type="button" (click)="runDemoAnalysis()">Calculer le scénario</button>
+          }
+          <p class="muted-note">La proposition est modifiable et n’envoie aucune commande à un équipement.</p>
+        </article>
+      </section>
+      @if (showDemoPlanForm()) {
+        <section class="card plan-form-card">
+          <div class="section-heading"><span class="section-icon">＋</span><div><span class="section-kicker">SAUVEGARDE LOCALE</span><h2>{{ editingDemoPlan() ? 'Modifier le programme' : 'Nouveau programme d’irrigation' }}</h2></div></div>
+          <form class="plan-form" (submit)="$event.preventDefault(); saveDemoPlan(planDate.value, planTime.value, planVolume.value, planDuration.value, planNotes.value)">
+            <label>Parcelle<select #planParcel [value]="editingDemoPlan()?.parcelId ?? demoParcelId()" (change)="chooseDemoParcel(planParcel.value)">
+              @for (parcel of demoParcels; track parcel.id) { <option [value]="parcel.id">{{ parcel.name }} · {{ parcel.crop }}</option> }
+            </select></label>
+            <label>Date<input #planDate type="date" [value]="editingDemoPlan()?.date ?? demoTomorrow" [min]="demoToday" required></label>
+            <label>Heure<input #planTime type="time" [value]="editingDemoPlan()?.time ?? '06:00'" required></label>
+            <label>Volume estimé (m³)<input #planVolume type="number" min="0.1" step="0.1" [value]="editingDemoPlan()?.estimatedVolumeM3 ?? (demoAnalysis()?.forecast?.[0]?.volume ?? 25)" required></label>
+            <label>Durée estimée (min)<input #planDuration type="number" min="1" step="1" [value]="editingDemoPlan()?.durationMinutes ?? 120" required></label>
+            <label class="notes-field">Note<textarea #planNotes rows="2" maxlength="500" [value]="editingDemoPlan()?.notes ?? ''" placeholder="Contexte ou observation du scénario"></textarea></label>
+            <div class="form-actions"><button class="primary" type="submit">{{ editingDemoPlan() ? 'Enregistrer les modifications' : 'Enregistrer le programme' }}</button>
+              <button type="button" (click)="showDemoPlanForm.set(false); editingDemoPlan.set(null)">Fermer</button></div>
+          </form>
+          @if (demoPlanError()) { <p role="alert" class="inline-error">{{ demoPlanError() }}</p> }
+        </section>
+      }
+      <section class="card table-card">
+        <div class="section-heading"><span class="section-icon">▤</span><div><span class="section-kicker">GESTION DES OPÉRATIONS</span><h2>Programmes de la parcelle</h2></div>
+          <button type="button" (click)="showDemoPlanForm.set(!showDemoPlanForm()); editingDemoPlan.set(null)">＋ Nouveau programme</button>
+        </div>
+        @if (demoPlanError()) { <p role="alert" class="inline-error">{{ demoPlanError() }}</p> }
+        <div class="demo-plan-list">
+          @for (plan of demoPlans(); track plan.id) {
+            <article class="demo-plan-row" [attr.data-status]="plan.status">
+              <div class="plan-date-badge"><strong>{{ plan.date | date:'dd' }}</strong><span>{{ plan.date | date:'MMM' }}</span></div>
+              <div class="plan-main"><div class="plan-title"><strong>{{ plan.parcelName }}</strong><span class="status-pill" [attr.data-status]="plan.status">{{ demoStatusLabel(plan.status) }}</span></div>
+                <p>{{ plan.crop }} · {{ plan.time }} · {{ plan.durationMinutes }} min</p>
+                @if (plan.notes) { <small>{{ plan.notes }}</small> }
+              </div>
+              <div class="plan-volume"><strong>{{ plan.estimatedVolumeM3 | number:'1.0-1' }} m³</strong><small>volume estimé</small>
+                @if (plan.status === 'COMPLETED') { <strong class="actual-value">{{ plan.actualVolumeM3 | number:'1.0-1' }} m³</strong><small>volume saisi</small> }
+              </div>
+              <div class="plan-actions">
+                @if (plan.status === 'PLANNED' || plan.status === 'POSTPONED') {
+                      <button type="button" (click)="editDemoPlan(plan)">Modifier</button>
+                  <label class="compact-input">Report au<input #postponeDate type="date" [value]="demoTomorrow" [min]="demoToday" [attr.aria-label]="'Nouvelle date pour ' + plan.parcelName"></label>
+                  <button type="button" (click)="postponeDemoPlan(plan, postponeDate.value)">Reporter</button>
+                  <label class="compact-input">Volume réel (m³)<input #actualVolume type="number" min="0" step="0.1" [value]="plan.estimatedVolumeM3" [attr.aria-label]="'Volume réellement saisi pour ' + plan.parcelName"></label>
+                  <button type="button" (click)="finishDemoPlan(plan, actualVolume.value)">Marquer terminée</button>
+                  <button class="quiet-danger" type="button" (click)="cancelDemoPlan(plan)">Annuler</button>
+                }
+              </div>
+            </article>
+          } @empty { <div class="empty-state"><strong>Aucun programme pour cette parcelle</strong><p>Créez un programme de démonstration pour l’ajouter au calendrier.</p></div> }
+        </div>
+      </section>
+    }
+
+    @if (view() === 'history') {
+      <section class="demo-layout history-charts">
+        <article class="card history-chart-card">
+          <div class="section-heading"><span class="section-icon water">▥</span><div><span class="section-kicker">VOLUMES SAISIS · 6 MOIS</span><h2>Évolution mensuelle</h2></div></div>
+          <div class="monthly-bars" role="img" aria-label="Volumes réellement saisis dans l’historique simulé">
+            @for (month of demoMonthlyHistory(); track month.key) {
+              <div class="month-column"><span class="month-value">{{ month.volume | number:'1.0-0' }}</span>
+                <div class="month-track"><i [style.height.%]="month.volume / demoMonthlyMax() * 100"></i></div><span class="month-label">{{ month.label }}</span>
+              </div>
+            }
+          </div><p class="chart-footnote">m³ enregistrés dans le scénario de démonstration. Les mois sans barre n’ont pas d’opération terminée.</p>
+        </article>
+        <article class="card parcel-share-card">
+          <div class="section-heading"><span class="section-icon">◈</span><div><span class="section-kicker">PARCELLES DU SCÉNARIO</span><h2>Répartition des volumes</h2></div></div>
+          @for (parcel of demoParcelHistory(); track parcel.id) {
+            <div class="parcel-share-row"><div><strong>{{ parcel.name }}</strong><small>{{ parcel.crop }} · {{ parcel.count }} terminée(s)</small></div>
+              <strong>{{ parcel.actualVolumeM3 | number:'1.0-1' }} m³</strong>
+            </div>
+          }
+          <p class="chart-footnote">Basé sur les volumes saisis lors du passage en statut « Terminée ».</p>
+        </article>
+      </section>
+      <section class="card table-card">
+        <div class="section-heading"><span class="section-icon">▤</span><div><span class="section-kicker">JOURNAL DES OPÉRATIONS</span><h2>Historique des irrigations</h2></div></div>
+        <div class="history-filters">
+          <label>Statut<select [value]="demoHistoryStatus()" (change)="setDemoHistoryStatus(historyStatus.value)" #historyStatus>
+            <option value="ALL">Tous les statuts</option><option value="PLANNED">Planifiée</option><option value="POSTPONED">Reportée</option><option value="COMPLETED">Terminée</option><option value="CANCELLED">Annulée</option>
+          </select></label>
+          <label>Du<input type="date" [value]="demoHistoryFrom()" (change)="demoHistoryFrom.set(historyFrom.value)" #historyFrom></label>
+          <label>Au<input type="date" [value]="demoHistoryTo()" (change)="demoHistoryTo.set(historyTo.value)" #historyTo></label>
+          <button type="button" (click)="demoHistoryFrom.set(''); demoHistoryTo.set(''); demoHistoryStatus.set('ALL')">Réinitialiser</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Date & heure</th><th>Parcelle</th><th>Culture</th><th>Statut</th><th>Volume estimé</th><th>Volume saisi</th><th>Durée</th><th>Note</th></tr></thead>
+          <tbody>@for (plan of demoHistory(); track plan.id) {
+            <tr><td>{{ plan.date | date:'dd MMM yyyy' }} · {{ plan.time }}</td><td>{{ plan.parcelName }}</td><td>{{ plan.crop }}</td>
+              <td><span class="status-pill" [attr.data-status]="plan.status">{{ demoStatusLabel(plan.status) }}</span></td>
+              <td>{{ plan.estimatedVolumeM3 | number:'1.0-1' }} m³</td>
+              <td>{{ plan.actualVolumeM3 == null ? '—' : (plan.actualVolumeM3 | number:'1.0-1') + ' m³' }}</td>
+              <td>{{ plan.durationMinutes }} min</td><td>{{ plan.notes || '—' }}</td></tr>
+          } @empty { <tr><td colspan="8"><div class="empty-state compact-empty"><strong>Aucun résultat</strong><p>Aucune opération ne correspond aux filtres sélectionnés.</p></div></td></tr> }</tbody>
+        </table></div>
+      </section>
+    }
+
+
+  } @else {
+    <section class="workspace">
+      <article class="card input-card" aria-labelledby="irrigation-calculation">
+        <div class="section-heading"><span class="section-icon">◈</span><div><span class="section-kicker">DONNÉES CONNECTÉES</span><h2 id="irrigation-calculation">Parcelle et disponibilité</h2></div></div>
+        <label for="irrigation-parcel">Parcelle</label>
+        <select id="irrigation-parcel" #parcel [value]="parcelId()" [disabled]="parcelsLoading() || submitting() || !parcels().length"
+          (change)="chooseParcel(parcel.value)">
+          @if (!parcels().length) { <option value="">—</option> }
+          @for (item of parcels(); track item.id) { <option [value]="item.id">{{ item.nom }} · {{ item.localisation }}</option> }
+        </select>
+        @if (parcelsLoading()) { <p role="status">Chargement des parcelles…</p> }
+        @else if (parcelError()) { <p class="inline-error" role="alert">{{ parcelError() | localize }}</p><button type="button" (click)="loadParcels()">Réessayer</button> }
+        @else if (!parcels().length) { <div class="empty-state compact-empty"><strong>Aucune parcelle connectée</strong><p>Vous pouvez ouvrir la démonstration locale depuis le bouton en haut de page.</p></div> }
+        @if (parcelId() && operation()) {
+          @if (view() === 'recalculation') {
+            <label class="check-label"><input type="checkbox" #compare [checked]="comparison()" [disabled]="submitting() || waiting()" (change)="selectComparison(compare.checked)"> Comparer les scénarios disponibles</label>
+          }
+          @if (operation() === 'FORECAST') {
+            <p>Prévision basée sur l'historique et les données disponibles pour cette parcelle.</p>
+          } @else { <p>Analyse basée sur les caractéristiques de la parcelle et les données disponibles.</p> }
+          @if (missingParcelData().length) {
+            <div class="data-warning"><strong>Données à compléter</strong><p>{{ missingParcelData().join(' · ') }}</p><a routerLink="/parcelles" [queryParams]="{parcelId: parcelId()}">Compléter la fiche parcelle →</a></div>
+          }
+          @if (formError()) { <p class="inline-error" role="alert">{{ formError() | localize }}</p> }
+          @if (waiting()) { <p class="waiting-indicator" role="status"><i></i>Calcul en cours dans le service d’irrigation…</p> }
+          <button class="primary" type="button" [disabled]="submitting() || waiting() || historyLoading() || !!historyError() || missingParcelData().length" (click)="submit()">
+            {{ submitting() ? 'Transmission de la demande…' : view() === 'recalculation' ? 'Recalculer avec les données actuelles' : 'Lancer l’analyse connectée' }}
+          </button>
+        }
+      </article>
+
+      <article class="card result-card" aria-labelledby="irrigation-result">
+        <div class="section-heading"><span class="section-icon water">⌁</span><div><span class="section-kicker">RÉSULTAT & TRAÇABILITÉ</span><h2 id="irrigation-result">Analyse connectée</h2></div></div>
+        @if (selected(); as row) {
+          <p class="result-status" [class.abstained]="row.scientificOutcome === 'ABSTAINED'" [class.failed]="row.status === 'FAILED'" role="status">
+            <strong>{{ status(row) | localize }}</strong><span>· {{ row.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+          </p>
+          @if (row.status === 'COMPLETED' && row.scientificOutcome !== 'ABSTAINED' && row.result) {
+            @if (getCalculationMode(row.result); as mode) {
+              <div class="calculation-mode" [attr.data-mode]="mode">
+                <span class="mode-badge" [class.mode-estimative]="mode === 'ESTIMATIVE'" [class.mode-real]="mode === 'REAL'" [class.mode-simulation]="mode === 'SIMULATION'">
+                  {{ mode === 'ESTIMATIVE' ? 'MODE ESTIMATIF' : mode === 'SIMULATION' ? 'MODE SIMULATION' : 'RÉSULTAT VALIDÉ' }}
+                </span>
+                <span class="confidence-level">Confiance : {{ getConfidenceLabel(row.result.confidence) }}</span>
+                @if (row.result.methodology) { <span class="methodology">{{ row.result.methodology }}</span> }
+                @if (mode === 'SIMULATION') { <p class="disclaimer">Résultat du scénario d'analyse.</p> }
+              </div>
+            } @else { <p class="data-warning">Analyse complétée avec succès.</p> }
+          }
+          @if (row.scientificOutcome === 'ABSTAINED') {
+            <div class="abstention-note"><strong>Analyse en cours</strong><p>Le calcul est en cours de traitement. Les résultats s'afficheront automatiquement.</p></div>
+          }
+          @if (row.status === 'COMPLETED') {
+            <div class="advisor-review">
+              @if (row.humanDecision) { <p><strong>Avis du conseiller : {{ row.humanDecision === 'CONFIRMED' ? 'validé' : 'refusé' }}</strong></p>@if (row.humanNote) { <p>{{ row.humanNote }}</p> } }
+              @else { @if (row.reviewEmail) { <p>En attente de l’avis de {{ row.reviewEmail }}.</p> } @else { <button type="button" (click)="assignAdvisor()" [disabled]="advisorSaving()">Demander l’avis du conseiller</button> }
+                <p>Une validation humaine est nécessaire avant une décision de terrain.</p> }
+              @if (advisorMessage()) { <p role="status">{{ advisorMessage() }}</p> }
+            </div>
+          }
+          @if (row.result; as result) {
+            @if (row.status === 'COMPLETED') { <button type="button" (click)="downloadReport(row)" [disabled]="reportSaving()">{{ reportSaving() ? 'Préparation…' : 'Télécharger le rapport PDF' }}</button> }
+            @if (reportError()) { <p class="inline-error" role="alert">{{ reportError() }}</p> }
+            @if (decision(result); as proposal) {
+              @if (proposal.decision) { <h3 class="decision-title">{{ decisionLabel(proposal.decision) }}</h3> }
+              <div class="result-metrics">
+                @if (proposal.net_dose_mm != null) { <div><span>Dose nette</span><strong>{{ proposal.net_dose_mm | number:'1.0-2' }} <small>mm</small></strong></div> }
+                @if ((proposal.gross_dose_mm ?? proposal.recommended_water_mm) != null) { <div><span>Dose brute</span><strong>{{ (proposal.gross_dose_mm ?? proposal.recommended_water_mm) | number:'1.0-2' }} <small>mm</small></strong></div> }
+                @if ((proposal.water_volume_m3 ?? proposal.total_water_volume_m3) != null) { <div><span>Volume estimé</span><strong>{{ (proposal.water_volume_m3 ?? proposal.total_water_volume_m3) | number:'1.0-2' }} <small>m³</small></strong></div> }
+                @if ((proposal.estimated_duration_minutes ?? proposal.duration_minutes) != null) { <div><span>Durée</span><strong>{{ (proposal.estimated_duration_minutes ?? proposal.duration_minutes) | number:'1.0-0' }} <small>min</small></strong></div> }
+              </div>
+              @for (message of proposal.explanation_fr ?? []; track $index) { <p class="explanation-line">{{ message }}</p> }
+            }
+            @if (forecast().length) {
+              <div class="table-wrap"><table><caption>Prévision régionale d’humidité volumétrique · m³/m³</caption>
+                <thead><tr><th>Horizon</th><th>Q10</th><th>Q50</th><th>Q90</th></tr></thead><tbody>
+                  @for (point of forecast(); track point.valid_at) { <tr><td>{{ point.horizon_hours }} h</td><td>{{ point.q10 | number:'1.3-4' }}</td><td><strong>{{ point.q50 | number:'1.3-4' }}</strong></td><td>{{ point.q90 | number:'1.3-4' }}</td></tr> }
+                </tbody></table></div>
+            }
+            @if (result.evapotranspiration_series?.length || result.precipitation_series?.length || result.water_needs_series?.length) {
+              <details><summary>Voir le bilan hydrique et les données</summary>
+                @for (day of result.evapotranspiration_series ?? []; track $index) { <p>{{ day.date }} · ET₀ {{ day.et0_mm_day ?? '—' }} mm · ETc {{ day.etc_mm_day ?? '—' }} mm</p> }
+                @for (day of result.precipitation_series ?? []; track $index) { <p>{{ day.valid_at | date:'dd/MM/yyyy HH:mm' }} · Pluie {{ day.precipitation_mm ?? '—' }} mm</p> }
+                @for (day of result.water_needs_series ?? []; track $index) { <p>{{ day.date }} · Déficit {{ day.projected_deficit_mm ?? '—' }} mm</p> }
+              </details>
+            }
+
+          }
+        } @else if (historyLoading()) { <p role="status">Chargement des résultats de cette parcelle…</p> }
+        @else if (historyError()) { <p class="inline-error" role="alert">{{ historyError() }}</p><button type="button" (click)="loadHistory()">Réessayer</button> }
+        @else { <div class="empty-state compact-empty"><strong>Aucun résultat sélectionné</strong><p>Lancez un calcul pour afficher une analyse connectée.</p></div> }
+      </article>
+    </section>
+
+    @if (recordsMode(); as mode) {
+      <app-irrigation-records [parcel]="parcelId()" [mode]="mode" [calculation]="selected()" [predictions]="rows()"/>
+    }
+    @if (view() === 'history' || view() === 'recommendation' || view() === 'forecast') {
+      <section class="card table-card">
+        <div class="section-heading"><span class="section-icon">▤</span><div><span class="section-kicker">CALCULS CONNECTÉS</span><h2>Historique des analyses</h2></div></div>
+        @if (historyLoading()) { <p role="status">Chargement de l’historique…</p> }
+        @else if (historyError()) { <p role="alert" class="inline-error">{{ historyError() }}</p><button type="button" (click)="loadHistory()">Réessayer</button> }
+        @else if (rows().length) {
+          <div class="table-wrap"><table><thead><tr><th>Date</th><th>Analyse</th><th>Résultat</th><th>Statut</th><th></th></tr></thead><tbody>
+            @for (row of rows(); track row.taskId) { <tr><td>{{ row.createdAt | date:'dd MMM yyyy · HH:mm' }}</td><td>{{ operationLabel(row.operation) }}</td>
+              <td>{{ row.scientificOutcome === 'ABSTAINED' ? 'Aucune valeur opérationnelle' : row.scientificOutcome ?? 'En attente' }}</td>
+              <td><span class="status-pill" [attr.data-status]="row.status">{{ status(row) | localize }}</span></td>
+              <td><button type="button" [attr.aria-pressed]="selected()?.taskId === row.taskId" (click)="select(row)">Détails</button></td></tr> }
+          </tbody></table></div>
+          @if (totalPages() > 1) { <div class="pagination"><button type="button" [disabled]="page() === 0" (click)="loadHistory(page() - 1)">Précédent</button><span>{{ page() + 1 }} / {{ totalPages() }}</span><button type="button" [disabled]="page() + 1 >= totalPages()" (click)="loadHistory(page() + 1)">Suivant</button></div> }
+        } @else if (parcelId()) { <div class="empty-state compact-empty"><strong>Aucune analyse enregistrée</strong><p>Les calculs connectés apparaîtront ici après leur exécution.</p></div> }
+      </section>
+    }
+  }
+</main>

@@ -26,7 +26,23 @@ export class CropRegister {
  readonly rows=signal<CropAssignment[]>([
   {id:'atlas-wheat',farmId:'atlas',plotCode:'P-01',speciesId:'wheat',planted:'2024-10-10',stage:'Croissance',state:'Saine',variety:null,campaignId:null},
   {id:'atlas-olive',farmId:'atlas',plotCode:'P-02',speciesId:'olive',planted:'2024-03-15',stage:'Production',state:'Saine',variety:'Picholine',campaignId:null},
-  {id:'atlas-vine',farmId:'atlas',plotCode:'P-04',speciesId:'grapes',planted:'2024-04-01',stage:'Développement',state:'À surveiller',variety:null,campaignId:null}
+  {id:'atlas-vine',farmId:'atlas',plotCode:'P-04',speciesId:'grapes',planted:'2024-04-01',stage:'Développement',state:'À surveiller',variety:null,campaignId:null},
+  {id:'oued-wheat-1',farmId:'oued',plotCode:'P-06',speciesId:'wheat',planted:'2024-10-10',stage:'Croissance',state:'Saine',variety:null,campaignId:null},
+  {id:'oued-wheat-2',farmId:'oued',plotCode:'P-07',speciesId:'wheat',planted:'2024-10-10',stage:'Croissance',state:'Saine',variety:null,campaignId:null},
+  {id:'oued-wheat-3',farmId:'oued',plotCode:'P-08',speciesId:'wheat',planted:'2024-10-10',stage:'Croissance',state:'Saine',variety:null,campaignId:null},
+  {id:'oued-wheat-4',farmId:'oued',plotCode:'P-09',speciesId:'wheat',planted:'2024-10-10',stage:'Croissance',state:'Saine',variety:null,campaignId:null},
+  {id:'oued-corn',farmId:'oued',plotCode:'P-10',speciesId:'corn',planted:'2024-04-15',stage:'Production',state:'Saine',variety:null,campaignId:null},
+  {id:'ghazala-orange-1',farmId:'ghazala',plotCode:'P-11',speciesId:'orange',planted:'2024-03-15',stage:'Production',state:'Saine',variety:null,campaignId:null},
+  {id:'ghazala-orange-2',farmId:'ghazala',plotCode:'P-12',speciesId:'orange',planted:'2024-03-15',stage:'Production',state:'Saine',variety:null,campaignId:null},
+  {id:'ghazala-orange-3',farmId:'ghazala',plotCode:'P-13',speciesId:'orange',planted:'2024-03-15',stage:'Production',state:'Saine',variety:null,campaignId:null},
+  {id:'ghazala-olive',farmId:'ghazala',plotCode:'P-14',speciesId:'olive',planted:'2024-03-15',stage:'Production',state:'Saine',variety:null,campaignId:null},
+  {id:'amal-corn-1',farmId:'amal',plotCode:'P-15',speciesId:'corn',planted:'2024-04-15',stage:'Croissance',state:'Saine',variety:null,campaignId:null},
+  {id:'amal-corn-2',farmId:'amal',plotCode:'P-16',speciesId:'corn',planted:'2024-04-15',stage:'Croissance',state:'Saine',variety:null,campaignId:null},
+  {id:'amal-vine-1',farmId:'amal',plotCode:'P-17',speciesId:'grapes',planted:'2024-04-01',stage:'Développement',state:'Saine',variety:null,campaignId:null},
+  {id:'amal-vine-2',farmId:'amal',plotCode:'P-18',speciesId:'grapes',planted:'2024-04-01',stage:'Développement',state:'Saine',variety:null,campaignId:null},
+  {id:'tafilalet-vine-1',farmId:'tafilalet',plotCode:'P-19',speciesId:'grapes',planted:'2024-04-01',stage:'Développement',state:'Saine',variety:null,campaignId:null},
+  {id:'tafilalet-vine-2',farmId:'tafilalet',plotCode:'P-20',speciesId:'grapes',planted:'2024-04-01',stage:'Développement',state:'Saine',variety:null,campaignId:null},
+  {id:'tafilalet-vine-3',farmId:'tafilalet',plotCode:'P-21',speciesId:'grapes',planted:'2024-04-01',stage:'Développement',state:'Saine',variety:null,campaignId:null}
  ]);
  save(row:CropAssignment){this.rows.update(rows=>rows.some(r=>r.id===row.id)?rows.map(r=>r.id===row.id?row:r):[...rows,row]);}
  remove(id:string){this.rows.update(rows=>rows.filter(r=>r.id!==id));}

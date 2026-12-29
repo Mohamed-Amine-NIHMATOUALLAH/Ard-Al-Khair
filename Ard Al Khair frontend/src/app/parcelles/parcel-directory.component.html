@@ -1,0 +1,198 @@
+<section aria-labelledby="parcel-title" class="parcel-page">
+  <nav [attr.aria-label]="'Fil d’Ariane' | localize">
+    <a routerLink="/exploitations">{{ 'Exploitations & Parcelles' | localize }}</a><span aria-hidden="true">›</span>
+    <span>{{ 'Parcelles' | localize }}</span>
+  </nav>
+  <header class="parcel-hero">
+    <app-icon name="Pin"/>
+    <div><h1 id="parcel-title">{{ 'Gestion des parcelles' | localize }}</h1>
+    <p>{{ 'Consultez et gérez les parcelles de votre compte.' | localize }}</p></div>
+    <div class="parcel-orbit" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
+    <button class="primary" type="button" [disabled]="saving() || loading()" (click)="startCreate()">
+      {{ 'Ajouter une parcelle' | localize }}
+    </button>
+  </header>
+  @if(status()){<p class="success" role="status">{{ status() | localize }}</p>}
+  <div class="workspace">
+    <section class="card directory" aria-labelledby="parcel-list">
+      <h2 id="parcel-list">{{ 'Mes parcelles' | localize }}</h2>
+      <label>{{ 'Rechercher une parcelle' | localize }}
+        <input type="search" [placeholder]="'Nom ou localisation' | localize"
+          [ngModel]="query()" (ngModelChange)="query.set($event)">
+      </label>
+      @if(loading()){<p role="status">{{ 'Chargement des parcelles…' | localize }}</p>}
+      @else if(listError()){
+        <p role="alert">{{ listError() | localize }}</p>
+        <button type="button" (click)="reload()">{{ 'Réessayer' | localize }}</button>
+      } @else if(filtered().length){
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th scope="col">{{ 'Nom' | localize }}</th><th scope="col">{{ 'Localisation' | localize }}</th>
+              <th scope="col">{{ 'Superficie' | localize }}</th><th scope="col">{{ 'Action' | localize }}</th>
+            </tr></thead>
+            <tbody>
+              @for(parcel of filtered(); track parcel.id){
+                <tr [class.selected]="selected()?.id === parcel.id">
+                  <th scope="row">{{ parcel.nom }}</th><td>{{ parcel.localisation }}</td>
+                  <td>{{ parcel.superficieHectares | number:'1.0-4' }} ha</td>
+                  <td><button type="button" [disabled]="saving()" (click)="open(parcel.id)"
+                    [attr.aria-label]="('Consulter' | localize) + ' ' + parcel.nom">{{ 'Consulter' | localize }}</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p>{{ (parcels().length ? 'Aucune parcelle ne correspond à la recherche.' : 'Aucune parcelle enregistrée.') | localize }}</p>
+      }
+    </section>
+
+    <section class="card parcel-detail" aria-labelledby="parcel-detail">
+      @if(mode()){
+        <h2 id="parcel-detail">{{ (mode() === 'create' ? 'Nouvelle parcelle' : 'Modifier la parcelle') | localize }}</h2>
+        <form #form="ngForm" (ngSubmit)="submit(form)">
+          <label>{{ 'Nom de la parcelle' | localize }}
+            <input name="nom" [(ngModel)]="draft.nom" required maxlength="120" [disabled]="saving()">
+          </label>
+          <label>{{ 'Localisation' | localize }}
+            <input name="localisation" [(ngModel)]="draft.localisation" required maxlength="160" [disabled]="saving()">
+          </label>
+          <label>{{ 'Superficie en hectares' | localize }}
+            <input name="superficie" type="number" [(ngModel)]="draft.superficieHectares"
+              min="0.0001" max="99999999.9999" step="any" required [disabled]="saving()">
+          </label>
+          <details class="parcel-advanced">
+            <summary>Coordonnées pour la météo et les prévisions régionales</summary>
+          <div class="coordinates">
+            <label>{{ 'Latitude' | localize }}
+              <input name="latitude" type="number" [(ngModel)]="draft.latitude" min="-90" max="90"
+                step="any" [disabled]="saving()">
+            </label>
+            <label>{{ 'Longitude' | localize }}
+              <input name="longitude" type="number" [(ngModel)]="draft.longitude" min="-180" max="180"
+                step="any" [disabled]="saving()">
+            </label>
+          </div>
+          <small>{{ 'Les coordonnées sont facultatives. Renseignez-les ensemble.' | localize }}</small>
+          </details>
+          <details class="parcel-advanced">
+            <summary>Culture et caractéristiques pour l’irrigation</summary>
+          <fieldset class="agronomy-fields">
+            <legend>{{ 'Caractéristiques agronomiques' | localize }}</legend>
+            <p>Vous pouvez enregistrer les informations connues maintenant et compléter la fiche plus tard. Le calcul d’irrigation indiquera les données encore nécessaires.</p>
+            <div class="coordinates">
+              <label>{{ 'Culture' | localize }}
+                <input name="cropType" [(ngModel)]="draft.cropType" maxlength="64" [disabled]="saving()">
+              </label>
+              <label>{{ 'Stade de croissance' | localize }}
+                <input name="growthStage" [(ngModel)]="draft.growthStage" maxlength="32" [disabled]="saving()">
+              </label>
+            </div>
+            <label>{{ 'Type de sol' | localize }}
+              <input name="soilType" [(ngModel)]="draft.soilType" maxlength="32" [disabled]="saving()">
+            </label>
+            <div class="coordinates">
+              <label>{{ 'Capacité au champ (m³/m³)' | localize }}
+                <input name="fieldCapacity" type="number" [(ngModel)]="draft.fieldCapacityM3M3"
+                  min="0" max="1" step="0.001" [disabled]="saving()">
+              </label>
+              <label>{{ 'Point de flétrissement permanent (m³/m³)' | localize }}
+                <input name="wiltingPoint" type="number" [(ngModel)]="draft.permanentWiltingPointM3M3"
+                  min="0" max="1" step="0.001" [disabled]="saving()">
+              </label>
+            </div>
+            <div class="coordinates">
+              <label>{{ 'Profondeur racinaire (m)' | localize }}
+                <input name="rootDepth" type="number" [(ngModel)]="draft.rootDepthM"
+                  min="0.01" max="99.99" step="0.01" [disabled]="saving()">
+              </label>
+              <label>{{ 'Fraction de déplétion' | localize }}
+                <input name="depletion" type="number" [(ngModel)]="draft.depletionFraction"
+                  min="0" max="1" step="0.01" [disabled]="saving()">
+              </label>
+            </div>
+            <div class="coordinates">
+              <label>{{ 'Coefficient cultural' | localize }}
+                <input name="cropCoefficient" type="number" [(ngModel)]="draft.cropCoefficient"
+                  min="0.01" max="9.99" step="0.01" [disabled]="saving()">
+              </label>
+              <label>{{ 'Méthode d’irrigation' | localize }}
+                <input name="irrigationMethod" [(ngModel)]="draft.irrigationMethod" maxlength="32" [disabled]="saving()">
+              </label>
+            </div>
+            <div class="coordinates">
+              <label>{{ 'Efficience d’irrigation' | localize }}
+                <input name="irrigationEfficiency" type="number" [(ngModel)]="draft.irrigationEfficiency"
+                  min="0" max="1" step="0.01" [disabled]="saving()">
+              </label>
+              <label>{{ 'Débit (m³/h)' | localize }}
+                <input name="flowRate" type="number" [(ngModel)]="draft.flowRateM3H"
+                  min="0.01" max="999999.99" step="0.01" [disabled]="saving()">
+              </label>
+            </div>
+            <label>{{ 'Contraintes d’irrigation (objet JSON, saisir {} si aucune)' | localize }}
+              <textarea name="irrigationConstraints" [(ngModel)]="draft.irrigationConstraintsJson"
+                rows="3" [disabled]="saving()"></textarea>
+            </label>
+          </fieldset>
+          </details>
+          @if(formError()){<p role="alert">{{ formError() | localize }}</p>}
+          @if(conflict()){<button type="button" (click)="reloadConflict()">{{ 'Recharger la parcelle' | localize }}</button>}
+          <div class="actions">
+            <button type="button" [disabled]="saving()" (click)="cancelEdit()">{{ 'Annuler' | localize }}</button>
+            <button class="primary" type="submit" [disabled]="saving() || conflict()">
+              {{ (saving() ? 'Enregistrement…' : 'Enregistrer') | localize }}
+            </button>
+          </div>
+        </form>
+      } @else {
+        <h2 id="parcel-detail">{{ 'Détail de la parcelle' | localize }}</h2>
+        @if(loadingDetail()){<p role="status">{{ 'Chargement…' | localize }}</p>}
+        @if(detailError()){<p role="alert">{{ detailError() | localize }}</p>}
+        @if(selected(); as parcel){
+          <h3>{{ parcel.nom }}</h3>
+          @if(!parcel.agronomicDataComplete){
+            <p class="missing-agronomy" role="status">
+              {{ 'Caractéristiques agronomiques à compléter :' | localize }}
+              {{ missingAgronomy(parcel).join(', ') | localize }}
+              <button type="button" [disabled]="saving()" (click)="startEdit(parcel)">
+                {{ 'Compléter la fiche agronomique' | localize }}
+              </button>
+            </p>
+          }
+          <dl>
+            <div><dt>{{ 'Localisation' | localize }}</dt><dd>{{ parcel.localisation }}</dd></div>
+            <div><dt>{{ 'Superficie' | localize }}</dt><dd>{{ parcel.superficieHectares | number:'1.0-4' }} ha</dd></div>
+            @if(parcel.cropType){<div><dt>{{ 'Culture' | localize }}</dt><dd>{{ parcel.cropType | localize }}</dd></div>}
+            @if(parcel.soilType){<div><dt>{{ 'Type de sol' | localize }}</dt><dd>{{ parcel.soilType | localize }}</dd></div>}
+            @if(parcel.fieldCapacityM3M3 !== null){<div><dt>{{ 'Capacité au champ (m³/m³)' | localize }}</dt><dd>{{ parcel.fieldCapacityM3M3 }}</dd></div>}
+            @if(parcel.permanentWiltingPointM3M3 !== null){<div><dt>{{ 'Point de flétrissement (m³/m³)' | localize }}</dt><dd>{{ parcel.permanentWiltingPointM3M3 }}</dd></div>}
+            @if(parcel.latitude !== null && parcel.longitude !== null){
+              <div><dt>{{ 'Coordonnées' | localize }}</dt><dd>{{ parcel.latitude }}, {{ parcel.longitude }}</dd></div>
+            }
+            <div><dt>{{ 'Dernière modification' | localize }}</dt><dd>{{ parcel.modifieLe | date:'dd/MM/yyyy HH:mm' }}</dd></div>
+          </dl>
+          <div class="actions">
+            <button type="button" [disabled]="saving()" (click)="startEdit(parcel)">{{ 'Modifier la parcelle' | localize }}</button>
+            <button class="danger" type="button" [disabled]="saving()" (click)="deleteDialog.showModal()">
+              {{ 'Supprimer la parcelle' | localize }}
+            </button>
+          </div>
+          <dialog #deleteDialog aria-labelledby="parcel-delete" (cancel)="saving() && $event.preventDefault()">
+            <h3 id="parcel-delete">{{ 'Confirmer la suppression' | localize }}</h3>
+            <p>{{ 'Supprimer définitivement la parcelle suivante ?' | localize }} <strong>{{ parcel.nom }}</strong></p>
+            <div class="actions">
+              <button type="button" [disabled]="saving()" (click)="deleteDialog.close()">{{ 'Annuler' | localize }}</button>
+              <button class="danger" type="button" [disabled]="saving()" (click)="remove(parcel,deleteDialog)">
+                {{ 'Supprimer définitivement' | localize }}
+              </button>
+            </div>
+          </dialog>
+        } @else if(!loadingDetail() && !detailError()){
+          <p>{{ 'Sélectionnez une parcelle pour consulter sa fiche.' | localize }}</p>
+        }
+      }
+    </section>
+  </div>
+</section>

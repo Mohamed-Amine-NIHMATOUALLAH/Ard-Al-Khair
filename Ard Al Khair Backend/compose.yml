@@ -3,8 +3,8 @@ services:
   rabbitmq:
     image: rabbitmq:4.1-management-alpine
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in the engine .env file}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in the engine .env file}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in backend .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in backend .env}
       RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/ard-irrigation}
     expose:
       - "5672"
@@ -29,18 +29,17 @@ services:
       PARCEL_DB_PASSWORD: ${PARCEL_DB_PASSWORD:?Set PARCEL_DB_PASSWORD}
       SENSOR_DB_PASSWORD: ${SENSOR_DB_PASSWORD:?Set SENSOR_DB_PASSWORD}
       NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?Définir NOTIFICATION_DB_PASSWORD}
+      DISEASE_DB_PASSWORD: ${DISEASE_DB_PASSWORD:?Définir DISEASE_DB_PASSWORD}
+      HISTORY_DB_PASSWORD: ${HISTORY_DB_PASSWORD:?Définir HISTORY_DB_PASSWORD}
+      IRRIGATION_DB_PASSWORD: ${IRRIGATION_DB_PASSWORD:?Set IRRIGATION_DB_PASSWORD in backend .env}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./infrastructure/postgres/10-create-databases.sh:/docker-entrypoint-initdb.d/10-create-databases.sh:ro
+      - ./infrastructure/postgres/20-create-irrigation-database.sql:/docker-entrypoint-initdb.d/20-create-irrigation-database.sql:ro
     healthcheck:
-      test:
-        - CMD-SHELL
-        - >-
-          PGPASSWORD=$$POSTGRES_PASSWORD psql -h 127.0.0.1 -U postgres -d postgres -Atqc
-          "SELECT count(*) FROM pg_database WHERE datname IN ('ard_access_db', 'keycloak_db', 'ard_notification_db')"
-          | grep -qx 3
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
       interval: 5s
       timeout: 4s
       retries: 20
@@ -58,10 +57,12 @@ services:
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Définir KEYCLOAK_ADMIN_PASSWORD}
       KC_HOSTNAME: http://localhost:9090
       KC_HEALTH_ENABLED: "true"
+      JAVA_OPTS_APPEND: -Xms64m -Xmx256m
     ports:
       - "127.0.0.1:9090:8080"
     volumes:
       - ./infrastructure/keycloak/ard-al-khair-realm.json:/opt/keycloak/data/import/ard-al-khair-realm.json:ro
+      - ./infrastructure/keycloak/themes/ard-al-khair:/opt/keycloak/themes/ard-al-khair:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -73,9 +74,10 @@ services:
     networks: [backend]
 
   mailpit:
-    image: axllent/mailpit:v1.34.0
+    image: axllent/mailpit:v1
     profiles: [mail-test]
     ports:
+      - "127.0.0.1:1025:1025"
       - "127.0.0.1:8025:8025"
     healthcheck:
       test: ["CMD", "/mailpit", "readyz"]
@@ -85,7 +87,10 @@ services:
     networks: [backend]
 
   access-service:
-    profiles: [access]
+    # The gateway is part of the cloud stack and depends on access-service.
+    # Keep the dedicated access profile while allowing the complete cloud
+    # profile to resolve its dependency graph in one command.
+    profiles: [access, cloud]
     build:
       context: .
       dockerfile: services/access-service/Dockerfile
@@ -95,6 +100,7 @@ services:
       ACCESS_KEYCLOAK_CLIENT_SECRET: ${ACCESS_KEYCLOAK_CLIENT_SECRET:?Définir ACCESS_KEYCLOAK_CLIENT_SECRET}
       ACCESS_ADMIN_MFA_ACR: ${ACCESS_ADMIN_MFA_ACR:-ard-admin-mfa}
       ACCESS_OIDC_USERINFO: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/userinfo
+      ACCESS_REQUIRE_REGISTRATION_EMAIL_VERIFICATION: "false"
       JAVA_TOOL_OPTIONS: -Duser.timezone=UTC
     ports:
       - "127.0.0.1:8081:8081"
@@ -110,6 +116,19 @@ services:
       retries: 30
     networks: [backend]
 
+  crop-engine:
+    profiles: [cloud]
+    build:
+      context: ./services/crop-engine
+    expose: ["8010"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/health', timeout=3).close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks: [backend]
+
   parcel-service:
     profiles: [cloud]
     build:
@@ -118,20 +137,29 @@ services:
       args:
         PARCEL_MAVEN_PROFILE: spring-cloud
     environment:
-      SPRING_PROFILES_ACTIVE: docker,cloud
+      SPRING_PROFILES_ACTIVE: cloud
+      CROP_ENGINE_URL: http://crop-engine:8010
       PARCEL_DB_URL: jdbc:postgresql://postgres:5432/ard_parcel_db
       PARCEL_DB_USER: ard_parcel_user
       PARCEL_DB_PASSWORD: ${PARCEL_DB_PASSWORD:?Définir PARCEL_DB_PASSWORD}
+      PARCEL_LOCAL_SUBJECT: ${PARCEL_LOCAL_SUBJECT:-00000000-0000-0000-0000-000000000001}
       PARCEL_OIDC_ISSUER: http://localhost:9090/realms/ard-al-khair
       PARCEL_OIDC_JWKS: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
-      CONFIG_SERVER_URL: http://config-server:8888/internal-config
+      CONFIG_SERVER_URL: http://config-server:8888
       CONFIG_SERVER_USERNAME: ${CONFIG_SERVER_USERNAME:-config-client}
       CONFIG_SERVER_PASSWORD: ${CONFIG_SERVER_PASSWORD:-}
       EUREKA_URL: http://${EUREKA_USERNAME:-discovery-client}:${EUREKA_PASSWORD:-}@discovery-server:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:?Définir RABBITMQ_DEFAULT_USER}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Définir RABBITMQ_DEFAULT_PASS}
+      SPRING_RABBITMQ_VIRTUAL_HOST: ${RABBITMQ_DEFAULT_VHOST:-/ard-irrigation}
       JAVA_TOOL_OPTIONS: -Duser.timezone=UTC
     ports:
       - "127.0.0.1:8082:8082"
     depends_on:
+      crop-engine:
+        condition: service_started
       postgres:
         condition: service_healthy
       keycloak:
@@ -159,12 +187,18 @@ services:
       SENSOR_DB_URL: jdbc:postgresql://postgres:5432/ard_sensor_db
       SENSOR_DB_USER: ard_sensor_user
       SENSOR_DB_PASSWORD: ${SENSOR_DB_PASSWORD:?Définir SENSOR_DB_PASSWORD}
+      SENSOR_LOCAL_SUBJECT: ${SENSOR_LOCAL_SUBJECT:-00000000-0000-0000-0000-000000000001}
       SENSOR_OIDC_ISSUER: http://localhost:9090/realms/ard-al-khair
       SENSOR_OIDC_JWKS: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
-      CONFIG_SERVER_URL: http://config-server:8888/internal-config
+      CONFIG_SERVER_URL: http://config-server:8888
       CONFIG_SERVER_USERNAME: ${CONFIG_SERVER_USERNAME:-config-client}
       CONFIG_SERVER_PASSWORD: ${CONFIG_SERVER_PASSWORD:-}
       EUREKA_URL: http://${EUREKA_USERNAME:-discovery-client}:${EUREKA_PASSWORD:-}@discovery-server:8761/eureka/
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:?Définir RABBITMQ_DEFAULT_USER}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Définir RABBITMQ_DEFAULT_PASS}
+      SPRING_RABBITMQ_VIRTUAL_HOST: ${RABBITMQ_DEFAULT_VHOST:-/ard-irrigation}
       JAVA_TOOL_OPTIONS: -Duser.timezone=UTC
     ports:
       - "127.0.0.1:8083:8083"
@@ -184,8 +218,46 @@ services:
       retries: 30
     networks: [backend]
 
-  config-server:
+  dashboard-service:
     profiles: [cloud]
+    build:
+      context: .
+      dockerfile: services/dashboard-service/Dockerfile
+      args:
+        DASHBOARD_MAVEN_PROFILE: spring-cloud
+    environment:
+      SPRING_PROFILES_ACTIVE: docker,cloud
+      DASHBOARD_PARCEL_SERVICE_URL: http://parcel-service:8082
+      DASHBOARD_SENSOR_SERVICE_URL: http://sensor-service:8083
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:9090/realms/ard-al-khair
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
+      CONFIG_SERVER_URL: http://config-server:8888
+      CONFIG_SERVER_USERNAME: ${CONFIG_SERVER_USERNAME:-config-client}
+      CONFIG_SERVER_PASSWORD: ${CONFIG_SERVER_PASSWORD:-}
+      EUREKA_URL: http://${EUREKA_USERNAME:-discovery-client}:${EUREKA_PASSWORD:-}@discovery-server:8761/eureka/
+      JAVA_TOOL_OPTIONS: -Duser.timezone=UTC
+    ports:
+      - "127.0.0.1:8085:8084"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+      parcel-service:
+        condition: service_healthy
+      sensor-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8084/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+    networks: [backend]
+
+  config-server:
+    profiles: [cloud, irrigation]
     build:
       context: .
       dockerfile: services/config-server/Dockerfile
@@ -204,7 +276,7 @@ services:
     networks: [backend]
 
   discovery-server:
-    profiles: [cloud]
+    profiles: [cloud, irrigation]
     build:
       context: .
       dockerfile: services/discovery-server/Dockerfile
@@ -220,6 +292,8 @@ services:
       SPRING_CLOUD_CONFIG_PASSWORD: ${CONFIG_SERVER_PASSWORD:-}
       EUREKA_USERNAME: ${EUREKA_USERNAME:-discovery-client}
       EUREKA_PASSWORD: ${EUREKA_PASSWORD:-}
+    ports:
+      - "127.0.0.1:8761:8761"
     depends_on:
       config-server:
         condition: service_healthy
@@ -246,7 +320,19 @@ services:
       EUREKA_URL: http://${EUREKA_USERNAME:-discovery-client}:${EUREKA_PASSWORD:-}@discovery-server:8761/eureka/
       KEYCLOAK_ISSUER_URI: http://localhost:9090/realms/ard-al-khair
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
-      GATEWAY_CORS_ALLOWED_ORIGINS: ${GATEWAY_CORS_ALLOWED_ORIGINS:-http://localhost:4200}
+      # Local routes use explicit service addresses; the gateway does not need Eureka's client registry.
+      EUREKA_CLIENT_FETCH_REGISTRY: "false"
+      GATEWAY_CORS_ALLOWED_ORIGINS: ${GATEWAY_CORS_ALLOWED_ORIGINS:-http://localhost:4200,http://127.0.0.1:4200}
+      GATEWAY_LOCAL_AUTH_BYPASS: ${GATEWAY_LOCAL_AUTH_BYPASS:-false}
+      GATEWAY_RESPONSE_TIMEOUT: ${GATEWAY_RESPONSE_TIMEOUT:-120s}
+      GATEWAY_NOTIFICATION_URI: ${GATEWAY_NOTIFICATION_URI:-http://notification-service:8086}
+      GATEWAY_DISEASE_URI: ${GATEWAY_DISEASE_URI:-http://disease-service:8087}
+      GATEWAY_HISTORY_URI: ${GATEWAY_HISTORY_URI:-http://history-service:8088}
+      GATEWAY_PARCEL_URI: ${GATEWAY_PARCEL_URI:-http://parcel-service:8082}
+      GATEWAY_SENSOR_URI: ${GATEWAY_SENSOR_URI:-http://sensor-service:8083}
+      GATEWAY_IRRIGATION_URI: http://irrigation-service:8084
+      GATEWAY_DASHBOARD_URI: http://dashboard-service:8084
+      GATEWAY_ACCESS_URI: ${GATEWAY_ACCESS_URI:-http://access-service:8081}
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
@@ -262,15 +348,18 @@ services:
     networks: [backend]
 
   irrigation-engine:
+    profiles: [irrigation]
     build:
       context: ../Ard Al Khair AI/irrigation-engine
       dockerfile: Dockerfile
     environment:
       ARD_AMQP_ENABLED: ${ARD_AMQP_ENABLED:-true}
-      ARD_AMQP_HOST: ard-al-khair-full-rabbitmq-1
+      # Resolve the broker through the Compose network, independently of the
+      # project name used by the local or CI environment.
+      ARD_AMQP_HOST: rabbitmq
       ARD_AMQP_PORT: "5672"
-      ARD_AMQP_USER: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in the engine .env file}
-      ARD_AMQP_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in the engine .env file}
+      ARD_AMQP_USER: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in backend .env}
+      ARD_AMQP_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in backend .env}
       ARD_AMQP_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/ard-irrigation}
       ARD_AMQP_HEARTBEAT_SECONDS: ${ARD_AMQP_HEARTBEAT_SECONDS:-30}
       ARD_AMQP_MAX_RETRIES: ${ARD_AMQP_MAX_RETRIES:-3}
@@ -286,17 +375,20 @@ services:
     volumes:
       - irrigation-amqp-state:/var/lib/ard-irrigation
       - type: bind
-        source: ${ARD_TIMESFM_MODEL_DIR:?Set ARD_TIMESFM_MODEL_DIR in the engine .env file}
+        source: ${ARD_TIMESFM_MODEL_DIR:-../Ard Al Khair AI/irrigation-engine/assets/timesfm}
         target: /models/timesfm
         read_only: true
         bind:
           create_host_path: false
       - type: bind
-        source: ${ARD_TIMESFM_PROTOCOL_PATH:?Set ARD_TIMESFM_PROTOCOL_PATH in the engine .env file}
+        source: ${ARD_TIMESFM_PROTOCOL_PATH:-../Ard Al Khair AI/irrigation-engine/assets/protocols/protocol.json}
         target: /run/ard-al-khair/protocol.json
         read_only: true
         bind:
           create_host_path: false
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     expose:
       - "8001"
     restart: unless-stopped
@@ -310,7 +402,7 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
-    networks: [backend, irrigation-broker]
+    networks: [backend]
 
   irrigation-service:
     profiles: [irrigation]
@@ -318,15 +410,15 @@ services:
       context: ./services/irrigation-service
       dockerfile: Dockerfile
     environment:
-      SPRING_PROFILES_ACTIVE: ${IRRIGATION_SPRING_PROFILES:-docker}
+      SPRING_PROFILES_ACTIVE: ${IRRIGATION_SPRING_PROFILES:-docker,cloud}
       SERVER_PORT: "8084"
       IRRIGATION_DB_URL: jdbc:postgresql://postgres:5432/ard_irrigation_db
       IRRIGATION_DB_USER: ard_irrigation_user
       IRRIGATION_DB_PASSWORD: ${IRRIGATION_DB_PASSWORD:?Set IRRIGATION_DB_PASSWORD in backend .env}
-      RABBITMQ_HOST: ard-al-khair-full-rabbitmq-1
+      RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: "5672"
-      RABBITMQ_USER: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in engine .env}
-      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in engine .env}
+      RABBITMQ_USER: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in backend .env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in backend .env}
       RABBITMQ_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/ard-irrigation}
       IRRIGATION_OIDC_ISSUER: http://localhost:9090/realms/ard-al-khair
       IRRIGATION_OIDC_JWKS: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
@@ -341,6 +433,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8084/actuator/health"]
@@ -348,26 +442,33 @@ services:
       timeout: 5s
       retries: 12
       start_period: 60s
-    networks: [backend, irrigation-broker]
+    networks: [backend]
 
   notification-service:
+    profiles: [cloud, irrigation]
     build:
-      context: .
-      dockerfile: services/notification-service/Dockerfile
+      context: ./services/notification-service
+      dockerfile: Dockerfile
     environment:
       SPRING_PROFILES_ACTIVE: docker
       NOTIFICATION_DB_URL: jdbc:postgresql://postgres:5432/ard_notification_db
       NOTIFICATION_DB_USER: notification_user
       NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?Définir NOTIFICATION_DB_PASSWORD}
-      RABBITMQ_HOST: ard-al-khair-full-rabbitmq-1
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ard_notification_db
+      SPRING_DATASOURCE_USERNAME: notification_user
+      SPRING_DATASOURCE_PASSWORD: ${NOTIFICATION_DB_PASSWORD:?Définir NOTIFICATION_DB_PASSWORD}
+      RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: "5672"
-      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in engine .env}
-      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in engine .env}
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER in backend .env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS in backend .env}
+      RABBITMQ_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/ard-irrigation}
       NOTIFICATION_OIDC_ISSUER: http://localhost:9090/realms/ard-al-khair
       NOTIFICATION_OIDC_JWKS: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
+      EUREKA_URL: http://${EUREKA_USERNAME:-discovery-client}:${EUREKA_PASSWORD:-}@discovery-server:8761/eureka/
       JAVA_TOOL_OPTIONS: -Duser.timezone=UTC
     ports:
       - "127.0.0.1:8086:8086"
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
@@ -375,21 +476,113 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      discovery-server:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8086/actuator/health"]
       interval: 5s
       timeout: 4s
       retries: 30
+      start_period: 45s
+    networks: [backend]
+
+  disease-ai-service:
+    restart: unless-stopped
+    build:
+      context: ./services/disease-ai-service
+      dockerfile: Dockerfile
+    environment:
+      TF_NUM_INTRAOP_THREADS: ${DISEASE_AI_INTRAOP_THREADS:-1}
+      TF_NUM_INTEROP_THREADS: ${DISEASE_AI_INTEROP_THREADS:-1}
+      OMP_NUM_THREADS: ${DISEASE_AI_OMP_THREADS:-1}
+    expose: ["8001"]
+    ports: ["127.0.0.1:18002:8001"]
+    networks: [backend]
+
+  disease-service:
+    profiles: [cloud]
+    build:
+      context: ./services/disease-service
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DISEASE_DB_URL: jdbc:postgresql://postgres:5432/ard_disease_db
+      DISEASE_DB_USER: ard_disease_user
+      DISEASE_DB_PASSWORD: ${DISEASE_DB_PASSWORD:?Définir DISEASE_DB_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ard_disease_db
+      SPRING_DATASOURCE_USERNAME: ard_disease_user
+      SPRING_DATASOURCE_PASSWORD: ${DISEASE_DB_PASSWORD:?Définir DISEASE_DB_PASSWORD}
+      DISEASE_AI_URL: http://disease-ai-service:8001
+      DISEASE_PARCELS_URL: http://parcel-service:8082
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
+      SPRING_CLOUD_CONFIG_USERNAME: ${CONFIG_SERVER_USERNAME:-config-client}
+      SPRING_CLOUD_CONFIG_PASSWORD: ${CONFIG_SERVER_PASSWORD:-}
+      DISEASE_OIDC_ISSUER: http://localhost:9090/realms/ard-al-khair
+      DISEASE_OIDC_JWKS: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
+      EUREKA_URL: http://${EUREKA_USERNAME:-discovery-client}:${EUREKA_PASSWORD:-}@discovery-server:8761/eureka/
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS}
+      RABBITMQ_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/ard-irrigation}
+      JAVA_TOOL_OPTIONS: -Xms96m -Xmx256m -Duser.timezone=UTC
+    ports: ["127.0.0.1:8087:8087"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8087/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+    depends_on:
+      postgres: {condition: service_healthy}
+      keycloak: {condition: service_healthy}
+      config-server: {condition: service_healthy}
+      discovery-server: {condition: service_healthy}
+      disease-ai-service: {condition: service_healthy}
+    networks: [backend]
+
+  history-service:
+    profiles: [cloud]
+    build:
+      context: ./services/history-service
+      dockerfile: Dockerfile
+    environment:
+      # Use the existing JWT chain (!docker) so reports belong to the authenticated subject.
+      SPRING_PROFILES_ACTIVE: cloud
+      HISTORY_DB_URL: jdbc:postgresql://postgres:5432/ard_history_db
+      HISTORY_DB_USER: ard_history_user
+      HISTORY_DB_PASSWORD: ${HISTORY_DB_PASSWORD:?Définir HISTORY_DB_PASSWORD}
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
+      SPRING_CLOUD_CONFIG_USERNAME: ${CONFIG_SERVER_USERNAME:-config-client}
+      SPRING_CLOUD_CONFIG_PASSWORD: ${CONFIG_SERVER_PASSWORD:-}
+      HISTORY_OIDC_ISSUER: http://localhost:9090/realms/ard-al-khair
+      HISTORY_OIDC_JWKS: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
+      HISTORY_DISEASE_URL: http://disease-service:8087
+      EUREKA_URL: http://${EUREKA_USERNAME:-discovery-client}:${EUREKA_PASSWORD:-}@discovery-server:8761/eureka/
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:?Set RABBITMQ_DEFAULT_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?Set RABBITMQ_DEFAULT_PASS}
+      RABBITMQ_VHOST: ${RABBITMQ_DEFAULT_VHOST:-/ard-irrigation}
+    ports: ["127.0.0.1:8088:8088"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8088/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+    depends_on:
+      postgres: {condition: service_healthy}
+      keycloak: {condition: service_healthy}
+      config-server: {condition: service_healthy}
+      discovery-server: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+      notification-service: {condition: service_healthy}
     networks: [backend]
 
 volumes:
   postgres-data:
+  keycloak-data:
   rabbitmq-data:
   irrigation-amqp-state:
 
 networks:
   backend:
     driver: bridge
-  irrigation-broker:
-    external: true
-    name: ard-al-khair-full_backend

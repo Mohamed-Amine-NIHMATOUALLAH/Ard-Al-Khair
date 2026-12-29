@@ -1,0 +1,2776 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ==================================================
+% PACKAGES
+% ==================================================
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{needspace}
+\usepackage{ragged2e}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{tocloft}
+\usepackage{amsmath,amssymb,tabularx,tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+
+\usetikzlibrary{arrows.meta,positioning}
+
+\setlength{\emergencystretch}{3em}
+
+% Compression rapide du PDF avec pdfLaTeX ; les images gardent leur résolution.
+\ifdefined\pdfcompresslevel
+  \pdfcompresslevel=1\relax
+\fi
+
+% Au premier passage, conserver la taille des images pendant la création des références.
+% Les passages suivants incorporent les fichiers dans le PDF.
+
+% Dossiers des images
+\graphicspath{{./}{./figures/}}
+
+% Mode brouillon facultatif : utiliser \rapportdrafttrue pour tester sans images.
+\newif\ifrapportdraft
+\rapportdraftfalse
+\newcommand{\rapportplaceholder}[1]{%
+  \fbox{\parbox[c][2.5cm][c]{0.85\linewidth}{\centering\small
+    Image non affichee\par\medskip
+    \texttt{\detokenize{#1}}\par}}%
+}
+\newcommand{\rapportimage}[2][]{%
+  \ifrapportdraft
+    \rapportplaceholder{#2}%
+  \else
+    \IfFileExists{#2}{\includegraphics[#1]{#2}}{%
+      \IfFileExists{figures/#2}{\includegraphics[#1]{figures/#2}}{%
+        \PackageWarning{rapport}{Image introuvable: #2}%
+        \rapportplaceholder{#2}}}%
+  \fi
+}
+
+
+% Commande des figures experimentales
+\newcommand{\figureexp}[3]{%
+    \begin{figure}[htbp]
+        \centering
+        \rapportimage[
+            width=0.95\textwidth,
+            height=0.58\textheight,
+            keepaspectratio
+        ]{#1}
+        \caption{#2}
+        \label{#3}
+    \end{figure}
+}
+\setlength{\emergencystretch}{3em}
+
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+% ==================================================
+% CONFIGURATION DU RAPPORT
+% ==================================================
+
+\renewcommand{\cftchappresnum}{Chapitre }
+\renewcommand{\cftchapaftersnum}{ -- }
+\setlength{\cftchapnumwidth}{6.8em}
+
+\geometry{
+    left=2.4cm,
+    right=2.4cm,
+    top=2.4cm,
+    bottom=2.4cm
+}
+
+\setstretch{1.28}
+
+\definecolor{emsi}{HTML}{078B3E}
+\definecolor{dark}{HTML}{24342B}
+\definecolor{soft}{HTML}{EAF5ED}
+\definecolor{emsilight}{HTML}{F4FAF6}
+
+\captionsetup{
+    font={small,bf},
+    justification=centering
+}
+
+\newtcolorbox{emsibox}[1][]{
+    enhanced,
+    colback=emsilight,
+    colframe=emsi,
+    coltitle=white,
+    fonttitle=\bfseries,
+    boxrule=0.8pt,
+    leftrule=3pt,
+    arc=3pt,
+    top=6pt,
+    bottom=6pt,
+    left=8pt,
+    right=8pt,
+    title={#1}
+}
+
+\newtcolorbox{mathbox}[1][]{
+    enhanced,
+    colback=gray!5,
+    colframe=dark!45,
+    coltitle=dark,
+    fonttitle=\bfseries\small,
+    boxrule=0.6pt,
+    leftrule=2.5pt,
+    arc=2pt,
+    top=5pt,
+    bottom=5pt,
+    left=8pt,
+    right=8pt,
+    title={#1}
+}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=emsi,
+    pdftitle={Ard Al Khair : Conception et développement d'une plateforme intelligente d'aide à la décision agricole intégrant un assistant IA et un accompagnement par expertise humaine}
+}
+
+\titleformat{\chapter}[display]
+    {\normalfont\bfseries\color{emsi}}
+    {\fontsize{13}{16}\selectfont\MakeUppercase{Chapitre \thechapter}}
+    {6pt}
+    {\fontsize{21}{27}\selectfont\color{dark}}
+    [\vspace{4pt}\textcolor{emsi}{\rule{\textwidth}{1.2pt}}]
+
+\titlespacing*{\chapter}{0pt}{-20pt}{14pt}
+
+\titleformat{\section}
+    {\Large\bfseries\color{emsi}}
+    {\thesection}{0.8em}{}
+
+\titleformat{\subsection}
+    {\large\bfseries\color{black}}
+    {\thesubsection}{0.8em}{}
+
+\setlength{\parskip}{5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+
+\setlist[itemize]{
+    label=\textcolor{emsi}{--},
+    leftmargin=1.4em,
+    itemsep=3pt,
+    topsep=5pt
+}
+
+% ==================================================
+% EN-TETES ET PIEDS DE PAGE
+% ==================================================
+
+\pagestyle{fancy}
+\fancyhf{}
+
+\fancyhead[L]{\small\color{dark}ARD AL KHAIR}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{15pt}
+
+% ==================================================
+% DEBUT DU DOCUMENT
+% ==================================================
+
+\begin{document}
+
+% ==================================================
+% PAGE DE GARDE
+% ==================================================
+
+\begin{titlepage}
+
+\thispagestyle{empty}
+\centering
+
+\begin{flushleft}
+    \rapportimage[width=0.38\textwidth]
+    {emsi_login_logo.png}
+\end{flushleft}
+
+\vspace{0.6cm}
+
+\vspace{1.1cm}
+
+{\Large\bfseries PROJET DE FIN D'ANNÉE\par}
+
+\vspace{0.3cm}
+
+{\large 5e année -- Ingénierie informatique et réseaux\par}
+
+\vfill
+
+{\fontsize{32}{39}\selectfont
+\bfseries\color{emsi} ARD AL KHAIR\par}
+
+\vspace{0.6cm}
+
+{\Large\bfseries
+Conception et développement d'une plateforme intelligente d'aide à la décision agricole intégrant un assistant IA et un accompagnement par expertise humaine\par}
+
+\vfill
+
+\noindent
+\begin{minipage}[t]{0.59\textwidth}
+    \raggedright
+    \textcolor{emsi}{\bfseries Réalisé par :}
+    \par\vspace{0.2cm}
+    ELKHAL Abdessamad\par
+    NIHMATOUALLAH Mohammed Amine
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.37\textwidth}
+    \raggedleft
+    \textcolor{emsi}{\bfseries Encadré par :}
+    \par\vspace{0.2cm}
+    M. Adil BOUZIRI
+\end{minipage}
+
+\vfill
+
+\vspace{0.35cm}
+
+{\large Année universitaire 2026--2027\par}
+
+\end{titlepage}
+
+% ==================================================
+% PAGES PRELIMINAIRES
+% ==================================================
+
+\pagenumbering{roman}
+
+% ==================================================
+% DEDICACES
+% ==================================================
+
+\chapter*{Dédicaces}
+\addcontentsline{toc}{chapter}{Dédicaces}
+
+Nous dédions ce travail à nos familles, qui nous ont
+soutenus avec patience et affection tout au long de ce
+semestre. Leur confiance et leurs encouragements nous
+ont donné la motivation nécessaire pour avancer, même
+dans les moments difficiles.
+
+Nous le dédions également à nos proches, à nos amis
+et à toutes les personnes qui nous ont encouragés,
+conseillés et accompagnés pendant la réalisation de
+ce projet.
+
+À toutes celles et tous ceux qui ont cru en nous,
+nous adressons notre profonde gratitude.
+
+\clearpage
+
+% ==================================================
+% REMERCIEMENTS
+% ==================================================
+
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+
+Nous adressons nos sincères remerciements à
+M. Adil BOUZIRI pour son encadrement, ses conseils
+et son accompagnement durant ce projet de fin d'année.
+Nous remercions également l'École Marocaine des
+Sciences de l'Ingénieur (EMSI), nos enseignants
+et nos familles pour leur soutien.
+
+% ==================================================
+% RESUME
+% ==================================================
+
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+
+ARD AL KHAIR est une plateforme intelligente d'aide à
+la décision destinée au secteur agricole marocain.
+Elle vise à accompagner les agriculteurs dans le suivi
+des exploitations, la gestion des ressources hydriques
+et la surveillance sanitaire des cultures.
+
+La solution repose sur une architecture distribuée
+orientée microservices, associant Angular, Spring Boot,
+PostgreSQL, Keycloak (sécurisé par double authentification
+TOTP / Google Authenticator) et RabbitMQ, ainsi que des
+services Python spécialisés. Elle intègre également un
+assistant IA conversationnel fondé sur le RAG local avec
+Ollama (\texttt{llama3.2:latest} et \texttt{embeddinggemma:latest}),
+une messagerie bidirectionnelle entre l'agriculteur et le
+conseiller agricole, la génération automatique de rapports
+PDF (irrigation et diagnostic de maladies) ainsi qu'une
+interface multilingue disponible en trois langues
+(français, anglais et arabe).
+
+Le volet scientifique s'articule autour de deux
+approches complémentaires. Le modèle de référence
+EfficientNetB0 V6, consacré à la classification des
+maladies végétales, atteint une accuracy de 96,91\,\%
+et un macro-F1 de 95,68\,\% sur le corpus de test
+historique. Chaque prédiction est soumise à la validation
+ou au rejet motivé du conseiller agricole afin de garantir
+un accompagnement humain rigoureux.
+
+Le moteur d'irrigation combine le modèle de prévision
+temporelle TimesFM 2.5 et un bilan hydrique fondé sur
+les principes FAO-56. L'évaluation mensuelle de 2025
+montre une amélioration de l'erreur absolue moyenne
+par rapport à la persistance aux horizons de 24, 48
+et 72 heures, sur les deux cohortes étudiées.
+
+La plateforme propose ainsi une approche intégrée,
+traçable et évolutive de l'aide à la décision agricole,
+sans recourir à une supervision matérielle de capteurs
+physiques dans son périmètre actuel. Les résultats
+expérimentaux restent toutefois soumis aux limites de
+généralisation, de qualification des données et de
+validation agronomique sur le terrain.
+
+\par\medskip\noindent
+\textbf{Mots-clés :} agriculture intelligente,
+microservices, irrigation, humidité du sol,
+classification des maladies végétales, assistant IA RAG,
+messagerie agricole, accompagnement humain, multilingue,
+aide à la décision, Maroc.
+
+\clearpage
+
+% ==================================================
+% ABSTRACT
+% ==================================================
+
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+ARD AL KHAIR is an intelligent decision-support
+platform designed for the Moroccan agricultural
+sector. It aims to assist farmers in monitoring
+agricultural holdings, managing water resources
+and assessing plant health.
+
+The proposed solution relies on a distributed
+microservices architecture combining Angular,
+Spring Boot, PostgreSQL, Keycloak (secured with
+TOTP two-factor authentication / Google Authenticator)
+and RabbitMQ, together with specialized Python services.
+It also integrates a local RAG conversational assistant
+powered by Ollama (\texttt{llama3.2:latest} and
+\texttt{embeddinggemma:latest}), bidirectional messaging
+between farmers and agricultural advisors, automated PDF
+report generation (for both irrigation and plant disease
+diagnostics), and a multilingual interface supporting
+three languages (French, English and Arabic).
+
+The scientific contribution consists of two
+complementary approaches. The EfficientNetB0 V6
+reference model, dedicated to plant disease
+classification, achieves an accuracy of 96.91\%
+and a macro-F1 score of 95.68\% on the historical
+test dataset. Every prediction can be validated or
+rejected with justification by an agricultural advisor
+to ensure reliable human oversight.
+
+The irrigation engine combines the TimesFM 2.5
+time-series forecasting model with a soil water
+balance based on FAO-56 principles. The monthly
+evaluation conducted on 2025 data shows a reduction
+in mean absolute error compared with the persistence
+baseline at 24-, 48- and 72-hour horizons across
+both evaluated cohorts.
+
+The platform provides an integrated, traceable
+and extensible approach to agricultural decision
+support, without physical sensor monitoring within
+its current scope. However, experimental results
+remain subject to limitations regarding generalization,
+data qualification and field validation.
+
+\par\medskip\noindent
+\textbf{Keywords:} smart agriculture,
+microservices, irrigation, soil moisture, plant
+disease classification, RAG assistant, agricultural
+messaging, human oversight, multilingual, decision
+support, Morocco.
+
+\clearpage
+
+
+% ==================================================
+% TABLE DES MATIERES, FIGURES, TABLEAUX, ABREVIATIONS
+% ==================================================
+
+{\color{black}\tableofcontents}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Liste des figures}
+{\color{black}\listoffigures}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Liste des tableaux}
+{\color{black}\listoftables}
+
+\clearpage
+\chapter*{Liste des abréviations}
+\addcontentsline{toc}{chapter}{Liste des abréviations}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries\color{dark}}l Y}
+\toprule
+\rowcolor{emsi} \textcolor{white}{\textbf{Abréviation}} & \textcolor{white}{\textbf{Signification}} \\
+\midrule
+AMQP & Advanced Message Queuing Protocol (protocole de messagerie asynchrone via RabbitMQ) \\
+\rowcolor{soft} API & Application Programming Interface (Interface de programmation) \\
+BDD & Base de Données \\
+\rowcolor{soft} CNN & Convolutional Neural Network (Réseau de neurones convolutif) \\
+CPU & Central Processing Unit (Processeur central) \\
+\rowcolor{soft} CRUD & Create, Read, Update, Delete (Créer, Lire, Modifier, Supprimer) \\
+DTO & Data Transfer Object (Objet de transfert de données) \\
+\rowcolor{soft} E2E & End-to-End (Tests de bout en bout) \\
+ECMWF & European Centre for Medium-Range Weather Forecasts (Modèle météorologique IFS) \\
+\rowcolor{soft} FAO-56 & Food and Agriculture Organization -- Bulletin 56 (Bilan hydrique de référence) \\
+HTTP / REST & HyperText Transfer Protocol / Representational State Transfer \\
+\rowcolor{soft} IA & Intelligence Artificielle \\
+IoT & Internet of Things (Internet des objets / capteurs connectés) \\
+\rowcolor{soft} JWT & JSON Web Token \\
+MAE & Mean Absolute Error (Erreur absolue moyenne) \\
+\rowcolor{soft} OIDC & OpenID Connect (Protocole d'authentification fédérée via Keycloak) \\
+ORM & Object-Relational Mapping \\
+\rowcolor{soft} PFA & Projet de Fin d'Année \\
+PKCE & Proof Key for Code Exchange (Extension sécurisée OAuth 2.0 / OIDC pour SPA) \\
+\rowcolor{soft} RBAC & Role-Based Access Control (Contrôle d'accès basé sur les rôles) \\
+RMSE & Root Mean Square Error (Racine de l'erreur quadratique moyenne) \\
+\rowcolor{soft} SGBD & Système de Gestion de Base de Données \\
+SMAP & Soil Moisture Active Passive (Données satellitaires d'humidité du sol NASA) \\
+\rowcolor{soft} UML & Unified Modeling Language \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+
+\pagenumbering{arabic}
+
+% ==================================================
+% INTRODUCTION GENERALE
+% ==================================================
+
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+
+Au Maroc, l'agriculture joue un rôle essentiel dans la vie économique et sociale, en contribuant à la sécurité alimentaire et au dynamisme des territoires ruraux. Toutefois, les exploitations font face à des défis croissants : épisodes de sécheresse récurrents, pression sur les ressources hydriques, variabilité météorologique et propagation rapide des maladies végétales.
+
+Dans ce contexte, disposer d'une vision fiable et consolidée de l'état hydrique du sol et de l'état sanitaire des cultures devient indispensable. Or, sur le terrain, les informations météorologiques, les observations agronomiques et les outils de diagnostic restent souvent dispersés, ce qui limite la réactivité des agriculteurs et des conseillers agricoles.
+
+Les avancées récentes de l'intelligence artificielle — notamment la vision par ordinateur par réseaux de neurones convolutifs (CNN) et les modèles fondationnels de prévision temporelle — offrent aujourd'hui de nouvelles perspectives pour assister les acteurs agricoles. Sans se substituer à l'expertise humaine, ces modèles permettent d'analyser les images foliaires, d'anticiper l'évolution de l'humidité du sol et de recommander des plans d'irrigation raisonnés.
+
+C'est dans cette perspective que s'inscrit notre Projet de Fin d'Année, intitulé \textbf{ARD AL KHAIR}, une plateforme web intelligente d'aide à la décision agricole. Reposant sur une architecture distribuée en microservices (Angular, Spring Boot, PostgreSQL, Keycloak, RabbitMQ) et des moteurs d'IA en Python (EfficientNetB0 V6, TimesFM 2.5 et bilan hydrique FAO-56), la solution centralise le suivi des exploitations, la détection des maladies des plantes, la prévision de l'humidité du sol et la validation humaine des décisions critiques.
+
+Ce rapport est structuré en cinq chapitres :
+\begin{itemize}
+    \item \textbf{Chapitre 1 — Contexte général et présentation du projet :} expose le contexte agricole marocain, la problématique, l'étude de l'existant, les objectifs et la valeur ajoutée d'ARD AL KHAIR.
+    \item \textbf{Chapitre 2 — Analyse, gestion de projet et spécification des besoins :} présente l'organisation collaborative (Trello et Confluence), les acteurs, les besoins fonctionnels et non fonctionnels, les choix technologiques, l'architecture cible et les maquettes.
+    \item \textbf{Chapitre 3 — Conception et architecture du système :} détaille la modélisation UML (cas d'utilisation, composants, séquences, activité, classes), la persistance PostgreSQL, la sécurité Keycloak et la traçabilité des exigences.
+    \item \textbf{Chapitre 4 — Développement et validation expérimentale des modèles IA :} décrit les pipelines, les jeux de données, l'entraînement et l'évaluation critique des moteurs de classification des maladies (EfficientNetB0 V6) et de prévision d'irrigation (TimesFM 2.5 + FAO-56).
+    \item \textbf{Chapitre 5 — Réalisation, tests et présentation des interfaces :} présente l'environnement technique, le plan de tests et de validation (backend, frontend, IA, sécurité, E2E), les écrans de l'application ainsi que le bilan et les perspectives.
+\end{itemize}
+
+% ==================================================
+% CHAPITRE 1
+% CONTEXTE GENERAL ET PRESENTATION DU PROJET
+% ==================================================
+
+\chapter{Contexte général et présentation du projet}
+
+\section{Introduction}
+
+Ce chapitre présente les défis de l'agriculture
+marocaine et explique la naissance du projet
+ARD AL KHAIR. Il précise la problématique, les
+objectifs et la valeur ajoutée attendue de la
+solution.
+
+% --------------------------------------------------
+
+\section{Contexte de l'agriculture marocaine}
+
+L'agriculture marocaine doit produire dans un
+environnement marqué par des contraintes climatiques
+et des ressources hydriques limitées. Pour de
+nombreuses exploitations, disposer d'informations
+fiables au bon moment représente un enjeu important.
+\setlength{\emergencystretch}{3em}
+\begin{itemize}
+
+    \item \textbf{Gestion de l'eau :}
+    adapter l'irrigation aux conditions du sol
+    et de la météo.
+
+    \item \textbf{Variabilité climatique :}
+    anticiper les changements qui influencent
+    les cultures.
+
+    \item \textbf{Santé des plantes :}
+    repérer rapidement les signes de maladies.
+
+    \item \textbf{Accès à l'information :}
+    réunir des données compréhensibles dans
+    un seul outil.
+
+\end{itemize}
+
+% --------------------------------------------------
+
+\section{Défis et problématique}
+
+Les décisions agricoles sont parfois prises avec
+des informations incomplètes. Un arrosage mal adapté
+peut gaspiller l'eau, tandis qu'une maladie détectée
+tardivement peut se propager et affecter la récolte.
+
+\noindent\textbf{Problématique :}
+Comment développer une solution numérique adaptée
+au contexte marocain, capable d'exploiter des données
+agricoles et l'intelligence artificielle pour aider
+à mieux gérer l'irrigation et à surveiller la santé
+des plantes ?
+
+% --------------------------------------------------
+
+\section{Étude de l'existant}
+
+Avant de proposer notre solution, nous avons étudié
+les approches déjà utilisées pour suivre les cultures
+et prendre des décisions agricoles.
+
+\begin{itemize}
+
+    \item \textbf{Méthodes traditionnelles :}
+    l'observation directe et l'expérience de
+    l'agriculteur restent essentielles, mais elles
+    ne permettent pas toujours d'anticiper les risques.
+
+    \item \textbf{Applications météorologiques :}
+    elles facilitent l'accès aux prévisions, sans
+    toujours les relier à l'humidité du sol ou
+    aux besoins des parcelles.
+
+    \item \textbf{Outils d'aide à l'irrigation :}
+    certains exploitent des mesures et des données
+    climatiques, mais leur accès ou leur adaptation
+    aux besoins locaux peut varier.
+
+    \item \textbf{Outils de reconnaissance des maladies :}
+    ils proposent une analyse d'images, dont la
+    fiabilité dépend des cultures, des données
+    et des conditions d'utilisation.
+
+\end{itemize}
+
+\noindent\textbf{Limites observées :}
+les informations peuvent être dispersées entre
+plusieurs services. Il est donc difficile d'obtenir
+une vue simple et unifiée de la météo, de l'eau
+et de la santé des plantes.
+
+\noindent\textbf{Notre positionnement :}
+avec ARD AL KHAIR, nous cherchons à réunir ces
+fonctions dans une plateforme pensée pour le contexte
+agricole marocain. Cette étude est une comparaison
+générale des approches ; elle ne constitue pas
+un classement de produits commerciaux.
+
+% --------------------------------------------------
+
+\section{Présentation de la solution ARD AL KHAIR}
+
+ARD AL KHAIR est un projet de plateforme web
+qui cherche à rassembler plusieurs services agricoles
+complémentaires. Son rôle est de transformer des
+données techniques en informations claires et utiles
+pour l'utilisateur.
+
+\begin{itemize}
+
+    \item \textbf{Suivi météorologique :}
+    consulter les conditions et les prévisions
+    disponibles.
+
+    \item \textbf{Humidité du sol :}
+    estimer son évolution à partir de données
+    environnementales.
+
+    \item \textbf{Aide à l'irrigation :}
+    accompagner la préparation des décisions
+    d'arrosage.
+
+    \item \textbf{Santé des cultures :}
+    analyser des images pour suggérer des classes
+    de maladies possibles.
+
+    \item \textbf{Tableau de bord :}
+    présenter les résultats dans une interface
+    simple.
+
+\end{itemize}
+
+% --------------------------------------------------
+
+\section{Objectifs du projet}
+
+\subsection{Objectif général}
+
+Développer une plateforme intelligente d'aide à
+la décision agricole, pensée pour les besoins du
+Maroc, afin de faciliter le suivi des cultures
+et une gestion plus raisonnée des ressources.
+
+
+
+\subsection{Objectifs spécifiques}
+
+\begin{itemize}
+
+    \item Prédire l'humidité du sol à 24, 48 et 72 heures.
+
+    \item Optimiser les besoins en irrigation des cultures.
+
+    \item Détecter et identifier les maladies des plantes.
+
+    \item Assurer le suivi des conditions hydrométéorologiques.
+
+    \item Réduire le gaspillage des ressources en eau.
+
+    \item Centraliser les données agricoles et météorologiques.
+
+    \item Faciliter la prise de décision des agriculteurs.
+
+    \item Améliorer la productivité et la durabilité des
+    exploitations agricoles.
+
+\end{itemize}
+% --------------------------------------------------
+
+\section{Valeur ajoutée de la solution}
+
+La force recherchée d'ARD AL KHAIR réside dans
+la réunion de plusieurs fonctions au sein d'une
+même plateforme, avec une attention particulière
+aux réalités agricoles marocaines.
+
+\begin{itemize}
+
+    \item \textbf{Approche locale :}
+    une solution pensée autour des défis agricoles
+    du Maroc.
+
+    \item \textbf{Vision globale :}
+    l'eau, la météo et la santé des plantes
+    sont traitées ensemble.
+
+    \item \textbf{Aide pratique :}
+    des résultats présentés de manière compréhensible.
+
+    \item \textbf{Potentiel d'évolution :}
+    possibilité d'ajouter de nouveaux services
+    et cultures.
+
+\end{itemize}
+
+Les gains réels en eau, en temps ou en rendement
+devront être mesurés par des essais et une validation
+sur le terrain. Ils ne sont pas considérés comme
+acquis à ce stade.
+
+% --------------------------------------------------
+
+\section{Conclusion}
+
+Ce chapitre a présenté les défis qui motivent
+ARD AL KHAIR, ainsi que sa problématique et ses
+objectifs. Le projet vise à mettre l'intelligence
+artificielle au service d'une agriculture marocaine
+mieux informée. Le chapitre suivant définit les
+besoins de la plateforme et les principaux outils
+techniques envisagés.
+
+% ==================================================
+% CHAPITRE 2
+% ANALYSE DES BESOINS ET ENVIRONNEMENT TECHNIQUE
+% ==================================================
+
+\chapter{Analyse, gestion de projet et spécification des besoins}
+
+\section{Introduction}
+
+Après avoir présenté le contexte du projet, ce chapitre détaille d'abord l'organisation collaborative et la méthodologie DevOps adoptée par notre binôme (Trello et Confluence), puis précise les besoins auxquels ARD AL KHAIR doit répondre : identification des acteurs, besoins fonctionnels et non fonctionnels, choix technologiques et architecture cible.
+
+La conception détaillée du système et les diagrammes UML seront présentés dans le chapitre suivant.
+
+% --------------------------------------------------
+% SECTION 2.2 : METHODOLOGIE TRELLO & CONFLUENCE
+% --------------------------------------------------
+
+\section{Méthodologie de conduite du projet et suivi collaboratif}
+
+Le développement d'ARD AL KHAIR a été mené en binôme (\textbf{Abdessamad ELKHAL} et \textbf{Mohammed Amine NIHMATOUALLAH}) selon une approche itérative et incrémentale organisée en cinq sprints (tableau~\ref{tab:sprints_ard}). Cette démarche s'inscrit dans les piliers \textit{Culture} et \textit{Partage} du modèle DevOps (CALMS), en combinant le suivi de code sur GitHub, la conteneurisation Docker Compose, la gestion visuelle Kanban sur \textbf{Trello} et la capitalisation documentaire sur \textbf{Confluence}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Découpage des sprints du projet ARD AL KHAIR}
+\label{tab:sprints_ard}
+\begin{tabularx}{\textwidth}{>{\bfseries\color{dark}}l l Y}
+\toprule
+\rowcolor{emsi} \textcolor{white}{\textbf{Sprint}} & \textcolor{white}{\textbf{Thème principal}} & \textcolor{white}{\textbf{Livrables réalisés}} \\
+\midrule
+Sprint 1 & Infrastructure, Git \& Authentification & Dépôt GitHub structuré, Docker Compose, configuration Keycloak (OIDC PKCE) et Gateway API. \\
+\rowcolor{soft} Sprint 2 & Microservices métier \& Persistance & Services Parcelles, Capteurs, Historique, bases PostgreSQL isolées (Flyway) et RabbitMQ. \\
+Sprint 3 & Modèles d'Intelligence Artificielle & Intégration d'EfficientNetB0 V6 (maladies) et du moteur TimesFM 2.5 + bilan FAO-56 (irrigation). \\
+\rowcolor{soft} Sprint 4 & Frontend Angular \& Campagne de tests & Interfaces multi-rôles, tests Maven/Testcontainers, contrat Angular et parcours E2E. \\
+Sprint 5 & Documentation Confluence \& Finalisation & Centralisation documentaire, rapport PFA, revue finale et préparation de la soutenance. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Planification collaborative sur Trello}
+
+Pour planifier les tâches, suivre l'avancement des sprints et répartir équitablement le travail au sein du binôme, nous avons mis en place le tableau Kanban \textbf{« Ard Al Khair – Project Management »} sur Trello (figure~\ref{fig:trello_kanban}). Chaque fonctionnalité est formalisée sous forme de \textit{User Story} enrichie de critères d'acceptation et d'une checklist \textit{Définition de terminé} (relecture Pull Request, tests unitaires validés, documentation à jour).
+
+\begin{itemize}
+    \item \textbf{5 colonnes Kanban :} \textit{Backlog} (évolutions et besoins futurs), \textit{To Do} (tâches planifiées pour le sprint), \textit{In Progress} (en cours de développement), \textit{In Review} (en attente de validation / Pull Request) et \textit{Done} (terminées).
+    \item \textbf{6 étiquettes colorées :} \textit{Frontend} (vert), \textit{Backend} (orange), \textit{IA} (violet), \textit{Tests} (rouge), \textit{Documentation} (jaune) et \textit{DevOps} (bleu).
+    \item \textbf{Traçabilité et automatisation :} chaque carte est assignée au membre responsable du binôme avec une date d'échéance, et des règles d'automatisation (Butler) marquent automatiquement les échéances et checklists lors du passage en colonne \textit{Done}.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \rapportimage[width=0.95\textwidth,keepaspectratio]{fig_trello_kanban.png}
+    \caption{Capture d'écran de l'interface « Tableau Kanban Trello -- Ard Al Khair »}
+    \label{fig:trello_kanban}
+\end{figure}
+
+\subsection{Capitalisation documentaire sur Confluence}
+
+En complément du suivi visuel sur Trello (« où en est-on et qui fait quoi ? »), l'outil \textbf{Confluence} répond au besoin de partage des connaissances (« comment et pourquoi ? ») (figure~\ref{fig:confluence_ard}). L'espace documentaire est structuré en arborescence hiérarchique autour de cinq rubriques principales : \textit{Spécifications} (exigences produit et user stories), \textit{Architecture} (schémas microservices et bases de données), \textit{Réunions} (comptes rendus datés de planification et post-mortems), \textit{Décisions} (choix techniques argumentés, ex. PostgreSQL et Keycloak) et \textit{Guides techniques} (procédure \textit{« Installer le projet en local »} avec commandes Docker Compose). Les cartes Trello et les pages Confluence sont reliées par des liens croisés (\textit{Smart Links}) afin de garantir qu'aucune tâche ne passe en statut \textit{Done} sans mise à jour de la documentation associée.
+
+\begin{figure}[htbp]
+    \centering
+    \rapportimage[width=0.95\textwidth,keepaspectratio]{fig_confluence_ard.png}
+    \caption{Capture d'écran de l'espace documentaire « Confluence -- Ard Al Khair »}
+    \label{fig:confluence_ard}
+\end{figure}
+
+% --------------------------------------------------
+% SECTION 2.2 CORRIGEE
+% --------------------------------------------------
+
+\section{Identification des utilisateurs}
+
+La plateforme ARD AL KHAIR repose sur trois acteurs
+principaux, disposant chacun de responsabilités
+et de droits d'accès spécifiques.
+
+\begin{itemize}
+
+    \item \textbf{Agriculteur :}
+    gère ses fermes, ses parcelles et ses cultures.
+    Il demande des analyses de maladies et des
+    décisions d'irrigation, planifie et enregistre
+    les interventions, et consulte le tableau de
+    bord, l'historique, les notifications et les
+    rapports.
+
+    \item \textbf{Conseiller agricole :}
+    assure l'accompagnement technique et agronomique
+    des agriculteurs. Il intervient obligatoirement
+    dans la validation des prédictions de maladies ; pour l'irrigation, son accompagnement est consultatif.
+    Il participe également à la gestion des
+    parcelles et des capteurs, et consulte
+    l'historique, les notifications et les rapports.
+
+    \item \textbf{Administrateur :}
+    assure la gestion administrative de la plateforme,
+    notamment la validation des comptes utilisateurs,
+    la gestion des rôles et la consultation des
+    notifications et des rapports.
+
+\end{itemize}
+
+Les résultats générés par les modèles d'intelligence
+artificielle constituent des outils d'aide à la
+décision. L'intervention du conseiller agricole
+permet d'encadrer leur utilisation et de limiter
+les risques liés aux prédictions non confirmées.
+
+% --------------------------------------------------
+% BESOINS FONCTIONNELS
+% --------------------------------------------------
+
+\section{Analyse des besoins métier}
+La plateforme doit transformer des observations hétérogènes en informations exploitables à l'échelle d'une parcelle. Trois enjeux structurent le périmètre :
+\begin{itemize}
+\item \textbf{Gestion hydrique :} anticiper l'évolution de l'humidité à 24, 48 et 72 heures, distinguer le besoin d'eau de la quantité à apporter et tenir compte des équipements disponibles.
+\item \textbf{Surveillance sanitaire :} identifier une hypothèse de maladie à partir d'une photographie, signaler les limites de reconnaissance et transmettre le résultat au conseiller.
+\item \textbf{Continuité décisionnelle :} relier les recommandations à la parcelle, à la date, aux sources et à la version du modèle ; distinguer proposition, confirmation et intervention réalisée.
+\end{itemize}
+Le résultat attendu n'est donc pas une simple prévision, mais une information contextualisée permettant une décision humaine. Les gains en eau et en rendement restent des objectifs à mesurer sur le terrain.
+\section{Besoins fonctionnels}
+
+Les besoins fonctionnels décrivent les actions
+que la plateforme devra permettre.
+
+\begin{itemize}
+
+    \item \textbf{BF01 -- Comptes :}
+    permettre l'inscription, l'authentification,
+    la validation des comptes et la gestion
+    des rôles.
+
+    \item \textbf{BF02 -- Exploitations et parcelles :}
+    permettre la gestion des fermes, des parcelles et des cultures (la plateforme ne réalise pas de supervision matérielle de capteurs physiques dans son périmètre actuel).
+
+    \item \textbf{BF03 -- Météo :}
+    afficher les données et prévisions
+    météorologiques disponibles.
+
+    \item \textbf{BF04 -- Humidité :}
+    consulter les estimations et prévisions d'humidité du sol à 24, 48 et 72 heures, avec leur incertitude lorsqu'elle est disponible.
+
+    \item \textbf{BF05 -- Irrigation :}
+    collecter les données environnementales,
+    proposer une décision et une dose d'irrigation,
+    proposer un programme, permettre sa confirmation par l’agriculteur, son recalcul automatique ou manuel et enregistrer les interventions réalisées.
+
+    \item \textbf{BF06 -- Maladies :}
+    transmettre et vérifier une photographie de
+    plante, produire une hypothèse de classification ou signaler une abstention, puis permettre sa validation par le conseiller agricole.
+
+    \item \textbf{BF07 -- Tableau de bord :}
+    regrouper les informations essentielles
+    dans une même vue.
+
+    \item \textbf{BF08 -- Historique :}
+    conserver et consulter les analyses,
+    les décisions et les interventions.
+
+    \item \textbf{BF09 -- Notifications et rapports PDF :}
+    signaler les situations nécessitant l'attention
+    des utilisateurs et générer automatiquement des
+    rapports PDF téléchargeables pour les analyses
+    d'irrigation et les diagnostics de maladies.
+
+    \item \textbf{BF10 -- Assistant IA RAG local (Chatbot PDF) :}
+    permettre l'importation et l'indexation de rapports PDF
+    (catégories \emph{PDF Maladie}, \emph{PDF Irrigation},
+    \emph{Général}) ainsi que l'interrogation en langage
+    naturel via un pipeline RAG local s'appuyant sur
+    Ollama (\texttt{llama3.2:latest} et
+    \texttt{embeddinggemma:latest}), avec historique des
+    conversations et transfert vers le conseiller agricole.
+
+    \item \textbf{BF11 -- Messagerie bidirectionnelle Agriculteur $\leftrightarrow$ Conseiller :}
+    offrir un canal d'échange direct et asynchrone entre
+    l'agriculteur et le conseiller agricole, prenant en
+    charge les messages simples ainsi que le transfert de
+    conversations issues de l'assistant IA RAG.
+
+    \item \textbf{BF12 -- Internationalisation (FR / EN / AR) :}
+    assurer la traduction complète de l'interface
+    utilisateur en trois langues (français, anglais et
+    arabe avec support RTL).
+
+    \item \textbf{BF13 -- Sécurité renforcée (2FA / TOTP) et administration :}
+    protéger l'accès des comptes sensibles (administrateur
+    et conseiller) par double authentification via Keycloak
+    (\texttt{CONFIGURE\_TOTP}), compatible avec Google
+    Authenticator et Microsoft Authenticator, et permettre
+    la gestion centralisée des comptes, validations et rôles.
+
+\end{itemize}
+
+\subsection{Décomposition des fonctions scientifiques}
+\begin{table}[htbp]\centering\small\caption{Entrées et sorties attendues des fonctions scientifiques}
+\begin{tabularx}{\textwidth}{lYY}\toprule Besoin & Entrées & Sorties attendues \\\midrule
+BF04 & Historique d'humidité, localisation, date et données disponibles & Prévisions à trois horizons, incertitude, statut de qualité \\
+BF05 & Prévisions, sol, culture, surface, efficacité, débit et disponibilités & Décision motivée, dose nette et brute, volume, durée si calculable, programme \\
+BF06 & Photographie, culture si connue & Hypothèse sanitaire, score, abstention éventuelle, avis expert \\\bottomrule\end{tabularx}\end{table}
+Les fonctions BF04 et BF05 sont complémentaires : la prévision décrit une évolution probable, tandis que le bilan agronomique détermine le besoin d'irrigation. BF06 traite une tâche de classification distincte.
+\subsection{Critères d'acceptation fonctionnels}
+\begin{itemize}
+\item BF04 : chaque horizon est identifié et les données insuffisantes donnent lieu à un statut explicite.
+\item BF05 : les unités de dose, volume et durée sont cohérentes ; sans débit valide, aucune durée n'est annoncée. Un programme révisé nécessite une nouvelle confirmation.
+\item BF06 : une photographie inexploitable ne conduit pas à un diagnostic forcé ; une hypothèse reste distincte d'un avis validé.
+\end{itemize}
+Ces besoins représentent le périmètre fonctionnel
+visé ; les besoins BF04 à BF06 font l'objet de la validation scientifique du chapitre 4. Les autres besoins relèvent de la validation applicative, hors du périmètre expérimental de ce chapitre.
+
+% --------------------------------------------------
+
+\section{Besoins non fonctionnels}
+
+\begin{itemize}
+
+    \item \textbf{Simplicité :}
+    interface claire et facile à utiliser.
+
+    \item \textbf{Sécurité :}
+    protection des comptes et des données
+    des utilisateurs.
+
+    \item \textbf{Performance :}
+    consultation fluide des pages et des résultats.
+
+    \item \textbf{Fiabilité :}
+    affichage des limites et du niveau de validation
+    des prédictions.
+
+    \item \textbf{Compatibilité :}
+    fonctionnement sur les navigateurs et
+    écrans courants.
+
+    \item \textbf{Maintenabilité :}
+    code organisé pour faciliter les corrections
+    et les évolutions.
+
+    \item \textbf{Évolutivité :}
+    possibilité d'intégrer de nouveaux modèles
+    et de nouvelles sources de données.
+
+    \item \textbf{Traçabilité :}
+    conservation des opérations, des décisions
+    et des versions des résultats.
+
+\end{itemize}
+
+\subsection{Critères de qualité vérifiables}
+Les critères suivants constituent des exigences cibles et non des résultats déjà acquis.
+\begin{itemize}
+\item \textbf{Sécurité :} vérifier les droits sur chaque parcelle et refuser les accès non autorisés.
+\item \textbf{Performance :} mesurer le temps de réponse des services et des moteurs sur un environnement documenté ; les seuils restent à fixer.
+\item \textbf{Robustesse :} tester les entrées manquantes, les indisponibilités externes et les réponses non qualifiées.
+\item \textbf{Reproductibilité :} conserver les versions des modèles, les partitions expérimentales et les paramètres d'évaluation.
+\end{itemize}
+\section{Règles métier}
+\begin{itemize}
+\item \textbf{RM01 -- Qualification :} vérifier la disponibilité, la fraîcheur et la cohérence des données avant toute recommandation.
+\item \textbf{RM02 -- Abstention :} ne pas présenter une sortie insuffisamment qualifiée comme une décision fiable.
+\item \textbf{RM03 -- Irrigation :} distinguer irrigation nécessaire, non nécessaire, report et données insuffisantes ; respecter les contraintes de la parcelle.
+\item \textbf{RM04 -- Confirmation :} l'agriculteur confirme le programme ; une confirmation ne prouve pas sa réalisation.
+\item \textbf{RM05 -- Recalcul :} une évolution des données peut entraîner une nouvelle proposition, sans écraser l'historique ni confirmer automatiquement la révision.
+\item \textbf{RM06 -- Santé végétale :} l'hypothèse du modèle doit être validée par le conseiller agricole.
+\end{itemize}
+\section{Analyse des données}
+\begin{table}[htbp]\centering\small\caption{Données nécessaires et contraintes de qualité}
+\begin{tabularx}{\textwidth}{lYY}\toprule Source & Données & Contraintes \\\midrule
+SMAP & Humidité du sol & Résolution spatiale, disponibilité, fraîcheur \\
+ERA5-Land & Historique météorologique & Alignement temporel et géographique \\
+Open-Meteo & Prévisions météo & Date d'émission, horizon et disponibilité \\
+Parcelle & Culture, sol, surface, équipement & Complétude, unités et valeurs physiques \\
+PlantVillage & Images et classes sanitaires & Déséquilibre, indépendance des partitions \\
+Utilisateur & Photographies et interventions & Qualité, droits et traçabilité \\\bottomrule\end{tabularx}\end{table}
+Les données historiques servent à l'évaluation scientifique ; les données disponibles au moment de la demande servent au fonctionnement cible. Une observation future réelle ne doit pas être utilisée comme entrée d'une prévision. Les données satellitaires ne remplacent pas automatiquement une mesure locale.
+\section{Technologies et justification des choix}
+
+Le projet s'appuie sur plusieurs familles d'outils,
+chacune répondant à un besoin précis.
+
+\begin{itemize}
+
+    \item \textbf{Angular :}
+    développement de l'interface web.
+
+    \item \textbf{Java et Spring Boot :}
+    développement des services backend et des API.
+
+    \item \textbf{PostgreSQL :}
+    stockage des données applicatives.
+
+    \item \textbf{Python :}
+    préparation des données et exécution des
+    modèles d'intelligence artificielle.
+
+    \item \textbf{TensorFlow/Keras, PyTorch et bibliothèques
+    de machine learning :}
+    entraînement et utilisation des modèles
+    selon leur nature.
+
+    \item \textbf{ERA5-Land, SMAP et Open-Meteo :}
+    sources de données environnementales étudiées
+    pour les modules météo et irrigation.
+
+    \item \textbf{Docker :}
+    préparation d'environnements reproductibles
+    pour le développement et l'intégration.
+
+    \item \textbf{Ollama (\texttt{llama3.2:latest} et \texttt{embeddinggemma:latest}) :}
+    exécution locale de modèles de langage (LLM) et de
+    modèles d'embeddings vectoriels pour le chatbot
+    agricole RAG sans dépendance cloud.
+
+    \item \textbf{FastAPI, \texttt{pypdf} et SQLite (\texttt{rag\_chat.db}) :}
+    microservice Python dédié (\texttt{rag-chat-service},
+    port~8020) assurant l'extraction de texte PDF, la
+    recherche sémantique cosinus, l'historique du chatbot
+    et la messagerie Agriculteur--Conseiller.
+
+    \item \textbf{Keycloak TOTP (2FA) :}
+    gestion centralisée des identités et double
+    authentification à usage unique compatible Google
+    Authenticator et Microsoft Authenticator.
+
+\end{itemize}
+
+Cette liste décrit les technologies retenues ou
+envisagées. Les choix définitifs et leurs modalités
+d'intégration seront documentés lors de la réalisation.
+
+% --------------------------------------------------
+
+\subsection{Justification des choix techniques}
+\begin{itemize}
+\item \textbf{Angular :} organisation modulaire de l'interface et séparation des composants de présentation.
+\item \textbf{Spring Boot :} structuration des services métier et exposition d'API ; une architecture distribuée facilite l'évolution indépendante mais accroît les besoins d'intégration.
+\item \textbf{PostgreSQL :} relations entre entités, contraintes d'intégrité et transactions pour les opérations métier.
+\item \textbf{Python et FastAPI :} séparation des dépendances scientifiques et exposition d'un contrat REST aux services Java.
+\item \textbf{Docker :} isolation des environnements et reproductibilité des déploiements.
+\end{itemize}
+Les choix de modèles et leurs comparaisons expérimentales sont développés au chapitre 4.
+
+
+% ==================================================
+% 2.9 ARCHITECTURE TECHNIQUE CIBLE
+% ==================================================
+
+\clearpage
+\section{Architecture technique cible}
+\label{sec:architecture-technique}
+
+La plateforme ARD AL KHAIR repose sur une architecture
+distribuée orientée microservices, permettant de séparer
+les responsabilités fonctionnelles, techniques et
+scientifiques du système.
+
+Cette organisation favorise la modularité, la sécurité,
+la maintenabilité et l'évolution indépendante des
+différents composants de la plateforme.
+
+\subsection{Organisation des couches architecturales}
+
+L'architecture technique s'articule autour de six
+couches complémentaires :
+
+\begin{itemize}
+
+    \item \textbf{Couche de présentation :}
+    développée avec Angular et TypeScript, elle assure
+    les interactions avec les trois acteurs de la
+    plateforme : l'agriculteur, le conseiller agricole
+    et l'administrateur. Nginx intervient dans la
+    distribution de l'application web.
+
+    \item \textbf{Couche de sécurité et d'accès :}
+    Keycloak assure l'authentification, la gestion
+    des identités et des rôles à travers les protocoles
+    OAuth 2.0 et OpenID Connect. Les jetons JWT
+    permettent de sécuriser les requêtes applicatives.
+
+    \item \textbf{Couche d'orchestration :}
+    Spring Cloud Gateway constitue le point d'entrée
+    des API backend. Eureka assure la découverte
+    des services, tandis que Spring Cloud Config
+    centralise leur configuration.
+
+    \item \textbf{Couche métier :}
+    les microservices développés en Java et Spring Boot
+    prennent en charge la gestion des comptes,
+    des parcelles, des capteurs, de l'irrigation
+    et des notifications. Le périmètre cible comprend
+    également le diagnostic des maladies, l'historique
+    et la génération des rapports.
+
+    \item \textbf{Couche scientifique :}
+    les moteurs développés en Python assurent
+    les traitements d'intelligence artificielle.
+    Le diagnostic sanitaire repose sur la classification
+    d'images végétales, tandis que le moteur
+    d'irrigation combine TimesFM 2.5 et les calculs
+    agronomiques FAO-56.
+
+    \item \textbf{Couche de persistance :}
+    PostgreSQL assure le stockage des données métier.
+    La séparation logique des bases de données
+    favorise l'autonomie des microservices et
+    l'intégrité des informations enregistrées.
+
+\end{itemize}
+
+% --------------------------------------------------
+% FIGURE DE L'ARCHITECTURE TECHNIQUE
+% --------------------------------------------------
+
+\clearpage
+
+\begin{center}
+
+    La figure~\ref{fig:architecture-technique}
+    présente l'organisation logique des différentes
+    couches de la plateforme et leurs interactions.
+
+    \medskip
+
+    \rapportimage[
+        width=\textwidth,
+        height=0.60\textheight,
+        keepaspectratio
+    ]{architecture-technique-cible.png}
+
+    \captionsetup{hypcap=false}
+    \captionof{figure}{
+        Architecture logique cible de la plateforme
+        ARD AL KHAIR
+    }
+    \label{fig:architecture-technique}
+
+\end{center}
+
+Cette séparation permet de faire évoluer les modèles
+d'intelligence artificielle indépendamment des
+fonctionnalités métier, tout en conservant des
+contrats de communication clairement définis.
+
+\subsection{Communication entre les composants}
+
+L'architecture combine deux mécanismes de communication
+complémentaires :
+
+\begin{itemize}
+
+    \item \textbf{Communication synchrone :}
+    les API REST permettent les échanges HTTP au
+    format JSON entre le frontend, la passerelle API
+    et les microservices métier.
+
+    \item \textbf{Communication asynchrone :}
+    RabbitMQ utilise le protocole AMQP pour transmettre
+    les demandes de traitement scientifique et
+    leurs résultats. Ce mécanisme permet de découpler
+    les services métier des moteurs d'intelligence
+    artificielle.
+
+\end{itemize}
+
+FastAPI fournit une interface de service aux moteurs
+Python. Pour le moteur d'irrigation, les échanges
+asynchrones avec le microservice Java reposent sur
+RabbitMQ et des messages JSON versionnés.
+
+
+
+\subsection{Principes de conception}
+
+Les principaux principes retenus pour cette
+architecture sont :
+
+\begin{itemize}
+
+    \item La séparation des responsabilités entre
+    les différentes couches.
+
+    \item Le découplage des services métier et des
+    moteurs scientifiques.
+
+    \item La sécurisation des échanges et le contrôle
+    des autorisations.
+
+    \item La traçabilité des traitements, des sources
+    et des versions des modèles.
+
+    \item La gestion explicite des erreurs,
+    des indisponibilités et des abstentions.
+
+    \item La validation humaine des décisions
+    agricoles conformément aux règles métier.
+
+\end{itemize}
+
+L'architecture constitue ainsi un socle technique
+évolutif pour l'intégration des fonctionnalités
+agricoles et scientifiques. La validation complète
+des échanges et des composants reste nécessaire
+avant toute exploitation opérationnelle.
+
+La section suivante présente une vue globale plus
+détaillée de la plateforme, en mettant en évidence
+les microservices, les technologies et leurs
+interconnexions.
+
+
+
+\subsection{Répartition des responsabilités}
+\begin{table}[htbp]\centering\small\caption{Découpage logique proposé des services}
+\begin{tabularx}{\textwidth}{lY}\toprule Composant & Responsabilité \\\midrule
+Accès et passerelle & Authentification, contrôle des droits, routage \\
+Exploitations & Fermes, parcelles, cultures et équipements \\
+Météo et humidité & Collecte et qualification des données, demande de prévision \\
+Irrigation & Bilan hydrique, proposition, confirmation et suivi \\
+Maladies & Analyse photographique et avis expert \\
+Suivi & Historique, notifications et rapports \\\bottomrule\end{tabularx}\end{table}
+Ce découpage décrit des responsabilités logiques cibles, sans présumer du nombre final de microservices déployés. Les échanges REST doivent porter des identifiants, unités, dates, statuts et versions explicites. En cas d'indisponibilité d'un moteur, le service métier retourne un état explicite plutôt qu'une recommandation inventée.
+
+
+% ==================================================
+% ARCHITECTURE GLOBALE
+% ==================================================
+
+\clearpage
+\section{Architecture globale de la plateforme}
+
+L'architecture globale d'ARD AL KHAIR repose sur une
+approche distribuée orientée microservices. Elle sépare
+la couche de présentation, les services métier,
+la gestion des identités, la persistance des données
+et les moteurs d'intelligence artificielle.
+
+Les échanges entre les composants s'appuient sur
+des API REST et sur la messagerie asynchrone RabbitMQ.
+Keycloak assure la gestion des identités et des accès,
+tandis que Spring Cloud facilite la configuration,
+la découverte et le routage des services.
+
+\begin{center}
+    \captionsetup{type=figure}
+    \rapportimage[
+        width=\textwidth,
+        height=0.65\textheight,
+        keepaspectratio
+    ]{architecture-globale.png}
+    \caption{Architecture globale de la
+    plateforme ARD AL KHAIR}
+    \label{fig:architecture-globale}
+\end{center}
+
+La figure~\ref{fig:architecture-globale} présente
+les principaux composants de l'architecture cible,
+leurs technologies et leurs mécanismes de communication.
+Elle distingue les services applicatifs des moteurs
+scientifiques chargés de la prévision hydrique et
+du diagnostic sanitaire.
+
+% ==================================================
+% PIPELINE GLOBAL
+% ==================================================
+
+\clearpage
+\section{Pipeline global de fonctionnement}
+
+Le pipeline global décrit le cycle de traitement
+des informations au sein de la plateforme, depuis
+l'interaction des utilisateurs jusqu'à la restitution
+des résultats.
+
+Après authentification, les demandes sont transmises
+aux microservices concernés par l'intermédiaire de
+la passerelle API. Les traitements scientifiques
+sont confiés aux moteurs d'intelligence artificielle,
+notamment au moyen de la messagerie RabbitMQ.
+
+\begin{center}
+    \rapportimage[
+        width=\textwidth,
+        height=0.65\textheight,
+        keepaspectratio
+    ]{pipeline-global.png}
+    \captionsetup{hypcap=false}
+    \captionof{figure}{Pipeline global de fonctionnement
+    d'ARD AL KHAIR}
+    \label{fig:pipeline-global}
+\end{center}
+
+Les résultats sont enregistrés par les services métier
+et présentés aux utilisateurs à travers les tableaux
+de bord, les recommandations, les diagnostics et
+les notifications. La validation humaine reste
+nécessaire conformément aux règles métier définies.
+
+\clearpage
+
+
+
+
+\section{Conception et maquettes des interfaces}
+Les maquettes traduisent les besoins fonctionnels en parcours utilisateur. Les valeurs, dates et statuts affichés sont illustratifs et ne constituent pas des résultats expérimentaux ni une preuve de fonctionnement opérationnel.
+\subsection{Tableau de bord}
+Le tableau de bord rassemble les indicateurs des exploitations, des parcelles et des cultures, l’évolution de l’humidité du sol, les conditions météorologiques et les dernières interventions. Il offre un accès aux résultats de diagnostic et aux recommandations d’irrigation (BF07).
+\begin{figure}[htbp]\centering
+\rapportimage[width=\textwidth,height=.65\textheight,keepaspectratio]{maquette-tableau-de-bord.jpeg}
+\caption{Maquette : Tableau de bord}
+\label{fig:maquette-tableau-de-bord}
+\end{figure}
+\clearpage
+\subsection{Sources de données}
+Cette interface présente les sources ERA5-Land, SMAP et les capteurs virtuels, leurs périodes de couverture, leur fraîcheur et les indicateurs de qualité. Elle facilite la consultation du catalogue et la traçabilité des données utilisées (BF03 et BF04).
+\begin{figure}[htbp]\centering
+\rapportimage[width=\textwidth,height=.65\textheight,keepaspectratio]{maquette-sources-donnees.jpeg}
+\caption{Maquette : Sources de données}
+\label{fig:maquette-sources-donnees}
+\end{figure}
+\clearpage
+\subsection{Météo et prévisions}
+Cette interface permet de sélectionner une parcelle et une culture, de consulter les conditions météorologiques, les prévisions sur sept jours et les indicateurs utiles à l’irrigation, notamment les précipitations et l’évapotranspiration de référence (BF03).
+\begin{figure}[htbp]\centering
+\rapportimage[width=\textwidth,height=.65\textheight,keepaspectratio]{maquette-meteo-previsions.jpeg}
+\caption{Maquette : Météo et prévisions}
+\label{fig:maquette-meteo-previsions}
+\end{figure}
+\clearpage
+\subsection{Recommandation d’irrigation}
+Cette maquette présente l’évolution de l’humidité du sol, la dose d’eau estimée, la durée indicative et les options de recalcul. Elle permet d’accéder à la planification de l’irrigation (BF05). Les seuils et durées affichés sont illustratifs : leur calcul opérationnel dépend des paramètres agronomiques, de la surface et du débit.
+\begin{figure}[htbp]\centering
+\rapportimage[width=\textwidth,height=.65\textheight,keepaspectratio]{maquette-irrigation.jpeg}
+\caption{Maquette : Recommandation d’irrigation}
+\label{fig:maquette-irrigation}
+\end{figure}
+\clearpage
+
+\section{Contraintes et risques du projet}
+\begin{table}[htbp]\centering\small\caption{Risques identifiés et mesures envisagées}
+\begin{tabularx}{\textwidth}{YY}\toprule Risque & Mesure envisagée \\\midrule
+Décalage entre images de laboratoire et terrain & Évaluation indépendante et abstention \\
+Écart entre humidité satellitaire et locale & Qualification des sources et validation agronomique \\
+Prévisions incertaines ou obsolètes & Contrôle de fraîcheur et intervalles d'incertitude \\
+Indisponibilité des services externes & Gestion explicite des erreurs et absence de décision forcée \\
+Modification d'un plan confirmé & Versionnement et nouvelle confirmation \\
+Complexité des microservices & Contrats d'API et tests d'intégration \\\bottomrule\end{tabularx}\end{table}
+La validation scientifique du chapitre 4 ne se substitue ni aux tests applicatifs ni à la validation agronomique sur le terrain.
+\section{Conclusion}
+
+Ce chapitre a défini les utilisateurs, les
+fonctionnalités attendues et les principales
+exigences de qualité d'ARD AL KHAIR. Il a également
+présenté les règles métier, les données, les choix techniques, l’architecture cible, les maquettes et les risques du projet.
+
+Ces éléments constituent la base de la conception
+détaillée présentée dans le chapitre suivant.
+
+% ==================================================
+% CHAPITRE 3
+% CONCEPTION DETAILLEE
+% ==================================================
+
+\chapter{Conception et architecture du système}
+
+% --------------------------------------------------
+
+\section{Introduction}
+
+Après avoir identifié les besoins fonctionnels et
+non fonctionnels de la plateforme ARD AL KHAIR,
+nous abordons dans ce chapitre la conception
+détaillée du système.
+
+Cette étape consiste à traduire les besoins
+identifiés en une représentation structurée
+des fonctionnalités, des entités métier et
+des relations entre elles.
+
+Pour cela, nous utilisons le langage de modélisation
+UML (Unified Modeling Language), qui permet de
+représenter le système sous différentes perspectives
+et de faciliter sa compréhension avant sa réalisation.
+
+Nous présentons successivement les cas d’utilisation, les séquences système et techniques, le diagramme d’activité puis la vue statique des classes. L’architecture technique cible est présentée au chapitre 2 :
+
+\begin{itemize}
+
+    \item \textbf{Le diagramme de cas d'utilisation :}
+    représente les interactions entre les acteurs
+    et les fonctionnalités du système.
+
+    \item \textbf{Le diagramme de classes :}
+    décrit la structure statique du système,
+    les principales entités métier, leurs attributs
+    et leurs relations.
+
+\end{itemize}
+
+% --------------------------------------------------
+% DIAGRAMME DE CAS D'UTILISATION
+% --------------------------------------------------
+
+\section{Diagramme de cas d'utilisation}
+
+Le diagramme de cas d'utilisation présente une vue
+globale des fonctionnalités de la plateforme
+ARD AL KHAIR du point de vue de ses utilisateurs.
+
+Il permet de délimiter le périmètre fonctionnel
+du système et de représenter les interactions
+entre les acteurs et les services proposés.
+
+Les trois acteurs identifiés dans la section~2.2,
+à savoir l'agriculteur, le conseiller agricole
+et l'administrateur, interviennent selon leurs
+responsabilités respectives.
+
+% --------------------------------------------------
+
+\subsection{Présentation des fonctionnalités}
+
+Les cas d'utilisation sont organisés en cinq
+domaines fonctionnels.
+
+\begin{itemize}
+
+    \item \textbf{Accès :}
+    inscription, authentification, validation
+    des comptes et gestion des rôles.
+
+    \item \textbf{Parcelles :}
+    gestion des fermes, des parcelles, des cultures
+    et des capteurs.
+
+    \item \textbf{Maladies :}
+    analyse des photographies, vérification de
+    leur qualité, affichage des prédictions,
+    demande d'une nouvelle photographie si
+    nécessaire et validation par le conseiller
+    agricole.
+
+    \item \textbf{Irrigation :}
+    collecte des données du sol et de la météo,
+    calcul de la décision et de la dose d'irrigation,
+    validation de la décision, planification et
+    enregistrement des interventions.
+
+    \item \textbf{Suivi :}
+    consultation du tableau de bord, de l'historique,
+    des notifications et des rapports PDF générés
+    (irrigation et diagnostic de maladies).
+
+    \item \textbf{Assistant IA RAG (Chatbot PDF) :}
+    importation de documents PDF, recherche sémantique
+    locale via Ollama (\texttt{embeddinggemma:latest} et
+    \texttt{llama3.2:latest}), interrogation contextualisée
+    et transfert d'une conversation vers le conseiller.
+
+    \item \textbf{Messagerie et accompagnement :}
+    échanges directs bidirectionnels entre l'agriculteur
+    et le conseiller agricole, incluant la réception des
+    conversations transférées depuis l'assistant IA.
+
+    \item \textbf{Administration et sécurité 2FA :}
+    gestion des comptes, validations, rôles et permissions
+    avec activation obligatoire de la double authentification
+    TOTP (Google Authenticator).
+
+\end{itemize}
+
+% --------------------------------------------------
+
+\subsection{Relations entre les cas d'utilisation}
+
+Le diagramme utilise deux types de relations UML
+pour représenter les dépendances entre les
+fonctionnalités :
+
+\begin{itemize}
+
+    \item \textbf{Relation \textit{include} :}
+    représente un comportement obligatoirement
+    intégré dans un autre cas d'utilisation.
+    Par exemple, l'analyse d'une photographie
+    inclut la vérification de celle-ci.
+
+    \item \textbf{Relation \textit{extend} :}
+    représente un comportement complémentaire
+    exécuté sous certaines conditions.
+    Par exemple, une nouvelle photographie peut
+    être demandée lorsque l'image fournie est
+    inexploitable.
+
+\end{itemize}
+
+% --------------------------------------------------
+
+\subsection{Règles métier}
+
+Le fonctionnement de la plateforme repose sur
+plusieurs règles métier représentées dans le
+diagramme.
+
+\begin{itemize}
+
+    \item Une prédiction de maladie constitue
+    une hypothèse et nécessite obligatoirement
+    une validation par le conseiller agricole.
+
+    \item Une demande d'irrigation nécessite
+    la collecte des données du sol et de la météo.
+
+    \item Le résultat d'une décision d'irrigation
+    peut être positif, négatif ou indiquer que
+    les données sont insuffisantes.
+
+    \item Un programme proposé doit être confirmé par l’agriculteur. Toute révision d’un programme confirmé exige une nouvelle confirmation.
+
+\end{itemize}
+
+La figure~\ref{fig:cas-utilisation-global}
+présente le diagramme global des cas d'utilisation
+de la plateforme ARD AL KHAIR.
+
+% ==================================================
+% PAGE DEDIEE AU DIAGRAMME DE CAS D'UTILISATION
+% ==================================================
+
+\clearpage
+
+\begin{figure}[p]
+
+    \centering
+
+    \rapportimage[
+        width=\textwidth,
+        height=0.83\textheight,
+        keepaspectratio
+    ]{cas-utilisation-global-final.png}
+
+    \caption{Diagramme global des cas d'utilisation
+    d'ARD AL KHAIR}
+
+    \label{fig:cas-utilisation-global}
+
+\end{figure}
+
+\clearpage
+
+
+
+% ==================================================
+% DIAGRAMME DE COMPOSANTS UML
+% ==================================================
+
+\clearpage
+\section{Diagramme de composants}
+
+Le diagramme de composants UML représente
+l'organisation statique des composants logiciels
+d'ARD AL KHAIR ainsi que leurs dépendances.
+
+Il met en évidence la séparation entre l'interface
+utilisateur Angular, les microservices Spring Boot,
+les services d'infrastructure, les bases de données
+et les moteurs d'intelligence artificielle.
+
+\begin{center}
+    \captionsetup{hypcap=false}
+    \rapportimage[
+        width=\textwidth,
+        height=0.70\textheight,
+        keepaspectratio
+    ]{diagramme-composants.png}
+    \captionof{figure}{Diagramme de composants UML
+    de la plateforme ARD AL KHAIR}
+    \label{fig:diagramme-composants}
+\end{center}
+
+La figure~\ref{fig:diagramme-composants} illustre
+les dépendances entre les composants ainsi que
+les interfaces de communication utilisées.
+
+Cette organisation favorise la modularité,
+la maintenabilité et l'évolution indépendante
+des différents services. Le diagramme représente
+l'architecture cible, dont certains composants
+restent soumis à la validation d'intégration.
+
+\clearpage
+
+
+% ==================================================
+% DIAGRAMME DE CLASSES
+% ==================================================
+
+\section{Diagrammes de séquence système}
+Les séquences suivantes décrivent les échanges observables entre les acteurs et ARD AL KHAIR, considéré comme une boîte noire. Elles ne présupposent pas la réalisation effective des services internes.
+\subsection{Authentification}
+\textbf{Besoin :} BF01. \textbf{Précondition :} Compte existant et autorisé. \textbf{Postcondition :} Session ouverte ou accès refusé.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,font=\small]
+\node[draw,fill=soft,rounded corners] at (0,0) {Utilisateur};\draw[dashed] (0,-.3)--(0,-2.5);
+\node[draw,fill=soft,rounded corners] at (6,0) {ARD AL KHAIR};\draw[dashed] (6,-.3)--(6,-2.5);
+\draw[->] (0,-1)--node[above,font=\scriptsize] {Soumettre les identifiants} (6,-1);
+\draw[->] (6,-2)--node[above,font=\scriptsize] {Retourner le résultat de connexion} (0,-2);
+\end{tikzpicture}\caption{Séquence système : authentification}\end{figure}
+\textbf{Scénario alternatif :} Identifiants invalides ou compte non validé : refus.
+
+\subsection{Gestion des identités et accès sous Keycloak}
+Dans l'architecture réelle de la plateforme, l'authentification et le contrôle d'accès sont délégués à \textbf{Keycloak 26.8.2} via le realm dédié \texttt{ard-al-khair} (figure~\ref{fig:keycloak_realm}). Ce serveur d'identité gère les jetons JWT (OAuth 2.0 / OIDC PKCE), les rôles applicatifs (\textit{Agriculteur}, \textit{Conseiller agricole}, \textit{Administrateur}) ainsi que le mappage de niveau d'assurance (\texttt{ACR to LoA Mapping : ard-admin-mfa}) pour les accès sensibles.
+
+\begin{figure}[htbp]
+    \centering
+    \rapportimage[width=0.92\textwidth,keepaspectratio]{fig_keycloak_realm.jpg}
+    \caption{Configuration du realm \texttt{ard-al-khair} dans la console d'administration Keycloak}
+    \label{fig:keycloak_realm}
+\end{figure}
+\subsection{Gestion des parcelles}
+\textbf{Besoin :} BF02. \textbf{Précondition :} Session valide et droits sur la ferme. \textbf{Postcondition :} Parcelle enregistrée ou modification refusée.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,font=\small]
+\node[draw,fill=soft,rounded corners] at (0,0) {Agriculteur};\draw[dashed] (0,-.3)--(0,-2.5);
+\node[draw,fill=soft,rounded corners] at (6,0) {ARD AL KHAIR};\draw[dashed] (6,-.3)--(6,-2.5);
+\draw[->] (0,-1)--node[above,font=\scriptsize] {Soumettre les données de la parcelle} (6,-1);
+\draw[->] (6,-2)--node[above,font=\scriptsize] {Confirmer l’enregistrement} (0,-2);
+\end{tikzpicture}\caption{Séquence système : gestion des parcelles}\end{figure}
+\textbf{Scénario alternatif :} Données invalides ou droits insuffisants : aucune modification.
+\subsection{Analyse et validation sanitaire}
+\textbf{Besoin :} BF06. \textbf{Précondition :} Session valide et photographie disponible. \textbf{Postcondition :} Hypothèse enregistrée et avis expert tracé, ou abstention.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,font=\small]
+\node[draw,fill=soft,rounded corners] at (0,0) {Agriculteur};\draw[dashed] (0,-.3)--(0,-5.5);
+\node[draw,fill=soft,rounded corners] at (6,0) {ARD AL KHAIR};\draw[dashed] (6,-.3)--(6,-5.5);
+\node[draw,fill=soft,rounded corners] at (12,0) {Conseiller};\draw[dashed] (12,-.3)--(12,-5.5);
+\draw[->] (0,-1)--node[above,font=\scriptsize] {Transmettre la photographie} (6,-1);
+\draw[->] (6,-2)--node[above,font=\scriptsize] {Présenter hypothèse ou abstention} (0,-2);
+\draw[->] (6,-3)--node[above,font=\scriptsize] {Soumettre l’analyse à examiner} (12,-3);
+\draw[->] (12,-4)--node[above,font=\scriptsize] {Transmettre l’avis expert} (6,-4);
+\draw[->] (6,-5)--node[above,font=\scriptsize] {Afficher le résultat de validation} (0,-5);
+\end{tikzpicture}\caption{Séquence système : analyse et validation sanitaire}\end{figure}
+\textbf{Scénario alternatif :} Photo inexploitable : demander une nouvelle image ; résultat non confirmé : conserver le statut.
+\subsection{Prédire l'humidité du sol}
+\textbf{Identifiant :} UC-IRR-01\par\textbf{Acteur principal :} Agriculteur.\par\textbf{Préconditions :} Session valide, droits sur une parcelle enregistrée et géolocalisée.\par\textbf{Scénario nominal :} Sélectionner la parcelle, demander les horizons, qualifier les données, produire les prévisions et leurs incertitudes, enregistrer et afficher les résultats.\par\textbf{Alternatives :} Données insuffisantes ou obsolètes : indisponibilité motivée. Confiance insuffisante : abstention.\par\textbf{Postconditions :} Prévision qualifiée enregistrée avec date, sources, incertitude et version du modèle ; aucun résultat non qualifié présenté comme valide.
+\begin{figure}[!htbp]\centering\resizebox{\textwidth}{!}{\begin{tikzpicture}[>=Latex]\node[draw,fill=white,align=center,font=\scriptsize] at (0.0,0) {Agriculteur};\draw[dashed,gray] (0.0,-.35)--(0.0,-7.85);
+\node[draw,fill=white,align=center,font=\scriptsize] at (12.0,0) {Système ARD AL KHAIR};\draw[dashed,gray] (12.0,-.35)--(12.0,-7.85);
+\draw[->] (0.0,-0.8) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Sélectionner la parcelle} (12.0,-0.8);
+\draw[dashed,->] (12.0,-1.65) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Informations de la parcelle} (0.0,-1.65);
+\draw[->] (0.0,-2.5) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Demander une prévision (24, 48, 72 h)} (12.0,-2.5);
+\draw[gray] (-.8,-3.0700000000000003) -- (12.8,-3.0700000000000003);\node[anchor=west,fill=white,font=\scriptsize\bfseries] at (-.8,-3.35) {alt : données admissibles et prévision qualifiée};
+\draw[dashed,->] (12.0,-4.0) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Prévisions, intervalles, date et sources} (0.0,-4.0);
+\draw[gray] (-.8,-4.569999999999999) -- (12.8,-4.569999999999999);\node[anchor=west,fill=white,font=\scriptsize\bfseries] at (-.8,-4.85) {else : données insuffisantes ou obsolètes};
+\draw[dashed,->] (12.0,-5.5) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Indisponibilité et motif} (0.0,-5.5);
+\draw[gray] (-.8,-6.069999999999999) -- (12.8,-6.069999999999999);\node[anchor=west,fill=white,font=\scriptsize\bfseries] at (-.8,-6.35) {else : confiance insuffisante};
+\draw[dashed,->] (12.0,-7.0) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Abstention et explication} (0.0,-7.0);\end{tikzpicture}}\caption{DSS -- Prédire l'humidité du sol}\end{figure}\clearpage
+\subsection{Planifier l'irrigation}
+\textbf{Identifiant :} UC-IRR-03\par\textbf{Acteur principal :} Agriculteur.\par\textbf{Préconditions :} Session valide, droits sur la parcelle et culture enregistrée.\par\textbf{Scénario nominal :} Sélectionner la parcelle, renseigner les contraintes, demander un programme ; le système qualifie les données, calcule les besoins, doses et créneaux admissibles.\par\textbf{Alternatives :} Non-irrigation, report motivé ou abstention ; sans débit, aucune durée estimée.\par\textbf{Postconditions :} Recommandation enregistrée ; programme proposé en attente de confirmation, volume et durée si calculable. Aucun programme non qualifié validé.
+\begin{figure}[!htbp]\centering\resizebox{\textwidth}{!}{\begin{tikzpicture}[>=Latex]\node[draw,fill=white,align=center,font=\scriptsize] at (0.0,0) {Agriculteur};\draw[dashed,gray] (0.0,-.35)--(0.0,-10.200000000000001);
+\node[draw,fill=white,align=center,font=\scriptsize] at (12.0,0) {Système ARD AL KHAIR};\draw[dashed,gray] (12.0,-.35)--(12.0,-10.200000000000001);
+\draw[->] (0.0,-0.8) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Sélectionner la parcelle} (12.0,-0.8);
+\draw[dashed,->] (12.0,-1.65) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Informations agronomiques} (0.0,-1.65);
+\draw[->] (0.0,-2.5) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Renseigner débit, efficacité, disponibilités} (12.0,-2.5);
+\draw[->] (0.0,-3.35) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Demander une planification} (12.0,-3.35);
+\draw[gray] (-.8,-3.92) -- (12.8,-3.92);\node[anchor=west,fill=white,font=\scriptsize\bfseries] at (-.8,-4.2) {alt : irrigation nécessaire};
+\draw[dashed,->] (12.0,-4.8500000000000005) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Plan, dose, volume, durée si connue, créneaux} (0.0,-4.8500000000000005);
+\draw[gray] (-.8,-5.42) -- (12.8,-5.42);\node[anchor=west,fill=white,font=\scriptsize\bfseries] at (-.8,-5.7) {else : irrigation non nécessaire};
+\draw[dashed,->] (12.0,-6.3500000000000005) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Recommandation de non-irrigation} (0.0,-6.3500000000000005);
+\draw[gray] (-.8,-6.92) -- (12.8,-6.92);\node[anchor=west,fill=white,font=\scriptsize\bfseries] at (-.8,-7.2) {else : report};
+\draw[dashed,->] (12.0,-7.8500000000000005) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Report et justification} (0.0,-7.8500000000000005);
+\draw[gray] (-.8,-8.420000000000002) -- (12.8,-8.420000000000002);\node[anchor=west,fill=white,font=\scriptsize\bfseries] at (-.8,-8.700000000000001) {else : données insuffisantes};
+\draw[dashed,->] (12.0,-9.350000000000001) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Abstention et explication} (0.0,-9.350000000000001);\end{tikzpicture}}\caption{DSS -- Planifier l'irrigation}\end{figure}\clearpage
+\subsection{Confirmer un plan d'irrigation}
+\textbf{Identifiant :} UC-IRR-04\par\textbf{Acteur principal :} Agriculteur.\par\textbf{Préconditions :} Programme proposé, non expiré ; utilisateur autorisé.\par\textbf{Scénario nominal :} Consulter le programme, confirmer la proposition ; le système vérifie sa validité et enregistre la confirmation.\par\textbf{Alternatives :} Programme expiré ou à réviser : demander un recalcul.\par\textbf{Postconditions :} Statut confirmé et date conservée ; aucune assimilation à une irrigation réalisée.
+\begin{figure}[!htbp]\centering\resizebox{\textwidth}{!}{\begin{tikzpicture}[>=Latex]\node[draw,fill=white,align=center,font=\scriptsize] at (0.0,0) {Agriculteur};\draw[dashed,gray] (0.0,-.35)--(0.0,-6.35);
+\node[draw,fill=white,align=center,font=\scriptsize] at (12.0,0) {Système ARD AL KHAIR};\draw[dashed,gray] (12.0,-.35)--(12.0,-6.35);
+\draw[->] (0.0,-0.8) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Consulter le programme} (12.0,-0.8);
+\draw[dashed,->] (12.0,-1.65) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Programme proposé} (0.0,-1.65);
+\draw[->] (0.0,-2.5) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Confirmer le programme} (12.0,-2.5);
+\draw[gray] (-.8,-3.0700000000000003) -- (12.8,-3.0700000000000003);\node[anchor=west,fill=white,font=\scriptsize\bfseries] at (-.8,-3.35) {alt : programme valide};
+\draw[dashed,->] (12.0,-4.0) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Confirmation enregistrée} (0.0,-4.0);
+\draw[gray] (-.8,-4.569999999999999) -- (12.8,-4.569999999999999);\node[anchor=west,fill=white,font=\scriptsize\bfseries] at (-.8,-4.85) {else : expiré ou à réviser};
+\draw[dashed,->] (12.0,-5.5) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Recalcul nécessaire} (0.0,-5.5);\end{tikzpicture}}\caption{DSS -- Confirmer un plan d'irrigation}\end{figure}\clearpage
+\subsection{Recalculer l'irrigation}
+\textbf{Identifiant :} UC-IRR-05\par\textbf{Acteur principal :} Agriculteur et planificateur automatique.\par\textbf{Préconditions :} Programme existant pour une parcelle enregistrée.\par\textbf{Scénario nominal :} Déclenchement manuel ou automatique après nouvelle météo, mesure admissible, changement agronomique, irrigation réalisée ou expiration. Qualifier les données, réévaluer le bilan et comparer au plan existant.\par\textbf{Alternatives :} Conserver le plan si inchangé ; signaler les données insuffisantes ; demander une nouvelle confirmation si un plan confirmé doit changer.\par\textbf{Postconditions :} Historique conservé, nouvelle version si nécessaire ; aucun remplacement silencieux.
+\begin{figure}[!htbp]\centering\resizebox{\textwidth}{!}{\begin{tikzpicture}[>=Latex]\node[draw,fill=white,align=center,font=\scriptsize] at (0.0,0) {Agriculteur};\draw[dashed,gray] (0.0,-.35)--(0.0,-7.6499999999999995);
+\node[draw,fill=white,align=center,font=\scriptsize] at (6.0,0) {Système ARD AL KHAIR};\draw[dashed,gray] (6.0,-.35)--(6.0,-7.6499999999999995);
+\node[draw,fill=white,align=center,font=\scriptsize] at (12.0,0) {Planificateur\ automatique};\draw[dashed,gray] (12.0,-.35)--(12.0,-7.6499999999999995);
+\draw[->] (0.0,-0.8) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Demander un recalcul manuel} (6.0,-0.8);
+\draw[gray] (-.8,-1.3699999999999999) -- (12.8,-1.3699999999999999);\node[anchor=west,fill=white,font=\scriptsize\bfseries] at (-.8,-1.65) {ou : déclenchement automatique};
+\draw[->] (12.0,-2.3) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Événement de recalcul} (6.0,-2.3);
+\draw[gray] (-.8,-2.87) -- (12.8,-2.87);\node[anchor=west,fill=white,font=\scriptsize\bfseries] at (-.8,-3.15) {alt : révision nécessaire};
+\draw[dashed,->] (6.0,-3.8) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Nouvelle proposition à confirmer} (0.0,-3.8);
+\draw[gray] (-.8,-4.369999999999999) -- (12.8,-4.369999999999999);\node[anchor=west,fill=white,font=\scriptsize\bfseries] at (-.8,-4.6499999999999995) {else : aucune modification};
+\draw[dashed,->] (6.0,-5.3) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Programme conservé} (0.0,-5.3);
+\draw[gray] (-.8,-5.869999999999999) -- (12.8,-5.869999999999999);\node[anchor=west,fill=white,font=\scriptsize\bfseries] at (-.8,-6.1499999999999995) {else : données insuffisantes};
+\draw[dashed,->] (6.0,-6.8) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Validité non confirmée} (0.0,-6.8);\end{tikzpicture}}\caption{DSS -- Recalculer l'irrigation}\end{figure}\clearpage
+\subsection{Consultation du suivi}
+\textbf{Besoin :} BF07 à BF09. \textbf{Précondition :} Session valide et droits de consultation. \textbf{Postcondition :} Informations autorisées affichées.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[>=Latex,font=\small]
+\node[draw,fill=soft,rounded corners] at (0,0) {Utilisateur};\draw[dashed] (0,-.3)--(0,-2.5);
+\node[draw,fill=soft,rounded corners] at (6,0) {ARD AL KHAIR};\draw[dashed] (6,-.3)--(6,-2.5);
+\draw[->] (0,-1)--node[above,font=\scriptsize] {Demander tableau de bord ou historique} (6,-1);
+\draw[->] (6,-2)--node[above,font=\scriptsize] {Afficher les informations disponibles} (0,-2);
+\end{tikzpicture}\caption{Séquence système : consultation du suivi}\end{figure}
+\textbf{Scénario alternatif :} Absence de données : afficher un état vide explicite.
+
+\section{Séquence de conception de la prévision}
+Cette vue boîte blanche décrit l’architecture cible : le moteur scientifique contrôle les données et leur fraîcheur, prépare le contexte, exécute TimesFM, génère Q10, Q50 et Q90 aux trois horizons et qualifie les sorties. Les services métier contrôlent les droits et enregistrent uniquement les prévisions qualifiées.
+\begin{figure}[!htbp]\centering\resizebox{\textwidth}{!}{\begin{tikzpicture}[>=Latex]\node[draw,fill=white,align=center,font=\scriptsize] at (0.0,0) {Agriculteur};\draw[dashed,gray] (0.0,-.35)--(0.0,-15.699999999999996);
+\node[draw,fill=white,align=center,font=\scriptsize] at (1.7142857142857142,0) {Angular};\draw[dashed,gray] (1.7142857142857142,-.35)--(1.7142857142857142,-15.699999999999996);
+\node[draw,fill=white,align=center,font=\scriptsize] at (3.4285714285714284,0) {Gateway};\draw[dashed,gray] (3.4285714285714284,-.35)--(3.4285714285714284,-15.699999999999996);
+\node[draw,fill=white,align=center,font=\scriptsize] at (5.142857142857143,0) {Irrigation};\draw[dashed,gray] (5.142857142857143,-.35)--(5.142857142857143,-15.699999999999996);
+\node[draw,fill=white,align=center,font=\scriptsize] at (6.857142857142857,0) {Parcelles};\draw[dashed,gray] (6.857142857142857,-.35)--(6.857142857142857,-15.699999999999996);
+\node[draw,fill=white,align=center,font=\scriptsize] at (8.571428571428571,0) {Python / API};\draw[dashed,gray] (8.571428571428571,-.35)--(8.571428571428571,-15.699999999999996);
+\node[draw,fill=white,align=center,font=\scriptsize] at (10.285714285714286,0) {SMAP / météo};\draw[dashed,gray] (10.285714285714286,-.35)--(10.285714285714286,-15.699999999999996);
+\node[draw,fill=white,align=center,font=\scriptsize] at (12.0,0) {PostgreSQL};\draw[dashed,gray] (12.0,-.35)--(12.0,-15.699999999999996);
+\draw[->] (0.0,-0.8) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Demande} (1.7142857142857142,-0.8);
+\draw[->] (1.7142857142857142,-1.65) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {POST} (3.4285714285714284,-1.65);
+\draw[->] (3.4285714285714284,-2.5) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {JWT vérifié} (5.142857142857143,-2.5);
+\draw[->] (5.142857142857143,-3.35) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Parcelle} (6.857142857142857,-3.35);
+\draw[dashed,->] (6.857142857142857,-4.2) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Droits / GPS} (5.142857142857143,-4.2);
+\draw[->] (5.142857142857143,-5.05) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Prévision} (8.571428571428571,-5.05);
+\draw[->] (8.571428571428571,-5.8999999999999995) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Historique} (10.285714285714286,-5.8999999999999995);
+\draw[dashed,->] (10.285714285714286,-6.749999999999999) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Données} (8.571428571428571,-6.749999999999999);
+\draw[gray] (-.8,-7.3199999999999985) -- (12.8,-7.3199999999999985);\node[anchor=west,fill=white,font=\scriptsize\bfseries] at (-.8,-7.599999999999999) {alt : données et sorties qualifiées};
+\draw[dashed,->] (8.571428571428571,-8.249999999999998) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Quantiles / traces} (5.142857142857143,-8.249999999999998);
+\draw[->] (5.142857142857143,-9.099999999999998) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Enregistrer} (12.0,-9.099999999999998);
+\draw[dashed,->] (12.0,-9.949999999999998) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Identifiant} (5.142857142857143,-9.949999999999998);
+\draw[dashed,->] (5.142857142857143,-10.799999999999997) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Résultat} (3.4285714285714284,-10.799999999999997);
+\draw[gray] (-.8,-11.369999999999997) -- (12.8,-11.369999999999997);\node[anchor=west,fill=white,font=\scriptsize\bfseries] at (-.8,-11.649999999999997) {else : données ou sorties non qualifiées};
+\draw[dashed,->] (8.571428571428571,-12.299999999999997) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Abstention} (5.142857142857143,-12.299999999999997);
+\draw[dashed,->] (5.142857142857143,-13.149999999999997) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Indisponible} (3.4285714285714284,-13.149999999999997);
+\draw[dashed,->] (3.4285714285714284,-13.999999999999996) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {JSON} (1.7142857142857142,-13.999999999999996);
+\draw[dashed,->] (1.7142857142857142,-14.849999999999996) -- node[above,font=\scriptsize,align=center,fill=white,inner sep=1pt] {Affichage} (0.0,-14.849999999999996);\end{tikzpicture}}\caption{Séquence de conception : prévision d’humidité}\end{figure}\clearpage
+\section{Diagramme d'activité du moteur intelligent d'irrigation}
+Le diagramme d'activité présente la logique de traitement du moteur d'irrigation, depuis la collecte et la qualification des données jusqu'à la formulation d'une recommandation. Il distingue la prévision de l'humidité, l'évaluation de l'incertitude, le bilan hydrique et les décisions d'irrigation, de report ou d'abstention. Les méthodes de calcul et leur évaluation scientifique sont détaillées au chapitre 4.
+\begin{figure}[!htbp]
+    \centering
+    \rapportimage[width=\textwidth,height=.83\textheight,keepaspectratio]{irrigation-activite.png}
+    \caption{Diagramme d'activité du moteur intelligent d'irrigation}
+    \label{fig:irrigation-activite}
+\end{figure}
+\clearpage
+\section{Diagramme de classes}
+
+Le diagramme de classes représente la structure
+statique de la plateforme ARD AL KHAIR. Il décrit
+les principales entités métier, leurs attributs,
+leurs associations et leurs cardinalités.
+
+Cette modélisation constitue une base pour
+l'organisation des données et le développement
+des différents services de la plateforme.
+
+% --------------------------------------------------
+
+\subsection{Organisation des classes}
+
+Les classes sont réparties en sept domaines
+fonctionnels afin de faciliter la compréhension
+et l'évolution du système.
+
+\begin{itemize}
+
+    \item \textbf{Accès :}
+    regroupe les classes Compte, Role, Droit
+    et Session. Ce domaine représente les
+    utilisateurs, leurs sessions et leurs
+    autorisations.
+
+    \item \textbf{Parcelles :}
+    comprend les classes Ferme, Parcelle et Culture.
+    Il représente l'organisation des exploitations
+    agricoles et les cultures associées aux parcelles.
+
+    \item \textbf{Capteurs :}
+    regroupe les classes Capteur et Mesure.
+    Il permet de représenter les capteurs,
+    leurs états et les données collectées.
+
+    \item \textbf{Maladies :}
+    comprend les classes Analyse, Photo, Modele,
+    Prediction, Maladie et AvisExpert.
+    Il représente le processus d'analyse des
+    photographies, de production des prédictions
+    et de validation par le conseiller agricole.
+
+    \item \textbf{Irrigation :}
+    regroupe les classes DemandeIrrigation, EtatSol,
+    DonneeMeteo, PrevisionHumidite, Decision
+    et Intervention. Ce domaine représente
+    les données nécessaires à la prise de décision
+    ainsi que le suivi des interventions.
+
+    \item \textbf{Notifications :}
+    comprend les classes Evenement et Notification.
+    Il représente les événements du système et
+    les messages destinés aux utilisateurs.
+
+    \item \textbf{Historique :}
+    regroupe les classes Trace et VersionResultat.
+    Il permet de représenter la traçabilité
+    des opérations et la conservation des
+    versions des résultats.
+
+\end{itemize}
+
+% --------------------------------------------------
+
+\subsection{Principales relations entre les classes}
+
+Les associations entre les classes traduisent
+les principales règles métier de la plateforme.
+
+\begin{itemize}
+
+    \item Une ferme contient des parcelles.
+
+    \item Une parcelle est associée à des cultures
+    et peut posséder plusieurs capteurs.
+
+    \item Un capteur produit des mesures permettant
+    de suivre les conditions environnementales.
+
+    \item Une analyse utilise une photographie
+    et un modèle d'intelligence artificielle
+    pour produire des prédictions.
+
+    \item Une prédiction concerne une maladie
+    identifiée par le modèle.
+
+    \item Une analyse peut recevoir des avis
+    d'experts permettant de confirmer ou de
+    remettre en question ses résultats.
+
+    \item Une demande d'irrigation utilise
+    les données du sol, les données météorologiques
+    et les prévisions d'humidité.
+
+    \item Une décision d'irrigation peut conduire
+    à des interventions.
+
+    \item Un compte possède des rôles auxquels
+    sont associés des droits.
+
+    \item Un événement peut déclencher des
+    notifications destinées aux utilisateurs.
+
+    \item Les traces permettent de conserver
+    les informations relatives aux opérations
+    et aux versions des résultats.
+
+\end{itemize}
+
+% --------------------------------------------------
+
+\subsection{Gestion des états et traçabilité}
+
+Le diagramme de classes intègre plusieurs
+énumérations permettant de représenter les
+états et les résultats des objets métier.
+
+Ces énumérations concernent notamment :
+
+\begin{itemize}
+
+    \item Les états des comptes utilisateurs.
+
+    \item Les états des parcelles et des capteurs.
+
+    \item Les états des analyses de maladies.
+
+    \item Les résultats des avis d'experts.
+
+    \item Les états des demandes d'irrigation.
+
+    \item Les résultats des décisions d'irrigation.
+
+    \item Les états des interventions.
+
+    \item Les types et les canaux de notification.
+
+\end{itemize}
+
+La gestion de ces états permet d'encadrer le
+déroulement des traitements et de distinguer
+les opérations en attente, les opérations
+terminées et les situations nécessitant une
+vérification complémentaire.
+
+La conservation des traces et des versions des
+résultats contribue à la traçabilité des décisions
+et au suivi des opérations réalisées dans la
+plateforme.
+
+La figure~\ref{fig:diagramme-classes-global}
+présente le diagramme global de classes
+d'ARD AL KHAIR.
+
+% ==================================================
+% PAGE DEDIEE AU DIAGRAMME DE CLASSES
+% ==================================================
+
+\clearpage
+
+\begin{figure}[p]
+
+    \centering
+
+    \rapportimage[
+        width=\textwidth,
+        height=0.83\textheight,
+        keepaspectratio
+    ]{diagramme-classes.jpg}
+
+    \caption{Diagramme global de classes
+    d'ARD AL KHAIR}
+
+    \label{fig:diagramme-classes-global}
+
+\end{figure}
+
+\clearpage
+
+% ==================================================
+% CONCLUSION DU CHAPITRE 3
+% ==================================================
+
+
+\section{Traçabilité des exigences}
+\begin{tabularx}{\textwidth}{lYY}\toprule Besoin & Entités principales & Validation prévue \\\midrule
+BF01 & Compte, Role, Session & Contrôle des accès \\
+BF02 & Ferme, Parcelle, Culture, Capteur & Tests métier \\
+BF03--BF05 & EtatSol, DonneeMeteo, PrevisionHumidite, Decision & Chapitre 4 et tests métier \\
+BF06 & Analyse, Prediction, AvisExpert & Chapitre 4 et validation humaine \\
+BF07--BF09 & Trace, Notification, VersionResultat & Tests de consultation et traçabilité \\\bottomrule\end{tabularx}
+\section{Conclusion}
+La conception relie les besoins aux interactions, aux entités métier et à l'architecture cible. Le chapitre suivant examine les deux moteurs scientifiques nécessaires aux besoins BF04, BF05 et BF06.
+\chapter[Développement et validation des modèles IA]{Développement et validation expérimentale des modèles IA}
+\section{Introduction}
+Nous distinguons deux tâches : la classification supervisée d'images végétales et la prévision temporelle de l'humidité du sol. Pour chacune, nous définissons le problème, les données, les références de comparaison, les métriques et les limites. Les résultats mesurés ne constituent pas une validation agronomique opérationnelle.
+
+
+\section{Classification des maladies végétales}
+\subsection{Formulation et choix de l'architecture}
+
+Le besoin BF06 consiste à associer une photographie RGB de taille
+$224\times224\times3$ à l'une des 38 classes culture--état sanitaire.
+Les architectures considérées sont les suivantes :
+
+\begin{itemize}
+    \item \textbf{EfficientNetB0 V6 :} modèle de référence reposant sur des blocs MBConv et une mise à l'échelle équilibrée de la profondeur, de la largeur et de la résolution \cite{efficientnet}. Il offre un compromis de complexité adapté à une intégration locale.
+    \item \textbf{MobileNetV2 :} architecture privilégiant la légèreté et l'efficacité des calculs.
+    \item \textbf{ResNet50 :} architecture utilisant des connexions résiduelles.
+    \item \textbf{ConvNeXt-Tiny :} architecture convolutionnelle modernisée.
+\end{itemize}
+
+Le choix d'EfficientNetB0 ne démontre pas à lui seul une supériorité empirique sur ces architectures : celle-ci exige un benchmark commun.
+
+Pour une image $x$, le modèle produit des scores $p_k(x)$ sur les classes $k=1,\ldots,38$. L'hypothèse principale est donnée par :
+\begin{mathbox}[Formulation mathématique -- Classification des maladies]
+\[
+\hat y=\arg\max_k p_k(x), \qquad \text{avec } \sum_{k=1}^{38} p_k(x) = 1.
+\]
+\end{mathbox}
+Une image inexploitable ou hors périmètre doit pouvoir conduire à une abstention plutôt qu'à une décision forcée. La figure~\ref{fig:disease_pipeline} synthétise le pipeline complet d'inférence et de décision supervisée déployé dans le service \texttt{disease-ai-service}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.85cm and 0.65cm,
+    box/.style={
+        rectangle, rounded corners=4pt, draw=emsi, fill=emsilight,
+        thick, align=center, minimum height=1.25cm, minimum width=2.7cm,
+        font=\small\sffamily
+    },
+    headbox/.style={
+        rectangle, rounded corners=4pt, draw=dark, fill=soft,
+        thick, align=center, minimum height=1.15cm, minimum width=2.6cm,
+        font=\footnotesize\sffamily
+    },
+    arr/.style={->, >=Latex, thick, color=dark}
+]
+    \node[box] (input) {\textbf{Image foliaire}\\JPG / PNG / WEBP\\($\le 10$ Mo)};
+    \node[box, right=of input] (prep) {\textbf{Prétraitement}\\Validation format\\RGB, $224\times224$};
+    \node[box, right=of prep, fill=emsi!15] (cnn) {\textbf{EfficientNetB0 V6}\\Backbone MBConv\\(TensorFlow/Keras)};
+    \node[headbox, above right=0.35cm and 0.8cm of cnn] (head1) {\textbf{Tête Maladies}\\38 classes\\Softmax};
+    \node[headbox, below right=0.35cm and 0.8cm of cnn] (head2) {\textbf{Tête Cultures}\\14 cultures\\Validation};
+    \node[box, right=3.8cm of cnn] (post) {\textbf{Post-traitement}\\Top-3 prédictions\\Seuil d'abstention};
+    \node[box, below=0.95cm of post, fill=soft] (out) {\textbf{Sortie supervisée}\\Verdict + Top-3\\ \texttt{verification\_humaine\_requise}\\Empreintes SHA-256};
+
+    \draw[arr] (input) -- (prep);
+    \draw[arr] (prep) -- (cnn);
+    \draw[arr] (cnn.east) -- ++(0.3,0) |- (head1.west);
+    \draw[arr] (cnn.east) -- ++(0.3,0) |- (head2.west);
+    \draw[arr] (head1.east) -- ++(0.3,0) |- (post.west);
+    \draw[arr] (head2.east) -- ++(0.3,0) |- (post.west);
+    \draw[arr] (post) -- (out);
+\end{tikzpicture}%
+}
+\caption{Pipeline d'inférence et de décision supervisée du modèle de maladies (\texttt{EfficientNetB0 V6})}
+\label{fig:disease_pipeline}
+\end{figure}
+
+\subsection{Corpus et protocole expérimental}
+Un corpus est un ensemble structuré de données utilisé pour développer et évaluer un modèle. Dans notre cas, il s'agit de photographies de plantes associées à des étiquettes de culture et d'état sanitaire.
+
+Le corpus historique PlantVillage comprend 43\,181 images, réparties sur 14 cultures et 38 classes. Les partitions sont distinctes et ont des fonctions différentes.
+\begin{table}[htbp]\centering\caption{Partitions du corpus V6}\begin{tabular}{lrr}\toprule Partition & Images & Part (\%)\\\midrule Entraînement & 30\,216 & 69,98\\ Validation & 4\,304 & 9,97\\ Calibration & 4\,326 & 10,02\\ Test & 4\,335 & 10,04\\\bottomrule\end{tabular}\end{table}
+Les contrôles disponibles ne révèlent aucun chevauchement d'identifiants, de SHA-256, de groupes de feuilles ou de doublons entre partitions. Les groupes d'acquisition ne sont pas renseignés ; une fuite perceptuelle résiduelle ne peut donc être exclue. Le déséquilibre des classes justifie l'usage du macro-F1 en complément de l'accuracy. Les transformations d'augmentation sont réservées à l'entraînement.
+\subsection{Entraînement et sélection}
+Le développement V6 comporte deux phases. La seconde améliore l'accuracy de validation de 96,51 à 97,21\,\% et le macro-F1 de 95,03 à 95,98\,\%. La sélection s'appuie sur la validation, tandis que le test historique est réservé à l'évaluation finale. Le modèle est exploité avec TensorFlow/Keras ; les expériences et les graphiques sont réalisés en Python et Jupyter.
+\figureexp{figure_10_accuracy.jpg}{Évolution de l'accuracy pendant les deux phases d'entraînement}{fig:accuracy}
+\figureexp{figure_11_loss.jpeg}{Évolution de la fonction de perte pendant les deux phases d’entraînement d’EfficientNetB0 V6}{fig:loss}
+La figure~\ref{fig:loss} montre une diminution globale de la perte d’entraînement et de validation. Pendant la seconde phase, la perte de validation se stabilise tandis que celle d’entraînement continue de diminuer. Cette évolution suggère une convergence sur les données utilisées, sans démontrer à elle seule la généralisation aux photographies de terrain.
+
+\subsection{Métriques et baselines}
+Pour chaque classe, $P=TP/(TP+FP)$, $R=TP/(TP+FN)$ et $F_1=2PR/(P+R)$. L'accuracy est la proportion de prédictions correctes et le macro-F1 est la moyenne non pondérée des F1 des 38 classes. Les baselines uniforme, majoritaire et stratifiée fournissent des références sans apprentissage visuel ; les fréquences de classe sont estimées sur l'entraînement.
+\begin{table}[htbp]\centering\caption{Comparaison sur le test historique (\%)}\begin{tabular}{lrrrr}\toprule Modèle & Accuracy & Macro-P & Macro-R & Macro-F1\\\midrule Uniforme & 2,7 & 2,7 & 2,6 & 2,3\\ Majoritaire & 12,7 & 0,3 & 2,6 & 0,6\\ Stratifiée & 4,4 & 2,6 & 2,6 & 2,6\\ V6 & 96,91 & 96,13 & 95,75 & 95,68\\\bottomrule\end{tabular}\end{table}
+\figureexp{figure_05_comparaison_baselines.jpg}{Comparaison des baselines et du modèle V6}{fig:baseline}
+V6 classe correctement 4\,201 images sur 4\,335. Les 134 erreurs montrent que le modèle n'est pas infaillible. L'écart avec les baselines établit l'intérêt de l'apprentissage visuel, mais ne constitue pas une comparaison entre architectures CNN.
+\subsection{Analyse des erreurs par classe}
+La matrice de confusion normalisée par classe réelle permet de comparer les rappels indépendamment des effectifs. Les valeurs hors diagonale identifient les confusions à étudier.
+\figureexp{figure_07_matrice_confusion_normalisee.jpg}{Matrice de confusion normalisée du test V6}{fig:confusion}
+\figureexp{figure_08_f1_score_par_classe.jpg}{F1-score par classe sur le test V6}{fig:f1}
+\begin{table}[htbp]\centering\caption{Exemples de classes difficiles}\begin{tabularx}{\textwidth}{Yrrr}\toprule Classe & Effectif & Rappel (\%) & F1 (\%)\\\midrule Maïs -- Cercosporiose & 52 & 69,23 & 81,82\\ Tomate -- Target Spot & 101 & 95,05 & 83,12\\ Tomate -- Alternariose précoce & 100 & 77,00 & 84,15\\ Pomme de terre -- saine & 16 & 100,00 & 86,49\\\bottomrule\end{tabularx}\end{table}
+La cercosporiose du maïs est notamment confondue avec la brûlure septentrionale du maïs (16 images sur 52). Le faible effectif de certaines classes limite la précision des estimations. Les résultats globaux doivent donc être complétés par une analyse par classe.
+
+
+\subsection{Généralisation et limites}
+Sur un lot exploratoire de terrain à références provisoires, l'accuracy sans rejet est de 31,03\,\%. Ce résultat n'est pas directement comparable au test PlantVillage, mais signale un changement de domaine important. La calibration historique ne garantit pas la fiabilité sur des photographies agricoles réelles. La validation par le conseiller agricole, la traçabilité de la version et la possibilité de demander une nouvelle photographie restent indispensables. V6 demeure la référence ; aucun candidat ne peut être déclaré supérieur sans évaluation indépendante sur une cohorte commune.
+
+
+% ARD AL KHAIR — Section scientifique 4.1
+% À insérer à la place de l'ancienne section, sans modifier la section maladies.
+% Préambule existant : amsmath, graphicx, booktabs, tabularx ; macro \figureexp.
+% Clés bibliographiques existantes : timesfm, fao56.
+\section{Prévision de l'humidité du sol et aide intelligente à l'irrigation}
+\label{sec:irrigation_scientifique}
+
+\subsection{Architecture générale et principe de fonctionnement}
+Le développement du moteur d'irrigation d'ARD AL KHAIR répond à deux besoins complémentaires : la prévision de l'humidité du sol à 24, 48 et 72 heures (BF04) et l'aide à la décision d'irrigation (BF05). Notre démarche associe l'intelligence artificielle à une modélisation physique des besoins hydriques. Elle ne consiste donc pas à convertir directement une prévision satellitaire en une quantité d'eau à apporter.
+
+Le système comporte deux moteurs distincts. Le premier exploite l'historique régional d'humidité racinaire pour produire des prévisions probabilistes avec TimesFM 2.5. Le second utilise les caractéristiques de la parcelle, une mesure locale qualifiée, les données météorologiques et les apports d'eau connus pour établir un bilan hydrique selon les principes FAO-56. La couche de décision rassemble ces informations, vérifie leur qualité et propose, lorsque les conditions le permettent, une recommandation accompagnée d'une dose, d'une durée et d'un créneau à confirmer.
+
+\figureexp{figure_irrigation_architecture.jpg}{Architecture scientifique générale du moteur intelligent d'irrigation}{fig:irrigation_architecture}
+
+La figure \ref{fig:irrigation_architecture} présente le principe général. ERA5-Land intervient dans les expérimentations historiques ; la prévision régionale TimesFM reste un indicateur complémentaire et ne remplace pas la mesure locale utilisée dans le bilan agronomique. Cette séparation permet d'évaluer indépendamment les performances prédictives et la cohérence des recommandations.
+
+\subsection{Corpus et préparation des données}
+Les séries temporelles sont constituées à partir de données géoréférencées. L'humidité volumique du sol, notée $\theta$, est exprimée en $\mathrm{m^3/m^3}$. Le produit SMAP L4 fournit notamment une estimation de l'humidité superficielle (0--5 cm) et racinaire (0--100 cm), sur une grille régionale de résolution nominale de 9 km. La variable d'intérêt du moteur retenu est l'humidité racinaire régionale, et non une mesure ponctuelle réalisée dans une parcelle.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Sources de données et rôles scientifiques}\label{tab:irrigation_sources}
+\begin{tabularx}{\textwidth}{lY}
+\toprule Source & Utilisation \\\midrule
+NASA SMAP L4 & Séries historiques d'humidité superficielle et racinaire ; prévision régionale de l'humidité racinaire.\\
+ERA5-Land & Historique météorologique et étude expérimentale des covariables.\\
+Open-Meteo & Prévisions météorologiques destinées au bilan hydrique, sous réserve de qualification.\\
+Parcelle et capteurs & Mesure locale, propriétés du sol, culture, stade, surface, équipement, débit et historique des apports.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La préparation consiste à identifier les cellules géographiques, ordonner les observations par date, contrôler les valeurs manquantes et les bornes physiques, puis constituer des fenêtres historiques consécutives. L'origine de prévision sépare strictement le contexte des observations servant de vérité de référence. Les historiques incomplets ou non qualifiés ne doivent pas être complétés silencieusement dans le fonctionnement opérationnel. La fraîcheur, la provenance et la portée spatiale des données sont également contrôlées.
+
+\subsection{Formulation et choix de l'architecture}
+Pour une origine $t$, un contexte de $L$ observations quotidiennes et un horizon $h\in\{1,2,3\}$ jours, la prévision centrale s'écrit :
+\[
+\widehat\theta_{t+h}=f_\Theta(\theta_{t-L+1},\ldots,\theta_t).
+\]
+L'extension multivariée étudiée peut exploiter des observations historiques $\mathbf X$ et des covariables futures $\mathbf Z$ effectivement disponibles à l'émission :
+\[
+\widehat\theta_{t+h}=f_\Theta(\mathbf X_{t-L+1:t},\mathbf Z_{t+1:t+h}).
+\]
+Les valeurs futures observées ne constituent jamais des entrées autorisées pour une prévision opérationnelle.
+
+Plusieurs familles ont été considérées : des baselines statistiques, Chronos-Bolt Tiny et Mini, Chronos-2 avec covariables passées, et TimesFM. TimesFM repose sur une architecture Transformer de type \textit{decoder-only} traitant des segments temporels (\textit{patches}) \cite{timesfm}. Le modèle retenu est TimesFM 2.5, identifié par \texttt{google/timesfm-2.5-200m-pytorch}. Le comptage réalisé sur les poids utilisés donne 231\,289\,280 paramètres. Son exploitation repose sur une inférence \textit{zero-shot} : les poids préentraînés sont réutilisés sans réentraînement ni ajustement sur le corpus du projet.
+
+\figureexp{figure_timesfm_architecture.jpg}{Principe de prévision probabiliste de TimesFM 2.5, adapté au contexte d'ARD AL KHAIR}{fig:timesfm_architecture}
+
+Les contextes de 90 et 512 jours ont été comparés. Le contexte retenu comporte 512 observations quotidiennes consécutives. La sortie utile est constituée des quantiles $Q_{10}$, $Q_{50}$ et $Q_{90}$ aux trois horizons ; $Q_{50}$ représente la prévision centrale. Les expérimentations et l'analyse des résultats utilisent Python, PyTorch, NumPy, Pandas, Scikit-learn et Jupyter. L'inférence locale sur CPU a été vérifiée. La longueur du contexte, les horizons, la version du modèle et les règles de traitement des sorties sont figés dans un protocole versionné.
+
+\subsection{Protocole expérimental et sélection du modèle}
+Notre démarche expérimentale sépare l'étude des configurations, leur comparaison historique et l'évaluation réservée. Le benchmark temporel de 2024 comporte 46\,464 fenêtres par configuration, réparties sur 128 points géographiques. Les six configurations présentées utilisent le même nombre de fenêtres et la même référence de persistance dans les rapports comparatifs. Les horizons sont évalués séparément.
+
+L'apport des covariables météorologiques a également été étudié sur 192 fenêtres de 2022 (expérience R07-D.5.4). TimesFM univarié à 512 jours obtient la meilleure MAE aux trois horizons parmi les configurations de cette expérience. Les extensions multivariées ne sont donc pas retenues dans le moteur prédictif final. Cette conclusion porte sur les expériences réalisées, et non sur l'inutilité générale des données météorologiques, qui restent essentielles au moteur agronomique.
+
+Après les études de développement, le protocole A06 a été figé avant l'évaluation réservée de 2025. Il impose les mêmes 512 observations consécutives, les trois horizons, des seuils de régime prédéfinis et l'absence de réglage sur les résultats de 2025. Les empreintes SHA-256 du protocole, des poids et des artefacts protégés assurent la traçabilité des configurations utilisées.
+
+\subsection{Résultats expérimentaux et validation}
+\paragraph{Comparaison temporelle de 2024.}
+Le tableau \ref{tab:comparaison_irrigation} présente les erreurs moyennes issues des expériences R06-D1, R06-D2b, R06-E2b et R07-C. Les figures comparatives ont été produites à partir des fichiers de résultats expérimentaux, sans réexécution des modèles.
+
+\begin{table}[htbp]
+\centering\small
+\caption{MAE du benchmark temporel 2024 ($\mathrm{m^3/m^3}$)}\label{tab:comparaison_irrigation}
+\begin{tabular}{lccc}\toprule
+Modèle & 24 h & 48 h & 72 h\\\midrule
+Persistance & 0,000656 & 0,001163 & 0,001580\\
+Chronos-Bolt Tiny (90 j) & 0,000808 & 0,001232 & 0,001609\\
+Chronos-Bolt Mini (90 j) & 0,000830 & 0,001243 & 0,001600\\
+Chronos-2 (covariables passées) & 0,000682 & 0,001111 & 0,001488\\
+TimesFM (90 j) & 0,000604 & 0,001037 & 0,001407\\
+TimesFM (512 j) & \textbf{0,000582} & \textbf{0,001013} & \textbf{0,001371}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\figureexp{figure_irrigation_benchmark.png}{Comparaison des configurations selon la MAE et la RMSE sur le benchmark temporel 2024}{fig:irrigation_benchmark}
+
+TimesFM à 512 jours obtient la meilleure MAE aux trois horizons parmi les configurations comparées. Les gains calculés à partir des valeurs non arrondies de R07-C sont de 11,28\,\%, 12,89\,\% et 13,24\,\%. Ses RMSE respectives sont de 0,001944, 0,003212 et 0,004137. Le contexte de 512 jours améliore également la MAE du contexte de 90 jours aux trois horizons. Ces résultats motivent la sélection du modèle et du contexte long, sans établir une supériorité universelle.
+
+\paragraph{Évaluation temporelle et spatio-temporelle de 2025.}
+L'expérience A06.1 évalue le modèle figé sur 256 points, répartis en deux cohortes de 128 points : une cohorte temporelle et une cohorte spatio-temporelle. En raison des contraintes de calcul CPU, le protocole quotidien initial de 92\,672 fenêtres a été remplacé, pour cette évaluation intermédiaire, par un échantillonnage mensuel systématique au 15 de chaque mois. Les 3\,072 fenêtres prévues par cet amendement ont été évaluées, soit 9\,216 prévisions centrales et 27\,648 valeurs pour les trois quantiles retenus. Il ne s'agit pas d'une évaluation quotidienne exhaustive.
+
+\figureexp{figure_irrigation_validation_2025.png}{Validation mensuelle 2025 : comparaison à la persistance sur les cohortes temporelle et spatio-temporelle}{fig:irrigation_validation_2025}
+
+La MAE est inférieure à celle de la persistance dans les six combinaisons cohorte--horizon. La RMSE s'améliore dans cinq cas sur six ; à 24 heures dans la cohorte temporelle, elle augmente légèrement (0,61\,\%). Les gains de la cohorte spatio-temporelle sont compris entre 9,44\,\% et 12,52\,\%. Cette évaluation apporte des éléments favorables à la généralisation régionale, tout en révélant des limites que les moyennes globales ne permettent pas d'identifier seules.
+
+\subsection{Analyse des erreurs et de l'incertitude}
+\paragraph{Prévisions probabilistes.}
+Les quantiles $Q_{10}$ et $Q_{90}$ encadrent la prévision médiane $Q_{50}$. L'intervalle $[Q_{10},Q_{90}]$ a une couverture nominale de 80\,\%. Le traitement des sorties impose les contraintes physiques et l'ordre des quantiles :
+\[
+0\leq Q_{10}\leq Q_{50}\leq Q_{90}\leq 1.
+\]
+Les bornes sont corrigées autour de la médiane en cas de croisement ; cette qualification physique ne constitue pas une calibration statistique. L'étude A05 n'a pas conduit à retenir une nouvelle calibration dans le protocole final A06.
+
+\figureexp{figure_irrigation_prevision_quantiles.png}{Exemple de prévision probabiliste calculée par TimesFM sur un historique synthétique (A07)}{fig:irrigation_quantiles}
+
+La figure \ref{fig:irrigation_quantiles} illustre une sortie effectivement calculée par le moteur sur un historique synthétique de 512 jours, dont les 30 derniers sont représentés. Elle démontre le fonctionnement de la sortie probabiliste, et non l'exactitude d'une prévision sur le terrain.
+
+La couverture empirique, mesurée sur les observations de référence, est définie par :
+\[
+C=\frac{100}{N}\sum_{i=1}^{N}\mathbf{1}\{Q_{10,i}\leq y_i\leq Q_{90,i}\}.
+\]
+\begin{table}[htbp]
+\centering\small
+\caption{Couverture empirique en 2025 (\%) : ensemble et humidification rapide}\label{tab:irrigation_couverture}
+\begin{tabular}{lrrr}\toprule
+Cohorte et régime & 24 h & 48 h & 72 h\\\midrule
+Temporelle -- ensemble & 86,26 & 79,30 & 76,63\\
+Temporelle -- humidification rapide & 45,10 & 22,83 & 16,35\\
+Spatio-temporelle -- ensemble & 83,07 & 75,52 & 72,01\\
+Spatio-temporelle -- humidification rapide & 37,37 & 18,80 & 13,83\\\bottomrule
+\end{tabular}
+\end{table}
+
+\figureexp{figure_irrigation_incertitude.png}{Couverture probabiliste et performance pendant les épisodes d'humidification rapide, évaluation mensuelle 2025}{fig:irrigation_incertitude}
+
+\paragraph{Analyse par régime hydrique.}
+Le protocole distingue les épisodes d'humidification rapide, d'assèchement rapide et de variation stable ou modérée à l'aide de seuils prédéfinis. Dans la cohorte spatio-temporelle, le gain de MAE en assèchement rapide atteint 52,17\,\%, 47,14\,\% et 45,79\,\% aux trois horizons. En revanche, en humidification rapide, les gains sont négatifs ($-2,48$, $-3,34$ et $-3,53$\,\%). Le modèle tend alors à sous-estimer les hausses d'humidité.
+
+Sur les six combinaisons cohorte--horizon, le critère de couverture globale de 80\,\% n'est satisfait que deux fois, et celui de couverture en humidification rapide n'est jamais satisfait. Le critère de gain de MAE en humidification rapide n'est satisfait qu'une fois. Ces résultats justifient une utilisation prudente des prévisions probabilistes : l'intervalle nominal n'est ni une garantie de couverture ni une probabilité de réussite d'une irrigation.
+
+\subsection{Modélisation agronomique et bilan hydrique}
+Le moteur agronomique s'appuie sur le cadre FAO-56 \cite{fao56}. L'évapotranspiration de référence $ET_0$ est fournie au moteur par les données météorologiques qualifiées ; la méthode de Penman--Monteith constitue la référence FAO pour son estimation. Le besoin standard de la culture est calculé à partir du coefficient cultural $K_c$ :
+\[
+ET_c=K_cET_0.
+\]
+Dans la formulation théorique FAO-56, un coefficient de stress $K_s$ permet d'écrire $ET_{c,adj}=K_sK_cET_0$. Notre implémentation utilise toutefois un bilan journalier simplifié où l'évapotranspiration réelle est limitée par le stock disponible ; le stress cultural n'est pas paramétré par un $K_s$ distinct.
+
+La réserve totale disponible et la réserve facilement utilisable sont données en millimètres par :
+\[
+TAW=1000(\theta_{FC}-\theta_{PWP})Z_r,\qquad RAW=p\,TAW.
+\]
+$\theta_{FC}$ désigne la capacité au champ, $\theta_{PWP}$ le point de flétrissement permanent, $Z_r$ la profondeur racinaire en mètres et $p$ la fraction facilement utilisable. Pour une mesure racinaire locale qualifiée $\theta_{loc}$, le déficit initial est borné par :
+\[
+D_{r,0}=\min\{TAW,\max[0,1000(\theta_{FC}-\theta_{loc})Z_r]\}.
+\]
+Le bilan théorique journalier s'écrit :
+\[
+D_{r,t}=D_{r,t-1}-(P_t-RO_t)-I_t-CR_t+ET_{c,adj,t}+DP_t.
+\]
+Les termes représentent les précipitations, le ruissellement, l'irrigation nette, la remontée capillaire, l'évapotranspiration ajustée et la percolation profonde.
+
+Dans notre implémentation, la pluie efficace $P_{eff,t}$ et les apports infiltrés alimentent le stock racinaire avant l'évapotranspiration journalière. En notant $S_{t-1}=TAW-D_{r,t-1}$ et $U_t=S_{t-1}+P_{eff,t}+I_t+CR_t$, le calcul simplifié devient :
+\begin{align*}
+ET_{a,t}&=\min(ET_{c,t},U_t),\\
+DP_t&=\max(0,U_t-ET_{a,t}-TAW),\\
+S_t&=U_t-ET_{a,t}-DP_t,\\
+D_{r,t}&=TAW-S_t.
+\end{align*}
+Le bilan conserve la masse d'eau et maintient le déficit dans les limites de la réserve. Les hypothèses et les valeurs indisponibles sont tracées ; une remontée capillaire omise est supposée nulle dans la formulation simplifiée. Le dépassement de $RAW$ constitue un indicateur de risque de stress et motive l'étude d'une irrigation. Les données satellitaires régionales ne sont pas additionnées au stock local.
+
+\subsection{Décision, planification et validation fonctionnelle}
+\paragraph{Calcul de la dose et de la durée.}
+La dose nette $I_{net}$ dépend du déficit et de l'objectif de recharge. Pour une efficacité d'application $0<\eta\leq1$, une surface $A$ en hectares et un débit $Q>0$ en mètres cubes par heure :
+\[
+I_{brut}=\frac{I_{net}}{\eta},\qquad V=10I_{brut}A,\qquad T=\frac{V}{Q}.
+\]
+La dose brute est exprimée en millimètres, le volume en mètres cubes et la durée en heures ; le moteur restitue également la durée en minutes ($60T$).
+
+\paragraph{Vérification numérique du moteur.}
+La démonstration A07 repose sur un cas synthétique explicitement identifié. Le moteur calcule une réserve totale de 120 mm et un seuil RAW de 48 mm. Pour le jour recommandé, le déficit initial est de 90 mm, l'évapotranspiration standard de 5 mm et la pluie efficace de 20 mm. Le déficit projeté atteint ainsi 80 mm en l'absence d'autre apport pour ce jour. Le seuil étant dépassé, le moteur propose une irrigation immédiate. Les sorties enregistrées sont présentées dans le tableau \ref{tab:irrigation_fao_validation}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Résultats numériques du cas synthétique A07}\label{tab:irrigation_fao_validation}
+\begin{tabular}{lr}\toprule
+Indicateur & Valeur\\\midrule
+Réserve totale TAW & 120 mm\\
+Réserve facilement utilisable RAW & 48 mm\\
+Déficit projeté du jour recommandé & 80 mm\\
+Dose nette proposée & 80 mm\\
+Dose brute proposée & 94,12 mm\\
+Volume total proposé & 941,18 $\mathrm{m^3}$\\
+Durée proposée & 470,59 min\\\bottomrule
+\end{tabular}
+\end{table}
+
+\figureexp{figure_irrigation_fao56.png}{Vérification numérique du bilan hydrique et de la dose d'irrigation sur le cas synthétique A07}{fig:irrigation_fao56}
+
+Ces résultats vérifient la cohérence des calculs et la restitution des sorties du logiciel. Ils ne constituent pas une recommandation réelle pour une culture ou une parcelle agricole.
+
+\section{Conclusion}
+EfficientNetB0 V6 atteint 96,91\,\% d'accuracy et 95,68\,\% de macro-F1 sur le test historique. TimesFM (512 jours) améliore la persistance aux trois horizons de validation temporelle. Ces résultats répondent aux objectifs scientifiques des besoins BF04 à BF06, tout en laissant ouvertes la généralisation au terrain, la calibration et la validation agronomique.
+
+
+% CHAPITRE 5 : insérer avant \chapter*{Conclusion générale} dans main.tex
+
+% Nécessite \usepackage{graphicx}, déjà présent dans le document.
+
+% Ajouter \usepackage{float} au préambule pour l’option [H].
+
+\clearpage
+
+% Chapitre 5 : blocs compacts non flottants.
+% À ajouter au préambule de main.tex :
+% \usepackage{caption}
+% \usepackage{needspace}
+% \usepackage{setspace} % déjà présent
+% Sous-titre, capture, légende et les deux paragraphes restent dans le même bloc.
+% ============================================================
+% CHAPITRE 5 -- A COLLER DANS main.tex AVANT LA CONCLUSION GENERALE
+% Conditions : \usepackage{graphicx}, \usepackage{float}
+% Dossier : main.tex et figures/fig_01_accueil.jpg ...
+% Les figures des autres chapitres peuvent rester a la racine.
+% ============================================================
+
+% Ce bloc facilite le diagnostic si une figure n'a pas ete importee.
+% La figure est incluse si elle est presente ; sinon un encadre
+% indiquant son nom exact apparait dans le rapport.
+\newcommand{\imagechapcinq}[1]{%
+  \captionsetup{type=figure}%
+  \rapportimage[width=0.94\linewidth,height=0.215\textheight,keepaspectratio]{#1}%
+}
+
+\clearpage
+
+\chapter[Réalisation, tests et présentation des interfaces]{Réalisation, tests et présentation des interfaces de la plateforme}
+
+\section{Introduction}
+
+Ce chapitre présente la mise en œuvre concrète de la plateforme \textbf{ARD AL KHAIR}, son environnement technique, la stratégie de tests et de validation appliquée sur l'ensemble de la pile logicielle, ainsi que les interfaces réalisées dans l'application Angular. L'objectif est de montrer comment les besoins spécifiés au chapitre 2 et la conception détaillée du chapitre 3 se traduisent en un système distribué opérationnel, testé de bout en bout.
+
+\section{Environnement technique et structure du projet}
+
+Le développement et le déploiement d'ARD AL KHAIR s'appuient sur une pile technologique moderne répartie entre le frontend Angular, les microservices Spring Boot, les moteurs d'intelligence artificielle Python et l'infrastructure conteneurisée (Docker Compose / Colima). Le tableau~\ref{tab:env_technique} récapitule les outils et versions retenus.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{5pt}
+\caption{Environnement technique de développement et d'exécution}
+\label{tab:env_technique}
+\begin{tabularx}{\textwidth}{>{\bfseries\color{dark}\RaggedRight\arraybackslash}p{3.0cm} >{\RaggedRight\arraybackslash}p{4.1cm} Y}
+\toprule
+\rowcolor{emsi} \textcolor{white}{\textbf{Domaine}} & \textcolor{white}{\textbf{Technologies / Versions}} & \textcolor{white}{\textbf{Rôle dans la plateforme}} \\
+\midrule
+Frontend Web & Angular 21, TypeScript, SCSS, i18n (FR/EN/AR) & SPA modulaire (lazy-loading), OIDC PKCE et tableaux de bord multi-rôles \\
+\rowcolor{soft} Backend & Java 21, Spring Boot 4.2, Spring Cloud 2026 & Microservices métier (Gateway, Eureka, Config, Access, Parcel, Irrigation, Disease, History, Dashboard, Notification) \\
+Moteurs IA & Python, FastAPI, Keras, PyTorch, TimesFM 2.5 & Classification des maladies (V6) et prévision hydrique + bilan FAO-56 \\
+\rowcolor{soft} Assistant RAG & Ollama (\texttt{llama3.2}, \texttt{embeddinggemma}), \texttt{pypdf}, SQLite & Chatbot PDF local et messagerie Agriculteur $\leftrightarrow$ Conseiller (\texttt{rag-chat-service}) \\
+Persistance & PostgreSQL 17.12, Flyway, Spring Data JPA & Bases relationnelles isolées et migrations versionnées (V1--V7) \\
+\rowcolor{soft} Sécurité & Keycloak 26.8, OIDC PKCE, JWT, 2FA (TOTP) & Gestion des identités, RBAC et double authentification Google Authenticator \\
+Messagerie asynchrone & RabbitMQ 4.1 (AMQP) & Découplage des calculs d'irrigation et échanges inter-services \\
+\rowcolor{soft} Conteneurisation & Docker Compose, Colima & Orchestration locale reproductible de la stack complète \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+
+\section{Interface publique et parcours d’accès}
+
+\Needspace{0.45\textheight}
+\subsection{Présentation de la plateforme}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_01_accueil.jpg}
+\caption{Page d’accueil de la plateforme ARD AL KHAIR.}
+\label{fig:accueil}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} La page d’accueil constitue le premier point de contact avec ARD AL KHAIR. Elle présente l’identité graphique de la plateforme, son positionnement au service de l’agriculture marocaine et les principales possibilités offertes aux utilisateurs. La disposition associe une barre de navigation, une bannière agricole, un message de présentation et des accès aux fonctionnalités ou aux démarches de connexion. L’objectif est de rendre le rôle de la solution immédiatement compréhensible, même pour un visiteur qui ne possède pas encore de compte.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} Cette interface appartient à l’espace public de l’application Angular : elle est accessible sans ouvrir une session privée. Les différents espaces métier utilisent ensuite une présentation commune, mais adaptée aux responsabilités de chaque acteur. La capture illustre le rendu de l’interface publique de la V1 ; elle n’atteste pas à elle seule du fonctionnement des services d’authentification ou des moteurs d’intelligence artificielle.
+\par\endgroup
+\end{minipage}
+
+\Needspace{0.45\textheight}
+\subsection{Accès à la connexion}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_02_connexion.jpg}
+\caption{Interface Keycloak de connexion personnalisée à la plateforme Ard Al Khair.}
+\label{fig:connexion}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} L’interface de connexion matérialise le passage de l’espace public vers un espace personnel sécurisé. Elle conserve la charte graphique de la plateforme et fournit un point d’entrée explicite vers le fournisseur d’identité Keycloak. La conception vise à éviter la multiplication de formulaires d’authentification dans les composants métier : les mécanismes d’identification et de gestion de session sont confiés au système d’accès prévu par l’architecture.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} La capture présente le point d’accès Angular, et non une preuve de connexion effective avec un compte réel. Dans l’architecture cible, après authentification, le routage doit conduire l’utilisateur au tableau de bord qui correspond à ses rôles autorisés : Agriculteur, Conseiller agricole ou Administrateur. Les vérifications de session réelle et de droits fins relèvent de la recette intégrée et ne sont pas déduites de cette illustration.
+\par\endgroup
+\end{minipage}
+
+\Needspace{0.45\textheight}
+\subsection{Accès à l’inscription}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_03_inscription.jpg}
+\caption{Interface Keycloak d’inscription et de création de compte.}
+\label{fig:inscription}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} La page d’inscription accompagne la création d’un compte à partir de l’environnement public. Elle met en évidence l’action d’inscription et oriente l’utilisateur vers la procédure d’identité prévue avec Keycloak. L’interface reste cohérente avec la page de connexion, afin de faciliter la transition entre une première visite, une demande de compte et l’accès ultérieur aux services agricoles.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} La création d’un compte et son autorisation à accéder aux fonctionnalités constituent deux opérations distinctes. Selon les besoins fonctionnels du projet, l’Administrateur intervient dans la validation administrative des comptes et la gestion des rôles. La capture montre l’orientation frontend vers ce parcours ; elle ne démontre ni l’enregistrement d’un compte réel ni sa validation effective par le backend.
+\par\endgroup
+\end{minipage}
+
+
+\section{Espace Agriculteur : suivi des exploitations}
+
+\Needspace{0.45\textheight}
+\subsection{Tableau de bord de l’Agriculteur}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_04_dashboard_agriculteur.jpg}
+\caption{Tableau de bord de l’espace Agriculteur sur données de démonstration.}
+\label{fig:dashboard-agriculteur}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} Le tableau de bord rassemble les informations qui permettent à l’Agriculteur d’obtenir une vue d’ensemble de son activité. Il présente notamment des indicateurs relatifs aux exploitations, aux parcelles, aux cultures et à la surface, ainsi que des blocs de suivi sur l’état des parcelles, l’évolution de l’humidité du sol et la météo. Cette organisation évite de répartir les informations essentielles entre de nombreuses pages et fournit une entrée vers les fonctions métier.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} Le menu latéral distingue les grandes familles de fonctions : exploitations et parcelles, capteurs, diagnostic des maladies, irrigation, météo et rapports. Les cartes et graphiques de la capture s’appuient sur le jeu de démonstration de la V1. Ils illustrent la manière dont les résultats seront consultés, sans constituer des mesures agronomiques validées sur le terrain.
+\par\endgroup
+\end{minipage}
+
+\Needspace{0.45\textheight}
+\subsection{Gestion des exploitations agricoles}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_05_exploitations.jpg}
+\caption{Gestion des exploitations agricoles et cartes illustratives.}
+\label{fig:exploitations}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} L’interface « Mes exploitations » permet à l’utilisateur de parcourir les fermes qui lui sont associées. Chaque fiche présente une synthèse de l’exploitation, des informations générales et une représentation illustrative de ses parcelles. Les commandes visibles accompagnent la recherche, la consultation ou les opérations de gestion prévues dans le parcours utilisateur. Le regroupement par exploitation est important : les données des cultures, des capteurs et des interventions doivent toujours être reliées à leur contexte agricole.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} Les cartes intégrées aux fiches ont une fonction de repérage et de navigation. Il faut distinguer leur rendu illustratif d’une délimitation géographique certifiée. Dans le fonctionnement intégré, la lecture et les éventuelles modifications d’une exploitation devront dépendre des autorisations sur cette ressource ; le fait qu’une fiche soit visible dans une démonstration ne prouve pas l’application effective de ces contrôles.
+\par\endgroup
+\end{minipage}
+
+\Needspace{0.45\textheight}
+\subsection{Cartographie des parcelles}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_06_cartographie_parcelles.jpg}\\
+\caption{Cartographie illustrative des parcelles et de leur état sanitaire.}
+\label{fig:cartographie-parcelles}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} La vue cartographique organise spatialement les parcelles d’une exploitation et facilite leur identification. Elle associe les zones affichées à des identifiants et à des informations contextuelles ; la sélection d’une parcelle peut conduire à sa fiche ou à des données de suivi. Les couleurs et les légendes aident à interpréter les situations illustrées, notamment l’état sanitaire lorsqu’il est disponible. Ce type d’interface est particulièrement utile lorsque plusieurs parcelles doivent être comparées rapidement.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} La figure présente une cartographie illustrative issue de l’interface historiquement validée. Les contours, couleurs et informations représentés ne doivent pas être assimilés à une preuve de localisation ou à un état agronomique mesuré en temps réel. La solution distingue ainsi la visualisation des informations agricoles de la production ou de la validation des données qui l’alimentent.
+\par\endgroup
+\end{minipage}
+
+
+\section{Diagnostic sanitaire et aide à l’irrigation}
+
+\Needspace{0.45\textheight}
+\subsection{Préparation d’une demande de diagnostic sanitaire}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_08_diagnostic.jpg}\\
+\caption{Interface de sélection du contexte et de chargement d’une photographie de plante.}
+\label{fig:diagnostic}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} L’interface de diagnostic guide l’Agriculteur dans la préparation d’une analyse de plante. Elle fournit un cadre pour identifier la parcelle ou la culture concernée et transmettre une photographie. La présence de ce contexte est essentielle : une image isolée peut être difficile à interpréter, alors qu’un dossier lié à une parcelle et à une culture facilite l’examen ultérieur par le Conseiller agricole.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} Le parcours sanitaire prévu comporte plusieurs étapes distinctes : transmission de l’image, vérification de son exploitabilité, génération éventuelle d’une hypothèse par le modèle et examen humain. La figure représente la partie interface de cette démarche. Elle ne doit pas être interprétée comme la confirmation automatique d’une maladie dès l’envoi d’une photographie.
+\par\endgroup
+\end{minipage}
+
+\Needspace{0.45\textheight}
+\subsection{Présentation d’un résultat sanitaire de démonstration}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_09_resultat_diagnostic.jpg}\\
+\caption{Exemple de résultat sanitaire affiché après chargement d’une image, sans exécution de modèle.}
+\label{fig:resultat-diagnostic}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} L’écran de résultat montre comment une hypothèse sanitaire peut être présentée avec des informations de contexte et un indicateur de confiance. Cette séparation permet à l’utilisateur de distinguer la photographie examinée, la sortie proposée et les éventuelles explications. L’objectif de la présentation est de rendre le résultat consultable sans masquer son caractère probabiliste et les limites d’une classification visuelle.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} Dans la capture retenue, le résultat est une démonstration d’interface et aucune inférence du modèle IA n’a été exécutée. Il serait donc incorrect de présenter le score affiché comme une performance observée lors de cette prise de vue. Selon les règles métier décrites au chapitre 2, une hypothèse sanitaire doit encore faire l’objet d’un avis du Conseiller agricole, qui peut la confirmer, la contester ou demander une photographie supplémentaire.
+\par\endgroup
+\end{minipage}
+
+\Needspace{0.45\textheight}
+\subsection{Consultation des prévisions d’humidité}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_10_prevision_humidite.jpg}\\
+\caption{Courbe d’humidité du sol affichée dans la vue de prévision d’irrigation.}
+\label{fig:prevision-humidite}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} La vue de prévision présente une courbe d’évolution de l’humidité du sol et des informations complémentaires destinées à comprendre la tendance affichée. Le recours à une représentation temporelle permet de rendre plus accessible une donnée dont l’interprétation dépend de la période observée. Dans la conception du projet, les horizons de prévision ciblés sont de 24, 48 et 72 heures, en complément de la consultation des observations disponibles.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} La courbe montrée dans le chapitre illustre l’interface de prévision et ne doit pas être assimilée aux résultats expérimentaux documentés au chapitre 4. Une prévision exploitable devrait être accompagnée de son horizon, de sa date de calcul, de sa source et d’une indication d’incertitude lorsqu’elle est disponible. L’affichage de données insuffisantes doit rester possible sans produire de recommandation forcée.
+\par\endgroup
+\end{minipage}
+
+\Needspace{0.45\textheight}
+\subsection{Présentation d’une recommandation d’irrigation}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_11_recommandation_irrigation_new.jpg}\\
+\caption{Interface d’irrigation intelligente et analyse des besoins en eau d’une parcelle.}
+\label{fig:recommandation-irrigation}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} Cette interface rassemble les informations utilisées pour présenter une proposition d’irrigation. Le contexte de parcelle, les indicateurs hydriques et le bloc de recommandation sont rapprochés pour aider l’Agriculteur à lire le résultat sans naviguer entre plusieurs écrans. La conception distingue les prévisions d’humidité d’une décision agronomique : une évolution probable du sol ne suffit pas, à elle seule, à fixer une quantité d’eau à apporter.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} La dose, le volume et la durée exigent des entrées cohérentes, notamment la surface, l’efficacité de l’irrigation et le débit de l’équipement. En l’absence de débit valide, aucune durée calculée ne devrait être affirmée. Les valeurs de la figure sont des exemples de présentation ; l’interface ne prouve pas que les calculs opérationnels aient été réalisés avec les moteurs et les données réelles.
+\par\endgroup
+\end{minipage}
+
+\Needspace{0.45\textheight}
+\subsection{Planification et suivi des irrigations}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_12_planification_irrigation.jpg}\\
+\caption{Calendrier mensuel des irrigations et suivi des programmes planifiés.}
+\label{fig:planification-irrigation}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} La page de planification combine un calendrier et une liste d’opérations programmées. Cette organisation facilite la lecture chronologique des propositions et le repérage des interventions associées aux parcelles. Les éléments de statut permettent de distinguer ce qui est envisagé, ce qui a été confirmé et ce qui reste à suivre. Cette distinction répond au besoin métier de traçabilité défini pendant l’analyse des exigences.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} Il est essentiel de ne pas assimiler une programmation à une intervention réalisée. Dans le workflow cible, l’Agriculteur confirme le programme proposé, puis l’exécution doit être déclarée séparément. Si un recalcul conduit à une nouvelle version, la proposition antérieure doit être conservée et une confirmation supplémentaire peut être nécessaire. La capture présente ce parcours avec des données de démonstration, et non des opérations d’arrosage réelles.
+\par\endgroup
+\end{minipage}
+
+
+\section{Espace Conseiller agricole : examen et accompagnement}
+
+\Needspace{0.45\textheight}
+\subsection{Tableau de bord du Conseiller agricole}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_13_dashboard_conseiller.jpg}\\
+\caption{Tableau de bord du Conseiller agricole et suivi des validations et avis.}
+\label{fig:dashboard-conseiller}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} Le tableau de bord du Conseiller est conçu autour des dossiers nécessitant son intervention. Les indicateurs synthétisent notamment les analyses en attente, les demandes de nouvelles photographies, les avis et les situations d’irrigation à examiner. Les panneaux de suivi mettent en avant les dossiers prioritaires et servent de point d’entrée vers leur consultation détaillée. La structure graphique reprend les principes du tableau de bord Agriculteur tout en changeant les informations présentées.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} Le rôle du Conseiller n’est pas identique à celui de l’Agriculteur : il intervient obligatoirement pour la validation des hypothèses sanitaires, mais son avis en matière d’irrigation reste consultatif. Les accès aux exploitations et aux dossiers doivent, dans la version intégrée, dépendre des autorisations réelles. Les compteurs et dossiers visibles dans la figure relèvent du scénario de démonstration.
+\par\endgroup
+\end{minipage}
+
+\Needspace{0.45\textheight}
+\subsection{Validation ou rejet d’une analyse sanitaire par le Conseiller}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_14_liste_analyses.jpg}
+\caption{Fiche d’examen sanitaire permettant au Conseiller de valider ou rejeter la prédiction IA avec explication obligatoire.}
+\label{fig:liste-analyses}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} Cette fiche réunit le contexte complet de la demande (référence, parcelle, culture, modèle IA utilisé, score de confiance et top hypothèses), la photographie analysée et le panneau de décision humaine. Le Conseiller peut ainsi \textbf{valider} ou \textbf{rejeter} la prédiction en saisissant une explication obligatoire destinée à l’agriculteur.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} L’enregistrement de la décision déclenche une notification immédiate vers l’agriculteur et met à jour l’historique du dossier. Cette étape garantit un accompagnement humain rigoureux en complément du diagnostic automatique.
+\par\endgroup
+\end{minipage}
+
+
+\section{Assistant IA RAG et messagerie Agriculteur--Conseiller}
+
+\Needspace{0.45\textheight}
+\subsection{Assistant IA conversationnel (Chatbot PDF RAG avec Ollama)}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_assistant_ia_rag.jpg}\\
+\caption{Interface flottante de l’Assistant IA RAG local (Ollama \texttt{llama3.2}) interrogeant un rapport PDF.}
+\label{fig:assistant-ia-rag}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} Accessible à tout moment via le bouton flottant \emph{« Assistant IA »}, ce module permet à l’utilisateur d’importer des rapports PDF (maladie, irrigation ou général) et de poser des questions en langage naturel. L’interface affiche également l’historique des échanges et un bouton \emph{« Transférer cette conversation au conseiller »}.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} Le texte du PDF est extrait côté serveur (\texttt{pypdf}), vectorisé localement par \texttt{embeddinggemma:latest}, puis interrogé via similarité cosinus. Le modèle local \texttt{llama3.2:latest} exécuté sous Ollama génère ensuite une réponse contextualisée en français sans dépendance cloud.
+\par\endgroup
+\end{minipage}
+
+\Needspace{0.45\textheight}
+\subsection{Messagerie bidirectionnelle Agriculteur $\leftrightarrow$ Conseiller}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_messagerie_conseiller.jpg}\\
+\caption{Onglet Messages permettant le transfert de conversations du chatbot et les échanges directs avec le Conseiller.}
+\label{fig:messagerie-conseiller}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} Intégrée au même panneau latéral que l’Assistant IA, la messagerie assure un canal de communication direct et asynchrone entre l’agriculteur et le conseiller agricole. Elle affiche à la fois les résumés de conversations transférées depuis le chatbot RAG et les messages directs.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} Les fils de discussion et les messages sont persistés dans le microservice Python \texttt{rag-chat-service} (port~8020, SQLite \texttt{rag\_chat.db}), assurant la continuité entre l’assistance automatisée et l’accompagnement par expertise humaine.
+\par\endgroup
+\end{minipage}
+
+
+\section{Espace Administrateur : gestion des accès}
+
+\Needspace{0.45\textheight}
+\subsection{Tableau de bord de l’Administrateur}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_17_dashboard_administrateur.jpg}\\
+\caption{Tableau de bord de l’Administrateur et synthèse des comptes et rôles.}
+\label{fig:dashboard-administrateur}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} Le tableau de bord administratif offre une synthèse de la gestion des utilisateurs. Ses indicateurs portent notamment sur le nombre de comptes, leur activation, les demandes en attente et les situations de suspension. La mise en page reprend les mêmes composants visuels que les espaces agricoles, ce qui assure une continuité d’utilisation tout en réservant les informations administratives à cet acteur.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} L’Administrateur est chargé des comptes, des rôles et des droits ; son rôle ne lui confère pas automatiquement la capacité de valider une maladie ou une recommandation d’irrigation. L’accès aux fonctionnalités d’administration est protégé par une vérification renforcée (2FA / TOTP).
+\par\endgroup
+\end{minipage}
+
+\Needspace{0.45\textheight}
+\subsection{Double authentification renforcée (2FA / Google Authenticator)}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_admin_2fa_totp.jpg}\\
+\caption{Écran de saisie du code à usage unique (TOTP / Google Authenticator) pour l’accès Administrateur.}
+\label{fig:admin-2fa-totp}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} Pour accéder aux fonctions d’administration des comptes, l’Administrateur doit activer et valider la vérification renforcée via Keycloak (\texttt{CONFIGURE\_TOTP}). L’interface demande un code à usage unique à 6 chiffres généré par une application d’authentification.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} Cette sécurité supplémentaire est nativement compatible avec \textbf{Google Authenticator} et \textbf{Microsoft Authenticator}. Tant que le code OTP n’est pas validé, les opérations sensibles d’administration restent bloquées.
+\par\endgroup
+\end{minipage}
+
+\Needspace{0.45\textheight}
+\subsection{Gestion et suivi des comptes utilisateurs}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_18_gestion_comptes.jpg}\\
+\caption{Liste des comptes utilisateurs de démonstration et accès à leur gestion.}
+\label{fig:gestion-comptes}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} La page de gestion des comptes associe les utilisateurs à leur rôle et à leur statut. Une barre de recherche et des filtres permettent d’isoler, par exemple, les demandes en attente ou les comptes suspendus. L’accès à une fiche détaillée prépare les actions administratives telles que l’examen d’une inscription ou la consultation des informations d’un compte. L’objectif est de fournir une interface de gestion structurée plutôt qu’une simple liste d’identifiants.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} Les opérations d’activation ou de suspension évoquées dans la V1 ont été testées sur des comptes fictifs. La capture n’atteste ni de la modification d’une identité Keycloak réelle ni de l’application de ces décisions dans la base de données. La validation opérationnelle exigera de vérifier les autorisations, les motifs, la traçabilité et la cohérence entre le fournisseur d’identité et les services métier.
+\par\endgroup
+\end{minipage}
+
+\Needspace{0.45\textheight}
+\subsection{Consultation des rôles et permissions}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_19_roles_permissions.jpg}\\
+\caption{Catalogue illustratif des rôles et permissions dans l’espace Administrateur.}
+\label{fig:roles-permissions}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} L’interface des rôles présente les catégories d’utilisateurs et les autorisations associées dans le référentiel de démonstration. Elle contribue à expliquer l’organisation des responsabilités : gestion de l’exploitation pour l’Agriculteur, analyse et accompagnement pour le Conseiller, administration des comptes pour l’Administrateur. La matrice ou la liste de permissions facilite la lecture des périmètres d’accès prévus.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} Un rôle affiché dans le frontend n’équivaut pas à une autorisation vérifiée. Les services backend devront contrôler chaque action et chaque ressource, notamment l’accès à une exploitation ou à une parcelle donnée. Le contenu de cette figure illustre le modèle de navigation et de présentation des droits ; il ne garantit pas que tous les contrôles de sécurité aient été recettés avec des comptes réels.
+\par\endgroup
+\end{minipage}
+
+
+\section{Fonctionnalités transversales : notifications}
+
+\Needspace{0.45\textheight}
+\subsection{Centre de notifications transversal}
+
+\noindent\begin{minipage}{\linewidth}
+\begingroup\small\setstretch{1.12}\setlength{\parskip}{4pt}
+\centering\imagechapcinq{fig_20_notifications.png}\\
+\caption{Centre de notifications et suivi des événements avec des données fictives.}
+\label{fig:notifications}
+\par\medskip\raggedright
+\noindent\textbf{Présentation de l’interface.} Le centre de notifications rassemble les événements nécessitant l’attention de l’utilisateur. Une notification peut signaler un changement d’état, une demande de complément, un avis disponible ou une action administrative, selon le rôle concerné. Les éléments de filtrage et de consultation facilitent la lecture de la file d’événements. Cette page est partagée entre les acteurs, mais son contenu doit rester spécifique au destinataire autorisé.
+
+\par\smallskip
+
+\noindent\textbf{Fonctionnement et portée de la réalisation.} La démonstration montre le principe de suivi d’événements et de navigation vers les dossiers associés. Les messages sont fictifs et ne prouvent pas qu’un service de notification ait effectivement transmis une information en production. L’intégration devra garantir la cohérence des destinataires, des références de dossier, des dates et de l’historique, tout en respectant les droits par ressource.
+\par\endgroup
+\end{minipage}
+
+
+\section{Plan de tests, validation et résultats applicatifs}
+
+Une campagne complète de tests a été exécutée sur l'environnement intégré (Angular, microservices Spring Boot, Keycloak, PostgreSQL, RabbitMQ, moteurs IA Python et microservice \texttt{rag-chat-service}) afin de valider la fiabilité fonctionnelle, la sécurité et l'expérience utilisateur.
+
+\subsection{Tests unitaires, d'intégration et de contrat}
+
+\begin{itemize}
+    \item \textbf{Backend Spring Boot (Java 21 / Maven) :}
+    \begin{itemize}
+        \item Suite \texttt{./mvnw test} validée sur les microservices (\texttt{access}, \texttt{dashboard}, \texttt{irrigation}, \texttt{notification}, \texttt{disease}, \texttt{history}, \texttt{config}, \texttt{discovery}, \texttt{api-gateway}).
+        \item \texttt{GatewayHttpTest} : \textbf{19/19 réussis} ; \texttt{AccessRequestFilterTest} : \textbf{1/1 réussi}.
+        \item Contrôle d'accès JWT et isolation par parcelle : \textbf{31/31 réussis}.
+    \end{itemize}
+    \item \textbf{Persistance et architecture (\texttt{parcel-service}) :}
+    \begin{itemize}
+        \item Tests \textbf{Testcontainers} (PostgreSQL 17.12), migrations \textbf{Flyway V1--V7} et règles \textbf{ArchUnit} : \textbf{29/29 réussis}.
+    \end{itemize}
+    \item \textbf{Frontend Angular (v21) et internationalisation :}
+    \begin{itemize}
+        \item Compilation et typage stricts (\texttt{ngc --noEmit}) : \textbf{PASS}.
+        \item Contrat agronomique (\texttt{node tests/soil-contract.cjs}) : \textbf{PASS}.
+        \item Vérification de la traduction sur 3 langues (FR / EN / AR) et du support RTL : \textbf{PASS}.
+    \end{itemize}
+    \item \textbf{Services IA et RAG local :}
+    \begin{itemize}
+        \item Endpoints \texttt{/health} des moteurs maladie et irrigation : \texttt{HTTP 200 OK}.
+        \item Inférence \texttt{POST /api/v1/predict} : retour Top-3, indicateur \texttt{verification\_humaine\_requise} et empreinte SHA-256.
+        \item Microservice \texttt{rag-chat-service} (port~8020) : extraction \texttt{pypdf}, embeddings \texttt{embeddinggemma:latest} et génération \texttt{llama3.2:latest} via Ollama.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Tests End-to-End (E2E) et sécurité}
+
+\begin{itemize}
+    \item \textbf{T01 -- Authentification OIDC et 2FA (Google Authenticator) :} inscription Keycloak, connexion PKCE, validation du code OTP à 6 chiffres pour l'administrateur (\texttt{/administration}), déconnexion sécurisée — \textbf{PASS}.
+    \item \textbf{T02 -- Gestion des exploitations et parcelles :} création (\texttt{201}), mise à jour agronomique (\texttt{200}) et persistance après rechargement — \textbf{PASS}.
+    \item \textbf{T03 -- Météo, irrigation et rapports PDF :} prévisions météo, calcul des besoins en eau, planification mensuelle (\texttt{+ Créer un plan}) et téléchargement du rapport PDF d'irrigation — \textbf{PASS}.
+    \item \textbf{T04 -- Diagnostic sanitaire et validation humaine :} envoi d'image, inférence \texttt{EfficientNetB0}, génération du rapport PDF de maladie, puis validation ou rejet motivé par le conseiller agricole avec notification immédiate — \textbf{PASS}.
+    \item \textbf{T05 -- Assistant IA RAG (Chatbot PDF) :} import d'un PDF, question en langage naturel, réponse contextualisée par \texttt{llama3.2:latest} avec sources et sauvegarde dans SQLite — \textbf{PASS}.
+    \item \textbf{T06 -- Messagerie Agriculteur $\leftrightarrow$ Conseiller :} transfert d'une conversation chatbot vers le conseiller et échange bidirectionnel asynchrone — \textbf{PASS}.
+    \item \textbf{T07 -- Sécurité RBAC et résilience :} blocage \texttt{401} sur 8 routes protégées sans JWT valide, protection des endpoints internes et persistance après redémarrage de \texttt{parcel-service} — \textbf{PASS}.
+    \item \textbf{T08 -- Interface responsive et multilingue :} rendu mobile (\texttt{390x844}) sans débordement et bascule dynamique FR / EN / AR — \textbf{PASS}.
+\end{itemize}
+
+\section{Bilan de la réalisation et limites}
+
+La réalisation met en évidence l'unification réussie de l'espace public et des trois espaces métier dans une même application Angular, reliée à une architecture distribuée Spring Boot, Keycloak (avec 2FA/TOTP), PostgreSQL, aux moteurs d'IA Python et au service de chat RAG local sous Ollama. Les tests unitaires, d'intégration et E2E confirment la cohérence de l'ensemble des flux métier.
+
+Certaines limites fonctionnelles demeurent toutefois documentées en fin de cycle :
+\begin{itemize}
+    \item \textbf{Périmètre sans supervision de capteurs physiques :} la plateforme Ard Al Khair ne réalise pas de monitoring matériel de capteurs IoT dans son périmètre actuel ; les calculs reposent sur les données météo, satellitaires et saisies agronomiques.
+    \item \textbf{Cartographie SIG interactive :} l'écran \texttt{/parcelles} privilégie une vue tabulaire et détaillée plutôt qu'une carte géographique interactive complète.
+    \item \textbf{Validation agronomique de terrain :} les modèles d'IA nécessitent une campagne d'évaluation en conditions réelles d'exploitation en collaboration avec des agronomes.
+\end{itemize}
+
+\section{Conclusion}
+
+Ce chapitre a présenté l'environnement technique, la campagne de validation applicative (tests unitaires, Testcontainers, sécurité Keycloak/JWT et parcours E2E) ainsi que l'ensemble des interfaces réalisées pour les acteurs d'ARD AL KHAIR. Les résultats obtenus confirment la solidité de l'architecture distribuée tout en identifiant clairement les axes d'amélioration pour une mise en production agricole.
+
+
+
+
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+Au terme de ce Projet de Fin d'Année, nous avons conçu, développé et validé \textbf{ARD AL KHAIR}, une plateforme web intelligente d'aide à la décision dédiée à l'agriculture marocaine. En s'appuyant sur une architecture distribuée orientée microservices (Angular, Spring Boot, PostgreSQL, Keycloak, RabbitMQ) et des moteurs d'intelligence artificielle complémentaires (EfficientNetB0 V6 pour la détection des maladies foliaires et TimesFM 2.5 couplé au bilan hydrique FAO-56 pour l'irrigation), la solution répond aux enjeux concrets de suivi sanitaire et hydrique des exploitations.
+
+La démarche adoptée — de l'organisation collaborative agile sous Trello et Confluence jusqu'à la modélisation UML et aux tests automatisés et E2E sur infrastructure Docker — a permis de livrer un système modulaire, sécurisé et traçable, où la décision finale reste systématiquement soumise à la validation humaine. Les perspectives d'évolution portent sur l'intégration complète des capteurs IoT sur le terrain, l'enrichissement cartographique SIG et la validation agronomique à grande échelle.
+\begin{thebibliography}{9}
+\bibitem{efficientnet} M. Tan et Q. V. Le, \textit{EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks}, ICML, 2019. \url{https://arxiv.org/abs/1905.11946}.
+\bibitem{timesfm} A. Das et al., \textit{A Decoder-Only Foundation Model for Time-Series Forecasting}, ICML, 2024. \url{https://arxiv.org/abs/2310.10688}. Documentation du modèle : \url{https://github.com/google-research/timesfm}.
+\bibitem{fao56} R. G. Allen, L. S. Pereira, D. Raes et M. Smith, \textit{Crop Evapotranspiration: Guidelines for Computing Crop Water Requirements}, FAO Irrigation and Drainage Paper 56, 1998.
+\bibitem{plantvillage} S. P. Mohanty, D. P. Hughes et M. Salathé, \textit{Using Deep Learning for Image-Based Plant Disease Detection}, Frontiers in Plant Science, 2016. \url{https://doi.org/10.3389/fpls.2016.01419}.
+\end{thebibliography}
+
+% ==================================================
+% ANNEXE A : GLOSSAIRE
+% ==================================================
+
+\chapter*{Annexe A : Glossaire}
+\addcontentsline{toc}{chapter}{Annexe A : Glossaire}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Glossaire des termes techniques}
+\label{tab:glossaire}
+\begin{tabularx}{\textwidth}{>{\bfseries\color{dark}}l Y}
+\toprule
+\rowcolor{emsi} \textcolor{white}{\textbf{Terme}} & \textcolor{white}{\textbf{Définition}} \\
+\midrule
+Apprentissage par transfert & Technique réutilisant les poids d'un réseau pré-entraîné (ImageNet) pour l'adapter à la classification des maladies foliaires sur PlantVillage. \\
+\rowcolor{soft} Abstention supervisée & Mécanisme de sécurité renvoyant une incertitude et exigeant une validation humaine lorsque la confiance du modèle est insuffisante ou le cas hors domaine. \\
+Bilan hydrique FAO-56 & Méthode agronomique de référence calculant l'évapotranspiration ($ET_0$, $ET_c$) et le déficit hydrique du sol pour estimer la dose d'irrigation. \\
+\rowcolor{soft} EfficientNetB0 V6 & Architecture de réseau de neurones convolutif retenue pour la classification des 38 classes culture--maladie. \\
+JWT (JSON Web Token) & Jeton d'authentification signé utilisé pour sécuriser et propager l'identité entre Angular, l'API Gateway et les microservices Spring Boot. \\
+\rowcolor{soft} Kanban (Trello) & Méthode visuelle de gestion des tâches en colonnes (\textit{Backlog, To Do, In Progress, In Review, Done}). \\
+Keycloak (OIDC / PKCE) & Serveur centralisé de gestion des identités et des accès (realm \texttt{ard-al-khair}) gérant l'authentification et les rôles RBAC. \\
+\rowcolor{soft} Microservices & Architecture distribuée découpant l'application en services indépendants communicant via REST et RabbitMQ. \\
+Testcontainers & Outil d'intégration exécutant des bases PostgreSQL réelles en conteneurs Docker lors des tests automatisés Maven. \\
+\rowcolor{soft} TimesFM 2.5 & Modèle fondationnel de prévision temporelle utilisé pour anticiper l'humidité racinaire du sol à 24, 48 et 72 heures. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

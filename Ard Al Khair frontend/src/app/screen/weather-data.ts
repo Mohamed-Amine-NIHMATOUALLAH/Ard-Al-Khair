@@ -13,18 +13,10 @@ export const weatherScreens: Record<string, Screen> = {
   'alertes': {fields:['Exploitation','Parcelle','Type d’alerte','Période'],buttons:['Actualiser'],panels:[facts('Niveau de risque actuel',[['Ferme Al Atlas','Modéré'],['Risque principal','Pluie forte']]),table('Alertes climatiques (5)',['Type','Parcelle','Période','Gravité','Statut'],[['Forte pluie','P-02','18–19 nov.','Modérée','En cours'],['Chaleur intense','P-01','17–20 nov.','Élevée','À venir'],['Vent violent','P-03','21 nov.','Modérée','À venir'],['Gel','P-04','22 nov.','Modérée','À venir'],['Sécheresse','Toutes','Novembre','Modérée','En cours']]),facts('Détail de l’alerte',[['Type','Fortes pluies'],['Gravité','Modérée'],['Parcelle','P-02'],['Prévision','2 à 8 mm'],['Recommandation','Surveiller l’état des sols']],[link('Consulter les prévisions','meteo')]),img('Zones concernées','carte-alertes')]}
 };
 
-const diagnoses = [
-  ['15 nov. 2026 – 10:24','P-02','Tomate','Mildiou de la tomate','96,7 %'],
-  ['12 nov. 2026 – 16:08','P-01','Pomme de terre','Alternariose','93,1 %'],
-  ['10 nov. 2026 – 09:37','P-03','Poivron','Saine','98,4 %'],
-  ['08 nov. 2026 – 14:26','P-02','Tomate','Oïdium','92,6 %'],
-  ['04 nov. 2026 – 11:18','P-04','Olivier','Tache foliaire','88,9 %'],
-  ['02 nov. 2026 – 17:30','P-01','Tomate','Résultat incertain','68,2 %']
-];
-const diagnosisDetail = facts('Résultat du diagnostic',[['Maladie prédite','Mildiou de la tomate'],['Nom scientifique','Phytophthora infestans'],['Confiance','96,7 %'],['Culture analysée','Tomate'],['Recommandations','Retirer les feuilles fortement infectées et surveiller la parcelle']],[],'tomate-detail');
+const diagnosisDetail = facts('Résultat du diagnostic', []);
 export const otherScreens: Record<string, Screen> = {
-  'diagnostic': {fields:fields.slice(0,3),panels:[{title:'Importer l’image',kind:'upload',asset:'tomate'},diagnosisDetail,wide(table('Historique des diagnostics',['Date','Parcelle','Culture','Résultat','Confiance'],diagnoses.slice(0,3),[link('Voir tout l’historique','diagnostics')]))]},
-  'diagnostics': {fields:[...fields.slice(0,3),'Résultat','Période'],buttons:['Appliquer'],panels:[table('Historique des diagnostics',['Date','Parcelle','Culture','Résultat','Confiance'],diagnoses),{...diagnosisDetail,title:'Détail du diagnostic'}]},
+  'diagnostic': {panels:[{title:'Importer l’image',kind:'upload'},diagnosisDetail,wide(table('Historique des diagnostics',['Date','Parcelle','Culture','Résultat','Confiance'],[],[link('Voir tout l’historique','diagnostics')]))]},
+  'diagnostics': {panels:[table('Historique des diagnostics',['Date','Parcelle','Culture','Résultat','Confiance'],[]),{...diagnosisDetail,title:'Détail du diagnostic'}]},
   'tableau-de-bord': {banner:'banniere-accueil',panels:[metrics([['Exploitations','5'],['Parcelles','24'],['Cultures','8'],['Surface totale','342,5 ha']]),{title:'État général des parcelles',kind:'distribution',variant:'dashboard'},chart('Évolution de l’humidité du sol',[35,28,26,31,32,28,27]),{...conditions,title:'Météo — Région de Meknès',links:[link('Météo et prévisions','meteo')]},facts('Résultats des modèles IA',[['Diagnostic des maladies','Maladie détectée · Tache foliaire'],['Irrigation intelligente','Besoin estimé : 28 mm'],['Prévisions et risques','Risque modéré']],[link('Diagnostic','diagnostic'),link('Recommandation d’irrigation','irrigation'),link('Alertes climatiques','alertes')]),facts('Suivi des interventions',[['Diagnostic de maladie effectué','Parcelle P-02'],['Irrigation recommandée','Parcelle P-02'],['Données de capteurs mises à jour','Parcelle P-02']],[link('Voir les interventions','interventions')])]}
 };
 

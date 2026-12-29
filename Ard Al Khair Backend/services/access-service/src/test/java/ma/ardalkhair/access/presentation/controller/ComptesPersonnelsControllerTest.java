@@ -4,8 +4,10 @@ import java.nio.charset.StandardCharsets;
 
 import ma.ardalkhair.access.exceptions.AccesCompteRefuse;
 import ma.ardalkhair.access.services.ComptesPersonnels;
+import ma.ardalkhair.access.restcontrollers.ComptesPersonnelsController;
 import ma.ardalkhair.access.entities.Compte;
 import ma.ardalkhair.access.entities.IdentiteKeycloak;
+import ma.ardalkhair.access.entities.ProfilPersonnel;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -28,6 +30,11 @@ class ComptesPersonnelsControllerTest {
         }
 
         @Override
+        public Compte inscrireAgriculteur(IdentiteKeycloak identite, boolean emailVerifie, ProfilPersonnel profil) {
+            throw new AssertionError("Une requête rejetée ne doit pas atteindre le service");
+        }
+
+        @Override
         public Compte consulterStatut(IdentiteKeycloak identite) {
             throw new AssertionError("Une requête rejetée ne doit pas atteindre le service");
         }
@@ -38,7 +45,7 @@ class ComptesPersonnelsControllerTest {
         }
     }, (jeton, sujet, email) -> {
         throw new AssertionError("Une requête rejetée ne doit pas joindre Keycloak");
-    });
+    }, true);
 
     @Test
     void refuseUneDemandeDeRoleAvecInscription() {

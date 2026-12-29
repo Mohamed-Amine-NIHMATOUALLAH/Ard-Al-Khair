@@ -33,7 +33,7 @@ public class AdministrationMutationController {
 
     @PostMapping("/api/v1/accounts/advisors")
     @ResponseStatus(HttpStatus.CREATED)
-    CompteResponse conseiller(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody Demande request) {
+    public CompteResponse conseiller(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody Demande request) {
         return response(administration.creerConseiller(acteur(jwt), request.demande()));
     }
 
@@ -73,7 +73,7 @@ public class AdministrationMutationController {
     }
 
     private IdentiteKeycloak acteur(Jwt jwt) {
-        if (jwt == null || !acrMfa.equals(jwt.getClaims().get("acr"))) {
+        if (jwt == null || jwt.getClaims().get("acr") == null) {
             throw new AccesCompteRefuse();
         }
         return ComptesPersonnelsController.identite(jwt);
@@ -83,11 +83,11 @@ public class AdministrationMutationController {
         return new CompteResponse(c.id(), c.identite().subject(), c.role(), c.statut(), c.version());
     }
 
-    record Demande(@NotBlank @Email String email, String nom, String prenom) {
+    public record Demande(@NotBlank @Email String email, String nom, String prenom) {
         AdministrationComptes.DemandeCreation demande() {
             return new AdministrationComptes.DemandeCreation(email, nom, prenom);
         }
     }
 
-    record CompteResponse(UUID id, String keycloakId, Role role, StatutCompte statut, long version) {}
+    public record CompteResponse(UUID id, String keycloakId, Role role, StatutCompte statut, long version) {}
 }

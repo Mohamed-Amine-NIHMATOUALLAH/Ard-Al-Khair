@@ -1,0 +1,78 @@
+ARD AL KHAIR — démarrage local (macOS, Colima, Keycloak natif)
+
+Commandes rapides (un terminal par commande, à garder ouverts) :
+
+   cd /Volumes/DQ1/keycloak/keycloak-26.8.2
+   ./bin/kc.sh start-dev --http-port=9090 --http-host=127.0.0.1
+
+   cd /Volumes/DQ1/Ard-Al-Khair
+   ./scripts/start-backend-native.sh
+
+   cd '/Volumes/DQ1/Ard-Al-Khair/Ard Al Khair frontend'
+   npm start -- --host 127.0.0.1
+
+   open http://localhost:4200/accueil
+
+Si Keycloak répond déjà sur 9090, ne relancez pas la première commande.
+Attendez le message « Backend prêt » avant de vous connecter.
+
+Prérequis : le volume /Volumes/DQ1 est monté. Garder ouverts les terminaux
+qui exécutent Keycloak et Angular. Utiliser http://localhost:4200 dans le
+navigateur (le client Keycloak redirige vers localhost, pas 127.0.0.1).
+
+1. Terminal 1 — Keycloak natif (uniquement s'il n'est pas déjà lancé)
+
+   curl -fsS http://127.0.0.1:9090/realms/ard-al-khair/.well-known/openid-configuration >/dev/null
+
+   Si la commande ci-dessus échoue :
+
+   cd /Volumes/DQ1/keycloak/keycloak-26.8.2
+   ./bin/kc.sh start-dev --http-port=9090 --http-host=127.0.0.1
+
+   Attendre que le realm réponde, puis laisser ce terminal ouvert.
+
+2. Terminal 2 — backend (Colima + services dans l'ordre)
+
+   cd /Volumes/DQ1/Ard-Al-Khair
+   ./scripts/start-backend-native.sh
+
+   Le script démarre Colima et les microservices, puis attend leur état prêt.
+   Il active aussi 4 Gio de swap dans Colima pour charger le modèle TimesFM.
+   Il démarre Mailpit pour les invitations des comptes conseiller et admin.
+   Les courriels de test sont visibles sur http://localhost:8025.
+   Ne pas démarrer en parallèle le Keycloak Docker du compose.yml : cette
+   installation utilise le Keycloak natif du terminal 1.
+
+3. Terminal 3 — frontend Angular
+
+   cd '/Volumes/DQ1/Ard-Al-Khair/Ard Al Khair frontend'
+   test -d node_modules || npm ci
+   npm start -- --host 127.0.0.1
+
+4. Ouvrir l'application
+
+   http://localhost:4200
+
+   Dans Irrigation, Prévisions et Planification, « Lancer la simulation »
+   utilise des données synthétiques clairement signalées. Le premier calcul
+   TimesFM peut prendre environ une minute. Ces résultats ne remplacent pas
+   les mesures réelles nécessaires aux décisions d'irrigation.
+
+   Si Angular affiche « port 4200 déjà utilisé », le frontend tourne déjà :
+   ouvrir simplement http://localhost:4200.
+
+5. Vérifications rapides (dans un autre terminal)
+
+   curl -fsS http://127.0.0.1:9090/realms/ard-al-khair/.well-known/openid-configuration >/dev/null && echo 'Keycloak OK'
+   curl -fsS http://127.0.0.1:8080/actuator/health && echo ' Gateway OK'
+   curl -fsS http://127.0.0.1:4200/ >/dev/null && echo 'Frontend OK'
+   docker --context colima ps --format 'table {{.Names}}\t{{.Status}}'
+
+6. Compilation du frontend (facultative, sans démarrer l'application)
+
+   cd '/Volumes/DQ1/Ard-Al-Khair/Ard Al Khair frontend'
+   NODE_OPTIONS='--max-old-space-size=2048' npm run build
+
+Pour arrêter Angular ou Keycloak lancés dans un terminal : Ctrl+C dans leur
+terminal respectif. Ne pas utiliser « docker compose down -v » : cela
+supprimerait les volumes et les données.

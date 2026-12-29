@@ -9,3 +9,10 @@ spring:
           jwk-set-uri: http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs
   rabbitmq:
     host: rabbitmq
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://discovery-server:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true

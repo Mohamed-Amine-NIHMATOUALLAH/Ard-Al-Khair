@@ -10,9 +10,12 @@ import { AtlasRecords } from '../pages/ferme/atlas-data';
 import { FarmDirectory } from '../pages/exploitations/farm-data';
 import { farmScreens } from '../screen/farm-data';
 import { assignable, mapZones, MapZone } from './zones';
+import { runtimePanelEnabled } from '../runtime';
+import { ParcelDirectoryComponent } from './parcel-directory.component';
 
-@Component({standalone:true,imports:[StandardSelectDirective,LocalizePipe,IconComponent,RouterLink],templateUrl:'./parcelles.component.html',styleUrl:'./parcelles.component.scss'})
+@Component({standalone:true,imports:[StandardSelectDirective,LocalizePipe,IconComponent,RouterLink,ParcelDirectoryComponent],templateUrl:'./parcelles.component.html',styleUrl:'./parcelles.component.scss'})
 export class ParcellesComponent {
+  readonly preview = runtimePanelEnabled;
   readonly records=inject(AtlasRecords);
   readonly directory=inject(FarmDirectory);
   readonly assets='assets/images/cartographie/';
@@ -29,6 +32,7 @@ export class ParcellesComponent {
   association='';
   readonly route=inject(ActivatedRoute);
   constructor(){
+    if (!this.preview) return;
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params=>{
     const farm=params.get('exploitation'), code=params.get('parcelle');
     if(farm || code){
@@ -73,9 +77,9 @@ export class ParcellesComponent {
   @ViewChild('layer') layer?:ElementRef<SVGGElement>;
   private pointer?:{x:number;y:number;id:number;vertex:number};
   private dragged=false;
-  get farm(){return this.directory.farms().find(f=>f.id==='atlas');}
-  get rows(){return this.records.plots().filter(p=>this.atlasVisible && (this.filters['Culture']==='Toutes'||p.crop===this.filters['Culture'])&&(this.filters['État']==='Tous'||p.state===this.filters['État']));}
-  get atlasVisible(){return !!this.farm && ['Toutes','atlas'].includes(this.filters['Exploitation']);}
+  get farm(){return this.directory.farms().find(f=>f.id===this.filters['Exploitation']);}
+  get rows(){return this.records.plots().filter(p=>(this.filters['Exploitation']==='Toutes'||(p.farmId??'atlas')===this.filters['Exploitation'])&&(this.filters['Culture']==='Toutes'||p.crop===this.filters['Culture'])&&(this.filters['État']==='Tous'||p.state===this.filters['État']));}
+  get atlasVisible(){return this.filters['Exploitation']==='atlas'&&!!this.farm;}
   get unrestricted(){return this.atlasVisible && this.filters['Culture']==='Toutes' && this.filters['État']==='Tous';}
   visible(z:MapZone){return this.unrestricted||this.rows.some(p=>p.code===this.zoneCode(z));}
   get record(){return this.rows.find(p=>p.code===this.code);}
@@ -88,12 +92,13 @@ export class ParcellesComponent {
     if(!this.record && this.rows.length)this.filter('Exploitation',this.filters['Exploitation']);
   }
   get facts(){
-    const r=this.record; const detail=(name:string)=>this.code==='P-02'?this.demoFacts.get(name):undefined;
+    const r=this.record; const detail=(name:string)=>this.farm?.id==='atlas'&&this.code==='P-02'?this.demoFacts.get(name):undefined;
     return [['farm','Exploitation',this.farm?.name],['area','Superficie',r && r.hectares.toFixed(1)+' ha'],['culture','Culture actuelle',r?.crop],['variety','Variété',detail('Variété')],['soil','Type de sol',textures[currentSoil(r).texture]],['water','Irrigation',r?.irrigation||detail('Irrigation')]];
   }
   options(field:string){
     if(field==='Exploitation')return [...this.directory.farms().map(f=>[f.id,f.name]),['Toutes','Toutes']];
-    const values=field==='Culture'?['Toutes',...new Set((this.atlasVisible?this.records.plots():[]).map(p=>p.crop))]:['Tous',...new Set((this.atlasVisible?this.records.plots():[]).map(p=>p.state))];
+    const plots=this.records.plots().filter(p=>(p.farmId??'atlas')===this.filters['Exploitation']);
+    const values=field==='Culture'?['Toutes',...new Set(plots.map(p=>p.crop))]:['Tous',...new Set(plots.map(p=>p.state))];
     return values.map(v=>[v,v]);
   }
   resetFilters(){

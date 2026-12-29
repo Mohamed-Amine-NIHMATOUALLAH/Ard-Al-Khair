@@ -46,6 +46,22 @@ class NotificationConsumerTest {
     }
 
     @Test
+    void rapport_refuse_plusieurs_destinataires_ou_un_autre_producteur() throws IOException {
+        var report = UUID.randomUUID();
+        var owner = UUID.randomUUID();
+        for (String producer : List.of("history-service", "disease-service")) {
+            var dto = new EvenementEntrantDto("1", "report_generated:" + report, UUID.randomUUID(),
+                    producer, "REPORT_GENERATED", TypeNotification.DIAGNOSTIC, Priorite.INFO,
+                    "report.generated.title", "report.generated.message", null, report.toString(),
+                    producer.equals("history-service") ? List.of(owner, UUID.randomUUID()) : List.of(owner),
+                    report, null, null);
+            consumer.traiter(dto, channel, 10L);
+        }
+        verify(channel, times(2)).basicReject(10L, false);
+        verifyNoInteractions(evenementService);
+    }
+
+    @Test
     void message_valide_cree_notification_et_ack() throws IOException {
         var dto = validDto("cle-ok");
         when(evenementService.traiter(dto)).thenReturn(List.of(uneNotif()));

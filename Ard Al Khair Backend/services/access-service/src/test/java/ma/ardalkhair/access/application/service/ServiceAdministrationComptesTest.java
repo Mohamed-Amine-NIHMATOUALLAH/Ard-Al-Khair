@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.*;
 import ma.ardalkhair.access.services.*;
+import ma.ardalkhair.access.services.impl.ServiceAdministrationComptes;
 import ma.ardalkhair.access.exceptions.*;
 import ma.ardalkhair.access.clients.IdentitesKeycloak;
 import ma.ardalkhair.access.repositories.*;
@@ -57,6 +58,8 @@ class ServiceAdministrationComptesTest {
         accounts.current = active(Role.AGRICULTEUR);
         service.attribuerRole(adminId, accounts.current.id(), Role.CONSEILLER_AGRICOLE);
         assertEquals(Role.CONSEILLER_AGRICOLE, keycloak.assignedRole);
+        assertEquals(Role.AGRICULTEUR, keycloak.removedRole);
+        assertTrue(keycloak.revoked);
         service.retirerRole(adminId, accounts.current.id());
         assertEquals(Role.CONSEILLER_AGRICOLE, keycloak.removedRole);
     }
@@ -86,7 +89,7 @@ class ServiceAdministrationComptesTest {
 
     private final class FakeAccounts implements AdministrationComptesPort {
         private Compte current;
-        public Compte creer(UUID id, IdentiteKeycloak i, Role r, Instant t, UUID c) { current = new Compte(id, i, r, StatutCompte.EN_ATTENTE, t, t); return current; }
+        public Compte creer(UUID id, IdentiteKeycloak i, Role r, String n, String p, Instant t, UUID c) { current = new Compte(id, i, r, StatutCompte.EN_ATTENTE, t, t); return current; }
         public Compte changerStatut(IdentiteKeycloak a, UUID id, StatutCompte s, Instant t, UUID c) { current = current.changerStatut(s, t); return current; }
         public Compte changerRole(IdentiteKeycloak a, UUID id, Role r, Instant t, UUID c) { current = new Compte(current.id(), current.identite(), r, current.statut(), current.creeLe(), t); return current; }
         public Compte rechercher(UUID id) { return current; }

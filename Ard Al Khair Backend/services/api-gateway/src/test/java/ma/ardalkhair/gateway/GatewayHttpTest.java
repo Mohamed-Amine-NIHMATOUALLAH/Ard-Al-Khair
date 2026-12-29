@@ -24,8 +24,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cloud.client.discovery.simple.InstanceProperties;
 import org.springframework.cloud.client.discovery.simple.reactive.SimpleReactiveDiscoveryProperties;
+import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpHeaders;
@@ -54,6 +56,10 @@ class GatewayHttpTest {
     @Autowired
     private SimpleReactiveDiscoveryProperties discoveryProperties;
 
+    @Autowired
+    @Qualifier("domainRouteLocator")
+    private RouteLocator domainRoutes;
+
     @BeforeEach
     void configureAccessServiceInstance() {
         var instance = new InstanceProperties();
@@ -69,6 +75,8 @@ class GatewayHttpTest {
         var baseUri = "http://127.0.0.1:" + DOWNSTREAM.getAddress().getPort();
         properties.add("spring.security.oauth2.resourceserver.jwt.issuer-uri", () -> ISSUER);
         properties.add("spring.security.oauth2.resourceserver.jwt.jwk-set-uri", () -> baseUri + "/jwks");
+        properties.add("GATEWAY_NOTIFICATION_URI", () -> baseUri);
+        properties.add("GATEWAY_SENSOR_URI", () -> baseUri);
         properties.add("spring.cloud.discovery.client.simple.instances.access-service[0].uri", () -> baseUri);
         properties.add("spring.cloud.discovery.client.simple.instances.irrigation-service[0].uri", () -> baseUri);
     }
@@ -115,6 +123,43 @@ class GatewayHttpTest {
         } finally {
             discoveryProperties.setInstances(Map.of("irrigation-service", previous));
         }
+    }
+
+    @Test
+    void notificationRoutesRequireAndForwardTheBearer() throws Exception {
+        String base = "/api/v1/notifications";
+        for (String path : new String[]{base, base + "/unread-count", base + "/" + java.util.UUID.randomUUID() + "/read"}) {
+            var method = path.endsWith("/read") ? HttpMethod.PATCH : HttpMethod.GET;
+            client().method(method).uri(path).exchange().expectStatus().isUnauthorized();
+            request(method, path).exchange().expectStatus().isOk()
+                    .expectBody(String.class).isEqualTo(method + " " + path);
+        }
+    }
+
+    @Test
+    void routesSensorMeasurementsWithoutDependingOnEureka() throws Exception {
+        var path = "/api/v1/sensors/00000000-0000-0000-0000-000000000001/measurements";
+        request(HttpMethod.GET, path).exchange().expectStatus().isOk()
+                .expectBody(String.class).isEqualTo("GET " + path);
+    }
+
+    @Test
+    void broadSensorRouteUsesTheSameDirectServiceAddress() {
+        var route = domainRoutes.getRoutes().filter(item -> item.getId().equals("sensor-service")).blockFirst();
+        org.junit.jupiter.api.Assertions.assertNotNull(route);
+        org.junit.jupiter.api.Assertions.assertEquals("127.0.0.1", route.getUri().getHost());
+        org.junit.jupiter.api.Assertions.assertEquals(DOWNSTREAM.getAddress().getPort(), route.getUri().getPort());
+    }
+
+    @Test
+    void permitsPreflightForDiagnosisReviewAssignment() {
+        client().options().uri("/api/v1/disease/predictions/00000000-0000-0000-0000-000000000001/review-assignment")
+                .header("Origin", ORIGIN)
+                .header("Access-Control-Request-Method", "PUT")
+                .header("Access-Control-Request-Headers", "authorization,content-type")
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().valueMatches("Access-Control-Allow-Methods", ".*PUT.*");
     }
 
     @Test
@@ -273,7 +318,7 @@ class GatewayHttpTest {
                 exchange.getResponseHeaders().set(HttpHeaders.CONTENT_TYPE, "text/plain");
                 respond(exchange, 200, exchange.getRequestMethod() + " " + path);
             });
-            server.createContext("/api/v1/irrigation", exchange -> {
+            com.sun.net.httpserver.HttpHandler authenticated = exchange -> {
                 var path = exchange.getRequestURI().getPath();
                 var authorization = exchange.getRequestHeaders().getFirst(HttpHeaders.AUTHORIZATION);
                 if (authorization == null || !authorization.startsWith("Bearer ")) {
@@ -281,7 +326,10 @@ class GatewayHttpTest {
                     return;
                 }
                 respond(exchange, 200, exchange.getRequestMethod() + " " + path);
-            });
+            };
+            server.createContext("/api/v1/irrigation", authenticated);
+            server.createContext("/api/v1/notifications", authenticated);
+            server.createContext("/api/v1/sensors", authenticated);
             server.start();
             return server;
         } catch (IOException exception) {

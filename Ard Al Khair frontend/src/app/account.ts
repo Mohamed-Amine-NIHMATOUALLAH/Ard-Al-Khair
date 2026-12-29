@@ -29,7 +29,7 @@ export class Account {
     return {
       name:[details?.prenom,details?.nom].filter(Boolean).join(' ') || 'Utilisateur',
       roleLabel:session.role ? labels[session.role] : '',
-      photoUrl:null,email:null,phone:details?.telephone ?? null
+      photoUrl:null,email:session.identity?.profile.email ?? null,phone:details?.telephone ?? null
     };
   });
 

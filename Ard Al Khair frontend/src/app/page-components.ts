@@ -21,7 +21,6 @@ export const loadPage: Record<string, () => Promise<Type<unknown>>> = {
   'tableau-de-bord': () => import('./pages/tableau-de-bord/tableau-de-bord.component').then(m => m.TableauDeBordComponent),
   'previsions-irrigation': () => import('./pages/previsions-irrigation/previsions-irrigation.component').then(m => m.PrevisionsIrrigationComponent),
   'alertes': () => import('./pages/alertes/alertes.component').then(m => m.AlertesComponent),
-  'capteurs': () => import('./pages/capteurs/capteurs.component').then(m => m.CapteursComponent),
   'evolution-meteo': () => import('./pages/evolution-meteo/evolution-meteo.component').then(m => m.EvolutionMeteoComponent),
   'sources': () => import('./pages/sources/sources.component').then(m => m.SourcesComponent),
   'meteo': () => import('./pages/meteo/meteo.component').then(m => m.MeteoComponent)

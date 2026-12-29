@@ -6,7 +6,9 @@ import ma.ardalkhair.irrigation.clients.ParcelAuthorizationClient;
 import ma.ardalkhair.irrigation.dtos.CalculationStatusResponse;
 import ma.ardalkhair.irrigation.dtos.IrrigationDashboardResponse;
 import ma.ardalkhair.irrigation.entities.IrrigationCalculationJob;
+import ma.ardalkhair.irrigation.enums.CalculationOperation;
 import ma.ardalkhair.irrigation.enums.CalculationStatus;
+import ma.ardalkhair.irrigation.enums.ScientificOutcome;
 import ma.ardalkhair.irrigation.exceptions.IrrigationNotFoundException;
 import ma.ardalkhair.irrigation.mappers.IrrigationMapper;
 import ma.ardalkhair.irrigation.repositories.IrrigationCalculationJobRepository;
@@ -54,18 +56,29 @@ public class IrrigationQueryService {
         JsonNode result = latest == null ? null : mapper.read(latest.getResponseJson()).path("result");
         String farmId = latest == null ? null : latest.getFarmId();
         String cropId = latest == null ? null : latest.getCropId();
-        String availability = latest == null ? "NO_SCIENTIFIC_RESULT"
-                : latest.getOutcome().name().equals("ABSTAINED")
-                        ? "SCIENTIFIC_ABSTENTION"
-                        : "SCIENTIFIC_RESULT_AVAILABLE";
+        
+        // Déterminer la disponibilité selon le outcome
+        String availability;
+        if (latest == null) {
+            availability = "NO_SCIENTIFIC_RESULT";
+        } else if (latest.getOutcome() == ScientificOutcome.ABSTAINED) {
+            availability = "SCIENTIFIC_ABSTENTION";
+        } else if (latest.getOutcome() == ScientificOutcome.ESTIMATED) {
+            availability = "ESTIMATIVE_RESULT_AVAILABLE";
+        } else {
+            availability = "SCIENTIFIC_RESULT_AVAILABLE";
+        }
+        
         return new IrrigationDashboardResponse("a07.v1", parcelId, farmId, cropId, result, pending, availability);
     }
 
-    public Page<CalculationStatusResponse> history(UUID parcelId, Jwt userToken, Pageable pageable) {
+    public Page<CalculationStatusResponse> history(UUID parcelId, Jwt userToken, Pageable pageable, CalculationOperation operation) {
         parcelAuthorization.assertOwned(parcelId, userToken);
         Pageable bounded = bounded(pageable);
-        return jobs.findByOwnerSubjectAndParcelId(userToken.getSubject(), parcelId, bounded)
-                .map(job -> mapper.status(job, recommendations.findByCalculationJob_Id(job.getId()).orElse(null)));
+        var ownedJobs = operation == null
+                ? jobs.findByOwnerSubjectAndParcelId(userToken.getSubject(), parcelId, bounded)
+                : jobs.findByOwnerSubjectAndParcelIdAndOperation(userToken.getSubject(), parcelId, operation, bounded);
+        return ownedJobs.map(job -> mapper.status(job, recommendations.findByCalculationJob_Id(job.getId()).orElse(null)));
     }
 
     public PageRequest bounded(Pageable pageable) {

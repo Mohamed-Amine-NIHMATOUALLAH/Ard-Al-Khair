@@ -74,9 +74,21 @@ public class NotificationConsumer {
     }
 
     private boolean estValide(EvenementEntrantDto d) {
-        return d != null
+        if (d == null || d.sourceEvenementId() == null || d.correlationId() == null
+                || d.destinataires() == null || d.destinataires().isEmpty()
+                || d.destinataires().stream().anyMatch(java.util.Objects::isNull)) return false;
+        if ("REPORT_GENERATED".equals(d.typeEvenement()) || "REPORT_DOWNLOADED".equals(d.typeEvenement())) {
+            String action = "REPORT_GENERATED".equals(d.typeEvenement()) ? "generated" : "downloaded";
+            return "history-service".equals(d.serviceProducteur())
+                    && d.destinataires().size() == 1
+                    && d.correlationId().toString().equals(d.referenceObjet())
+                    && ("report_" + action + ":" + d.referenceObjet()).equals(d.cleIdempotence())
+                    && ("report." + action + ".title").equals(d.titreKey())
+                    && ("report." + action + ".message").equals(d.messageKey())
+                    && d.typeNotification() != null && d.priorite() != null;
+        }
+        return d.typeEvenement() != null
                 && d.cleIdempotence() != null && !d.cleIdempotence().isBlank()
-                && d.destinataires() != null && !d.destinataires().isEmpty()
                 && d.serviceProducteur() != null && !d.serviceProducteur().isBlank()
                 && d.typeNotification() != null
                 && d.priorite() != null

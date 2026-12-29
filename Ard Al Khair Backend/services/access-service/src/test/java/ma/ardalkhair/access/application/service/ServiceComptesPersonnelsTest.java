@@ -10,8 +10,10 @@ import java.util.Optional;
 import ma.ardalkhair.access.exceptions.AccesCompteRefuse;
 import ma.ardalkhair.access.exceptions.CompteIntrouvable;
 import ma.ardalkhair.access.repositories.StockageComptes;
+import ma.ardalkhair.access.services.impl.ServiceComptesPersonnels;
 import ma.ardalkhair.access.entities.Compte;
 import ma.ardalkhair.access.entities.IdentiteKeycloak;
+import ma.ardalkhair.access.entities.ProfilPersonnel;
 import ma.ardalkhair.access.entities.StatutCompte;
 import org.junit.jupiter.api.Test;
 
@@ -47,6 +49,15 @@ class ServiceComptesPersonnelsTest {
         comptes.put(identite, actif);
         assertThat(service.inscrireAgriculteur(identite)).isEqualTo(actif);
         assertThat(service.consulterProfilActif(identite)).isEqualTo(actif);
+    }
+
+    @Test
+    void activationConserveLeProfilSaisiALInscription() {
+        var profil = new ProfilPersonnel("El Amrani", "Samira", null);
+        service.inscrireAgriculteur(identite, false, profil);
+        service.inscrireAgriculteur(identite, true, ProfilPersonnel.VIDE);
+
+        assertThat(service.consulterProfilActif(identite).profil()).isEqualTo(profil);
     }
 
     @Test

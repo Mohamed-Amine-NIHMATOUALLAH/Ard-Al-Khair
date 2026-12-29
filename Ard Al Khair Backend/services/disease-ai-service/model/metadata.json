@@ -1,0 +1,44 @@
+{
+  "project": "ARD AL KHAIR",
+  "service": "disease-ai-service",
+  "model_name": "EfficientNetB0",
+  "model_version": "V7.6-E3",
+  "package_version": "1.2.0",
+  "framework": "TensorFlow/Keras",
+  "tensorflow_version": "2.17.1",
+  "model_sha256": "a0ac70a0bbdd8fc90407e5db8ba9ef9ed40538e34afe6be52f861b813dacea71",
+  "classes": 38,
+  "cultures": 14,
+  "input_shape": [
+    224,
+    224,
+    3
+  ],
+  "input_dtype": "float32",
+  "input_range": [
+    0,
+    255
+  ],
+  "color_mode": "RGB",
+  "resize": "PIL_bilinear",
+  "output": "dual_softmax",
+  "outputs": {
+    "maladie": 38,
+    "culture": 14
+  },
+  "historical_accuracy": 0.97301,
+  "historical_macro_f1": 0.962833,
+  "ccmt_accuracy": 0.809193,
+  "ccmt_macro_f1": 0.814735,
+  "field_accuracy": 0.554963,
+  "field_macro_f1": 0.4324,
+  "field_validation_confirmed": false,
+  "moroccan_field_validation_confirmed": false,
+  "confidence_calibrated_for_field": false,
+  "autonomous_diagnosis_authorized": false,
+  "human_review_required": true,
+  "deployment_mode": "supervised",
+  "academic_default": true,
+  "experimental": true,
+  "production_ready": false
+}

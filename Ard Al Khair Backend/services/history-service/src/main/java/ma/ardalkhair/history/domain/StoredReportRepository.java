@@ -1,0 +1,1 @@
+package ma.ardalkhair.history.domain; import org.springframework.data.jpa.repository.JpaRepository; import java.util.*; public interface StoredReportRepository extends JpaRepository<StoredReport,UUID>{List<StoredReport> findTop100ByUserSubjectOrderByCreatedAtDesc(String userSubject); Optional<StoredReport> findByIdAndUserSubject(UUID id,String userSubject);}

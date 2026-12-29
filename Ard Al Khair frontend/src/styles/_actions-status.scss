@@ -1,0 +1,129 @@
+:root {
+  --ak-action-primary: #2164c5;
+  --ak-action-success: #198b45;
+  --ak-action-warning: #9a5b00;
+  --ak-action-danger: #b83232;
+  --ak-action-secondary: #68756d;
+  --ak-action-ai: #7146b8;
+}
+
+:is(.button, .workspace-action, button, a).action-primary,
+:is(.button, .workspace-action, button, a).action-success,
+:is(.button, .workspace-action, button, a).action-warning,
+:is(.button, .workspace-action, button, a).action-danger,
+:is(.button, .workspace-action, button, a).action-secondary,
+:is(.button, .workspace-action, button, a).action-ai {
+  border: 1px solid transparent;
+  font-weight: 700;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
+}
+
+:is(.button, .workspace-action, button, a).action-primary {
+  color: #fff;
+  background: var(--ak-action-primary);
+  border-color: var(--ak-action-primary);
+}
+:is(.button, .workspace-action, button, a).action-success {
+  color: #fff;
+  background: var(--ak-action-success);
+  border-color: var(--ak-action-success);
+}
+:is(.button, .workspace-action, button, a).action-warning {
+  color: #4a2b00;
+  background: #ffe2aa;
+  border-color: #e6b24e;
+}
+:is(.button, .workspace-action, button, a).action-danger {
+  color: #fff;
+  background: var(--ak-action-danger);
+  border-color: var(--ak-action-danger);
+}
+:is(.button, .workspace-action, button, a).action-secondary {
+  color: #35433b;
+  background: #edf0ee;
+  border-color: #c9d0cc;
+}
+:is(.button, .workspace-action, button, a).action-ai {
+  color: #fff;
+  background: var(--ak-action-ai);
+  border-color: var(--ak-action-ai);
+}
+
+:is(.button, .workspace-action, button, a).action-primary:hover:not(:disabled),
+:is(.button, .workspace-action, button, a).action-success:hover:not(:disabled),
+:is(.button, .workspace-action, button, a).action-warning:hover:not(:disabled),
+:is(.button, .workspace-action, button, a).action-danger:hover:not(:disabled),
+:is(.button, .workspace-action, button, a).action-secondary:hover:not(:disabled),
+:is(.button, .workspace-action, button, a).action-ai:hover:not(:disabled) {
+  filter: brightness(.94);
+}
+
+.status-badge,
+.workspace-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #d5dad7;
+  border-radius: 999px;
+  padding: 3px 9px;
+  color: #46534b;
+  background: #edf0ee;
+  font-weight: 700;
+}
+
+:is(.status-badge, .workspace-chip)[data-state='ACTIF'],
+:is(.status-badge, .workspace-chip)[data-state='CONFIRMED'],
+:is(.status-badge, .workspace-chip)[data-state='COMPLETED'],
+:is(.status-badge, .workspace-chip)[data-state='Avis transmis'] {
+  color: #14552c;
+  background: #e1f3e5;
+  border-color: #b8d9c0;
+}
+
+:is(.status-badge, .workspace-chip)[data-state='EN_ATTENTE'],
+:is(.status-badge, .workspace-chip)[data-state='PENDING'],
+:is(.status-badge, .workspace-chip)[data-state='QUEUED'],
+:is(.status-badge, .workspace-chip)[data-state='Avis facultatif'] {
+  color: #76500b;
+  background: #fff2d6;
+  border-color: #efd39a;
+}
+
+:is(.status-badge, .workspace-chip)[data-state='REJECTED'],
+:is(.status-badge, .workspace-chip)[data-state='FAILED'],
+:is(.status-badge, .workspace-chip)[data-state='BLOQUE'],
+:is(.status-badge, .workspace-chip)[data-state='Erreur'],
+:is(.status-badge, .workspace-chip)[data-state='Inactif'] {
+  color: #8c2529;
+  background: #fcebea;
+  border-color: #e7b5b3;
+}
+
+:is(.status-badge, .workspace-chip)[data-state='Nouveau'],
+:is(.status-badge, .workspace-chip)[data-state='NOUVEAU'],
+:is(.status-badge, .workspace-chip)[data-state='En traitement'],
+:is(.status-badge, .workspace-chip)[data-state='EN_TRAITEMENT'] {
+  color: #15508a;
+  background: #e6f1fc;
+  border-color: #b9d4ee;
+}
+
+.status-badge[data-tone='success'] {
+  color: #14552c;
+  background: #e1f3e5;
+  border-color: #b8d9c0;
+}
+.status-badge[data-tone='warning'] {
+  color: #76500b;
+  background: #fff2d6;
+  border-color: #efd39a;
+}
+.status-badge[data-tone='danger'] {
+  color: #8c2529;
+  background: #fcebea;
+  border-color: #e7b5b3;
+}
+.status-badge[data-tone='info'] {
+  color: #15508a;
+  background: #e6f1fc;
+  border-color: #b9d4ee;
+}

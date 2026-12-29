@@ -10,17 +10,14 @@ export interface NavigationItem {
   children: readonly string[];
 }
 
-const profilePaths = ['profil','parametres','personnalisation','preferences-notifications','securite'];
-const commonItems: NavigationItem[] = [
-  {title:'Notifications',icon:'sensor',route:'notifications',children:[]},
-  {title:'Profil et préférences',icon:'farm',route:'profil',children:profilePaths}
-];
+const commonItems: NavigationItem[] = [];
 
 export const navigationByRole: Record<AccessRole,readonly NavigationItem[]> = {
   AGRICULTEUR: navigation,
   CONSEILLER_AGRICOLE: [
     {title:'Tableau de bord Conseiller',icon:'home',route:'conseiller',children:[]},
     {title:'Analyses à valider',icon:'leaf',route:'conseiller/analyses',children:[]},
+    {title:'Historique des diagnostics',icon:'leaf',route:'diagnostics',children:[]},
     {title:'Décisions d’irrigation',icon:'water',route:'conseiller/irrigation',children:[]},
     ...commonItems
   ],
@@ -36,7 +33,9 @@ export const navigationByRole: Record<AccessRole,readonly NavigationItem[]> = {
 export function safeReturnTo(input: string | null, role: AccessRole): string | null {
   if (!input || !/^\/(?!\/)[^\\\u0000-\u001f]*$/.test(input)) return null;
   const slug = input.slice(1).split(/[?#]/,1)[0];
-  if (pages.some(page => page.slug === slug)) return role === 'AGRICULTEUR' ? input : null;
+  if (pages.some(page => page.slug === slug)) {
+    return role === 'AGRICULTEUR' || (slug === 'diagnostics' && role === 'CONSEILLER_AGRICOLE') ? input : null;
+  }
   const chunks = slug.split('/');
   const page = additionalPages.find(page => {
     if (page.public) return false;

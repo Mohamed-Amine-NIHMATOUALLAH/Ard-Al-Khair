@@ -14,6 +14,8 @@ import ma.ardalkhair.access.entities.IdentiteKeycloak;
 import ma.ardalkhair.access.entities.Role;
 import ma.ardalkhair.access.entities.StatutCompte;
 import ma.ardalkhair.access.entities.CompteEntity;
+import ma.ardalkhair.access.repositories.ConfirmationChangementEmailJpa;
+import ma.ardalkhair.access.repositories.CompteRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.util.ReflectionTestUtils;

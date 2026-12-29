@@ -8,7 +8,7 @@ import ma.ardalkhair.access.entities.Role;
 import ma.ardalkhair.access.entities.StatutCompte;
 
 public interface AdministrationComptesPort {
-    Compte creer(UUID id, IdentiteKeycloak identite, Role role, Instant maintenant, UUID correlation);
+    Compte creer(UUID id, IdentiteKeycloak identite, Role role, String nom, String prenom, Instant maintenant, UUID correlation);
     Compte changerStatut(IdentiteKeycloak acteur, UUID id, StatutCompte cible, Instant maintenant, UUID correlation);
     Compte changerRole(IdentiteKeycloak acteur, UUID id, Role cible, Instant maintenant, UUID correlation);
     Compte rechercher(UUID id);

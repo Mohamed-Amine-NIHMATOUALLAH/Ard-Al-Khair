@@ -12,5 +12,6 @@ public interface CapteurService {
     CapteurEntity consulter(String proprietaire, UUID id);
     CapteurEntity modifier(String proprietaire, UUID id, String nom, String type, String unite,
                             boolean actif, long version);
+    CapteurEntity associer(String proprietaire, UUID id, UUID parcelleId, long version);
     void supprimer(String proprietaire, UUID id);
 }

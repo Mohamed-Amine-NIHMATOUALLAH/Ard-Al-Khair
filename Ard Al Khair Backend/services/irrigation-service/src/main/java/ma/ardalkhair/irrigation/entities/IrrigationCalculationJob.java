@@ -51,6 +51,16 @@ public class IrrigationCalculationJob {
     private Instant expiresAt;
     @Column(name = "completed_at")
     private Instant completedAt;
+    @Column(name = "review_email", length = 254)
+    private String reviewEmail;
+    @Column(name = "human_decision", length = 16)
+    private String humanDecision;
+    @Column(name = "human_note", length = 2000)
+    private String humanNote;
+    @Column(name = "reviewed_by", length = 255)
+    private String reviewedBy;
+    @Column(name = "reviewed_at")
+    private Instant reviewedAt;
     @Version
     @Column(nullable = false)
     private long version;
@@ -121,4 +131,16 @@ public class IrrigationCalculationJob {
     public Instant getExpiresAt() { return expiresAt; }
     public Instant getCompletedAt() { return completedAt; }
     public long getVersion() { return version; }
+    public String getReviewEmail() { return reviewEmail; }
+    public String getHumanDecision() { return humanDecision; }
+    public String getHumanNote() { return humanNote; }
+    public String getReviewedBy() { return reviewedBy; }
+    public Instant getReviewedAt() { return reviewedAt; }
+    public void referTo(String email) { reviewEmail = email; }
+    public void review(String reviewer, boolean confirmed, String note, Instant at) {
+        humanDecision = confirmed ? "CONFIRMED" : "REJECTED";
+        humanNote = note;
+        reviewedBy = reviewer;
+        reviewedAt = at;
+    }
 }

@@ -29,7 +29,8 @@ class CalculationJobWriterTest {
     private final RecalculationHistoryRepository recalculationHistory =
             mock(RecalculationHistoryRepository.class);
     private final CalculationJobWriter writer = new CalculationJobWriter(jobs, outbox, recommendations,
-            recalculationHistory, new ObjectMapper(), java.time.Duration.ofMinutes(10));
+            recalculationHistory, mock(IrrigationDataAssemblyService.class), 
+            new ObjectMapper(), java.time.Duration.ofMinutes(10));
 
     @Test
     void idempotencyKeyCannotBeReusedForAnotherFarmOrCrop() {

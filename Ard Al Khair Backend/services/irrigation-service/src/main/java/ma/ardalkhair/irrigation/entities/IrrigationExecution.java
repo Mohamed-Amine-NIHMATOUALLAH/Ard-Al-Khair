@@ -25,15 +25,15 @@ public class IrrigationExecution {
     private IrrigationPlan plan;
     @Column(name = "executed_at", nullable = false)
     private Instant executedAt;
-    @Column(name = "net_dose_mm", nullable = false, precision = 12, scale = 4)
+    @Column(name = "net_dose_mm", precision = 12, scale = 4)
     private BigDecimal netDoseMm;
-    @Column(name = "gross_dose_mm", nullable = false, precision = 12, scale = 4)
+    @Column(name = "gross_dose_mm", precision = 12, scale = 4)
     private BigDecimal grossDoseMm;
     @Column(name = "volume_m3", nullable = false, precision = 16, scale = 4)
     private BigDecimal volumeM3;
-    @Column(name = "duration_minutes", nullable = false, precision = 12, scale = 2)
+    @Column(name = "duration_minutes", precision = 12, scale = 2)
     private BigDecimal durationMinutes;
-    @Column(name = "method", nullable = false, length = 80)
+    @Column(name = "method", length = 80)
     private String method;
     @Column(length = 1000)
     private String notes;

@@ -1,0 +1,137 @@
+\babel@toc {french}{}\relax 
+\contentsline {chapter}{Dédicaces}{i}{chapter*.1}%
+\contentsline {chapter}{Remerciements}{ii}{chapter*.2}%
+\contentsline {chapter}{Résumé}{iii}{chapter*.3}%
+\contentsline {chapter}{Abstract}{iv}{chapter*.4}%
+\contentsline {chapter}{Liste des figures}{ix}{section*.5}%
+\contentsline {chapter}{Liste des tableaux}{xii}{section*.6}%
+\contentsline {chapter}{Liste des abréviations}{xiii}{chapter*.7}%
+\contentsline {chapter}{Introduction générale}{1}{chapter*.9}%
+\contentsline {chapter}{\numberline {1}Contexte général et présentation du projet}{3}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Introduction}{3}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Contexte de l'agriculture marocaine}{3}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Défis et problématique}{3}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Étude de l'existant}{3}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Présentation de la solution ARD AL KHAIR}{4}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Objectifs du projet}{4}{section.1.6}%
+\contentsline {subsection}{\numberline {1.6.1}Objectif général}{4}{subsection.1.6.1}%
+\contentsline {subsection}{\numberline {1.6.2}Objectifs spécifiques}{4}{subsection.1.6.2}%
+\contentsline {section}{\numberline {1.7}Valeur ajoutée de la solution}{5}{section.1.7}%
+\contentsline {section}{\numberline {1.8}Conclusion}{5}{section.1.8}%
+\contentsline {chapter}{\numberline {2}Analyse, gestion de projet et spécification des besoins}{6}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Introduction}{6}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Méthodologie de conduite du projet et suivi collaboratif}{6}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Planification collaborative sur Trello}{6}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Capitalisation documentaire sur Confluence}{7}{subsection.2.2.2}%
+\contentsline {section}{\numberline {2.3}Identification des utilisateurs}{7}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Analyse des besoins métier}{9}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Besoins fonctionnels}{9}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Décomposition des fonctions scientifiques}{11}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Critères d'acceptation fonctionnels}{11}{subsection.2.5.2}%
+\contentsline {section}{\numberline {2.6}Besoins non fonctionnels}{11}{section.2.6}%
+\contentsline {subsection}{\numberline {2.6.1}Critères de qualité vérifiables}{12}{subsection.2.6.1}%
+\contentsline {section}{\numberline {2.7}Règles métier}{12}{section.2.7}%
+\contentsline {section}{\numberline {2.8}Analyse des données}{12}{section.2.8}%
+\contentsline {section}{\numberline {2.9}Technologies et justification des choix}{12}{section.2.9}%
+\contentsline {subsection}{\numberline {2.9.1}Justification des choix techniques}{13}{subsection.2.9.1}%
+\contentsline {section}{\numberline {2.10}Architecture technique cible}{15}{section.2.10}%
+\contentsline {subsection}{\numberline {2.10.1}Organisation des couches architecturales}{15}{subsection.2.10.1}%
+\contentsline {subsection}{\numberline {2.10.2}Communication entre les composants}{16}{subsection.2.10.2}%
+\contentsline {subsection}{\numberline {2.10.3}Principes de conception}{16}{subsection.2.10.3}%
+\contentsline {subsection}{\numberline {2.10.4}Répartition des responsabilités}{17}{subsection.2.10.4}%
+\contentsline {section}{\numberline {2.11}Architecture globale de la plateforme}{18}{section.2.11}%
+\contentsline {section}{\numberline {2.12}Pipeline global de fonctionnement}{19}{section.2.12}%
+\contentsline {section}{\numberline {2.13}Conception et maquettes des interfaces}{20}{section.2.13}%
+\contentsline {subsection}{\numberline {2.13.1}Tableau de bord}{20}{subsection.2.13.1}%
+\contentsline {subsection}{\numberline {2.13.2}Sources de données}{21}{subsection.2.13.2}%
+\contentsline {subsection}{\numberline {2.13.3}Météo et prévisions}{22}{subsection.2.13.3}%
+\contentsline {subsection}{\numberline {2.13.4}Recommandation d’irrigation}{23}{subsection.2.13.4}%
+\contentsline {section}{\numberline {2.14}Contraintes et risques du projet}{24}{section.2.14}%
+\contentsline {section}{\numberline {2.15}Conclusion}{24}{section.2.15}%
+\contentsline {chapter}{\numberline {3}Conception et architecture du système}{25}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Introduction}{25}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Diagramme de cas d'utilisation}{25}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Présentation des fonctionnalités}{25}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Relations entre les cas d'utilisation}{26}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}Règles métier}{26}{subsection.3.2.3}%
+\contentsline {section}{\numberline {3.3}Diagramme de composants}{29}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Diagrammes de séquence système}{30}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Authentification}{30}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Gestion des identités et accès sous Keycloak}{30}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}Gestion des parcelles}{30}{subsection.3.4.3}%
+\contentsline {subsection}{\numberline {3.4.4}Analyse et validation sanitaire}{30}{subsection.3.4.4}%
+\contentsline {subsection}{\numberline {3.4.5}Prédire l'humidité du sol}{30}{subsection.3.4.5}%
+\contentsline {subsection}{\numberline {3.4.6}Planifier l'irrigation}{33}{subsection.3.4.6}%
+\contentsline {subsection}{\numberline {3.4.7}Confirmer un plan d'irrigation}{34}{subsection.3.4.7}%
+\contentsline {subsection}{\numberline {3.4.8}Recalculer l'irrigation}{35}{subsection.3.4.8}%
+\contentsline {subsection}{\numberline {3.4.9}Consultation du suivi}{36}{subsection.3.4.9}%
+\contentsline {section}{\numberline {3.5}Séquence de conception de la prévision}{36}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Diagramme d'activité du moteur intelligent d'irrigation}{38}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Diagramme de classes}{39}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}Organisation des classes}{39}{subsection.3.7.1}%
+\contentsline {subsection}{\numberline {3.7.2}Principales relations entre les classes}{39}{subsection.3.7.2}%
+\contentsline {subsection}{\numberline {3.7.3}Gestion des états et traçabilité}{40}{subsection.3.7.3}%
+\contentsline {section}{\numberline {3.8}Traçabilité des exigences}{42}{section.3.8}%
+\contentsline {section}{\numberline {3.9}Conclusion}{42}{section.3.9}%
+\contentsline {chapter}{\numberline {4}Développement et validation des modèles IA}{43}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Introduction}{43}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Classification des maladies végétales}{43}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Formulation et choix de l'architecture}{43}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Corpus et protocole expérimental}{44}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Entraînement et sélection}{44}{subsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.2.4}Métriques et baselines}{46}{subsection.4.2.4}%
+\contentsline {subsection}{\numberline {4.2.5}Analyse des erreurs par classe}{46}{subsection.4.2.5}%
+\contentsline {subsection}{\numberline {4.2.6}Généralisation et limites}{49}{subsection.4.2.6}%
+\contentsline {section}{\numberline {4.3}Prévision de l'humidité du sol et aide intelligente à l'irrigation}{49}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Architecture générale et principe de fonctionnement}{49}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Corpus et préparation des données}{50}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Formulation et choix de l'architecture}{51}{subsection.4.3.3}%
+\contentsline {subsection}{\numberline {4.3.4}Protocole expérimental et sélection du modèle}{51}{subsection.4.3.4}%
+\contentsline {subsection}{\numberline {4.3.5}Résultats expérimentaux et validation}{53}{subsection.4.3.5}%
+\contentsline {paragraph}{Comparaison temporelle de 2024.}{53}{paragraph*.47}%
+\contentsline {paragraph}{Évaluation temporelle et spatio-temporelle de 2025.}{54}{paragraph*.50}%
+\contentsline {subsection}{\numberline {4.3.6}Analyse des erreurs et de l'incertitude}{54}{subsection.4.3.6}%
+\contentsline {paragraph}{Prévisions probabilistes.}{54}{paragraph*.52}%
+\contentsline {paragraph}{Analyse par régime hydrique.}{55}{paragraph*.56}%
+\contentsline {subsection}{\numberline {4.3.7}Modélisation agronomique et bilan hydrique}{56}{subsection.4.3.7}%
+\contentsline {subsection}{\numberline {4.3.8}Décision, planification et validation fonctionnelle}{57}{subsection.4.3.8}%
+\contentsline {paragraph}{Calcul de la dose et de la durée.}{57}{paragraph*.57}%
+\contentsline {paragraph}{Vérification numérique du moteur.}{58}{paragraph*.58}%
+\contentsline {section}{\numberline {4.4}Conclusion}{58}{section.4.4}%
+\contentsline {chapter}{\numberline {5}Réalisation, tests et présentation des interfaces}{59}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Introduction}{59}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Environnement technique et structure du projet}{59}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Interface publique et parcours d’accès}{61}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Présentation de la plateforme}{61}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Accès à la connexion}{62}{subsection.5.3.2}%
+\contentsline {subsection}{\numberline {5.3.3}Accès à l’inscription}{63}{subsection.5.3.3}%
+\contentsline {section}{\numberline {5.4}Espace Agriculteur : suivi des exploitations}{63}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Tableau de bord de l’Agriculteur}{64}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}Gestion des exploitations agricoles}{65}{subsection.5.4.2}%
+\contentsline {subsection}{\numberline {5.4.3}Cartographie des parcelles}{66}{subsection.5.4.3}%
+\contentsline {section}{\numberline {5.5}Diagnostic sanitaire et aide à l’irrigation}{66}{section.5.5}%
+\contentsline {subsection}{\numberline {5.5.1}Préparation d’une demande de diagnostic sanitaire}{67}{subsection.5.5.1}%
+\contentsline {subsection}{\numberline {5.5.2}Présentation d’un résultat sanitaire de démonstration}{68}{subsection.5.5.2}%
+\contentsline {subsection}{\numberline {5.5.3}Consultation des prévisions d’humidité}{69}{subsection.5.5.3}%
+\contentsline {subsection}{\numberline {5.5.4}Présentation d’une recommandation d’irrigation}{70}{subsection.5.5.4}%
+\contentsline {subsection}{\numberline {5.5.5}Planification et suivi des irrigations}{71}{subsection.5.5.5}%
+\contentsline {section}{\numberline {5.6}Espace Conseiller agricole : examen et accompagnement}{71}{section.5.6}%
+\contentsline {subsection}{\numberline {5.6.1}Tableau de bord du Conseiller agricole}{72}{subsection.5.6.1}%
+\contentsline {subsection}{\numberline {5.6.2}Validation ou rejet d’une analyse sanitaire par le Conseiller}{73}{subsection.5.6.2}%
+\contentsline {section}{\numberline {5.7}Assistant IA RAG et messagerie Agriculteur--Conseiller}{73}{section.5.7}%
+\contentsline {subsection}{\numberline {5.7.1}Assistant IA conversationnel (Chatbot PDF RAG avec Ollama)}{74}{subsection.5.7.1}%
+\contentsline {subsection}{\numberline {5.7.2}Messagerie bidirectionnelle Agriculteur $\leftrightarrow $ Conseiller}{75}{subsection.5.7.2}%
+\contentsline {section}{\numberline {5.8}Espace Administrateur : gestion des accès}{75}{section.5.8}%
+\contentsline {subsection}{\numberline {5.8.1}Tableau de bord de l’Administrateur}{76}{subsection.5.8.1}%
+\contentsline {subsection}{\numberline {5.8.2}Double authentification renforcée (2FA / Google Authenticator)}{77}{subsection.5.8.2}%
+\contentsline {subsection}{\numberline {5.8.3}Gestion et suivi des comptes utilisateurs}{78}{subsection.5.8.3}%
+\contentsline {subsection}{\numberline {5.8.4}Consultation des rôles et permissions}{79}{subsection.5.8.4}%
+\contentsline {section}{\numberline {5.9}Fonctionnalités transversales : notifications}{79}{section.5.9}%
+\contentsline {subsection}{\numberline {5.9.1}Centre de notifications transversal}{80}{subsection.5.9.1}%
+\contentsline {section}{\numberline {5.10}Plan de tests, validation et résultats applicatifs}{80}{section.5.10}%
+\contentsline {subsection}{\numberline {5.10.1}Tests unitaires, d'intégration et de contrat}{80}{subsection.5.10.1}%
+\contentsline {subsection}{\numberline {5.10.2}Tests End-to-End (E2E) et sécurité}{81}{subsection.5.10.2}%
+\contentsline {section}{\numberline {5.11}Bilan de la réalisation et limites}{82}{section.5.11}%
+\contentsline {section}{\numberline {5.12}Conclusion}{82}{section.5.12}%
+\contentsline {chapter}{Conclusion générale}{83}{chapter*.82}%
+\contentsline {chapter}{Annexe A : Glossaire}{85}{chapter*.84}%

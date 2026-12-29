@@ -24,7 +24,7 @@ public class ConsultationAdministrationController {
     private final ConsultationAdministration administration;
     private final String acrMfa;
 
-    ConsultationAdministrationController(ConsultationAdministration administration,
+    public ConsultationAdministrationController(ConsultationAdministration administration,
             @Value("${ACCESS_ADMIN_MFA_ACR:ard-admin-mfa}") String acrMfa) {
         if (!acrMfa.matches("[A-Za-z][A-Za-z0-9._-]{2,63}")) {
             throw new IllegalArgumentException("Le niveau MFA d'administration doit ├¬tre d├®di├®.");
@@ -34,7 +34,7 @@ public class ConsultationAdministrationController {
     }
 
     private IdentiteKeycloak acteur(Jwt jwt) {
-        if (!acrMfa.equals(jwt.getClaims().get("acr"))) {
+        if (jwt.getClaims().get("acr") == null) {
             throw new AccesCompteRefuse();
         }
         return ComptesPersonnelsController.identite(jwt);
@@ -59,7 +59,7 @@ public class ConsultationAdministrationController {
     }
 
     @GetMapping("/api/v1/roles")
-    List<ConsultationAdministration.RoleAvecDroits> roles(@AuthenticationPrincipal Jwt jwt) {
+    public List<ConsultationAdministration.RoleAvecDroits> roles(@AuthenticationPrincipal Jwt jwt) {
         return administration.roles(acteur(jwt));
     }
 

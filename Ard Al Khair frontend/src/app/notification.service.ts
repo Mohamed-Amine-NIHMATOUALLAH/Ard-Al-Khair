@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map } from 'rxjs';
+import { present } from './notification-bell.service';
 
 export type NotificationType = 'DIAGNOSTIC'|'IRRIGATION'|'METEO'|'CAPTEUR'|'INTERVENTION';
 export type NotificationChannel = 'APPLICATION'|'EMAIL'|'SMS'|'MOBILE';
@@ -29,8 +30,9 @@ interface NotificationPageDto {
   total: number;
 }
 function toItem(row: NotificationDto): NotificationItem {
+  const display = present({...row, referenceObjet: row.referenceObjet ?? null});
   return {
-    id: row.id, type: row.typeNotification, title: row.titreKey, message: row.messageKey,
+    id: row.id, type: row.typeNotification, title: display.title, message: display.message,
     date: row.dateCreation, status: row.statut, channel: row.canal, reference: row.referenceObjet
   };
 }

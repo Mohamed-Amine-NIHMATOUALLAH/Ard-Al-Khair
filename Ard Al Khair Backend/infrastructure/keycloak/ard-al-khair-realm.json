@@ -21,8 +21,8 @@
   "defaultSignatureAlgorithm": "RS256",
   "accessTokenLifespan": 3600,
   "accessTokenLifespanForImplicitFlow": 3600,
-  "ssoSessionIdleTimeout": 7200,
-  "ssoSessionMaxLifespan": 36000,
+  "ssoSessionIdleTimeout": 14400,
+  "ssoSessionMaxLifespan": 43200,
   "offlineSessionIdleTimeout": 2592000,
   "offlineSessionMaxLifespan": 5184000,
   "accessCodeLifespan": 60,
@@ -60,7 +60,8 @@
         "http://localhost:4200"
       ],
       "attributes": {
-        "pkce.code.challenge.method": "S256"
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
       },
       "protocolMappers": [
         {
@@ -98,7 +99,7 @@
           "protocol": "openid-connect",
           "protocolMapper": "oidc-audience-mapper",
           "config": {
-            "included.client.audience": "ard-sensor-service",
+            "included.custom.audience": "ard-sensor-service",
             "access.token.claim": "true",
             "id.token.claim": "false"
           }

@@ -4,72 +4,110 @@ Portable scientific package for TimesFM 2.5 forecasting and FAO-56 irrigation
 calculations under the frozen `a07.v1` contract. The package is independent of
 the main frontend and Spring Boot service.
 
-## Requirements and launch
+## Install and verify the assets
 
-Use Python 3.12 and the exact versions in the requirement files. Install the
-CPU wheel from the official PyTorch index before resolving the remaining pins:
+Run these commands from the repository root with Python 3.12. Obtain the
+original frozen protocol from a maintainer through a private channel.
+
+Windows PowerShell:
 
 ```powershell
+$engine = 'Ard Al Khair AI/irrigation-engine'
+python "$engine/scripts/setup_irrigation_assets.py" --protocol 'C:/path/to/protocol.json'
+python "$engine/scripts/setup_irrigation_assets.py" --check
+Copy-Item 'Ard Al Khair Backend/.env.example' 'Ard Al Khair Backend/.env'
+```
+
+macOS or Linux:
+
+```bash
+engine='Ard Al Khair AI/irrigation-engine'
+python3 "$engine/scripts/setup_irrigation_assets.py" --protocol '/path/to/protocol.json'
+python3 "$engine/scripts/setup_irrigation_assets.py" --check
+cp 'Ard Al Khair Backend/.env.example' 'Ard Al Khair Backend/.env'
+```
+
+The installer verifies the protocol, configuration and weights against
+`ASSETS_MANIFEST.json` and `configs/timesfm_weights_manifest.json`. It copies the
+protocol byte-for-byte to `assets/protocols/protocol.json` and downloads missing
+model files from the [pinned TimesFM revision](https://huggingface.co/google/timesfm-2.5-200m-pytorch/tree/1d952420fba87f3c6dee4f240de0f1a0fbc790e3).
+Allow about 1 GB of free disk space. Subsequent runs reuse verified files.
+`--check` works offline and exits nonzero if any required asset fails.
+The protocol contains legacy personal paths and stays outside Git. The adapter
+uses the configured path to the local model instead of those historic paths.
+
+## Docker CPU deployment
+
+Set local passwords in `Ard Al Khair Backend/.env` before starting Compose.
+Use the same PostgreSQL and RabbitMQ credentials as any existing volumes for
+this project. Fresh RabbitMQ volumes initialize their user and vhost from
+`RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS` and `RABBITMQ_DEFAULT_VHOST`.
+
+Install JDK 21 and Maven 3.9. From the repository root, package the Java
+service before building its Docker image. These commands work in PowerShell,
+macOS and Linux:
+
+```sh
+mvn -f "Ard Al Khair Backend/services/irrigation-service/pom.xml" package
+docker compose --profile irrigation config --quiet
+docker compose --profile irrigation up -d --build rabbitmq postgres irrigation-engine irrigation-service
+docker compose --profile irrigation ps
+curl http://127.0.0.1:8084/actuator/health
+docker compose exec irrigation-engine python -c "import urllib.request; [print(p, urllib.request.urlopen('http://localhost:8001/irrigation/'+p).read().decode()) for p in ('health','model-info','data-status')]"
+```
+
+PostgreSQL creates the irrigation database and role when initializing a fresh
+volume. If this deployment reuses a volume created before the irrigation
+database was added, run these commands from the repository root:
+
+```sh
+docker compose up -d --wait postgres
+docker compose exec -T postgres psql -U postgres -d postgres -f /docker-entrypoint-initdb.d/20-create-irrigation-database.sql
+docker compose --profile irrigation up -d irrigation-service
+```
+
+Use `curl.exe` on Windows if PowerShell resolves `curl` to an alias. The engine
+exposes port 8001 inside the Compose network. Requests to protected Java endpoints
+also need the project identity and parcel services and a valid token.
+
+Compose mounts the model directory and the protocol read-only and uses the
+`rabbitmq` service DNS name for both irrigation components. The optional
+`ARD_TIMESFM_MODEL_DIR` and `ARD_TIMESFM_PROTOCOL_PATH` overrides in the backend
+`.env` refer to host paths relative to `Ard Al Khair Backend/compose.yml` or to
+absolute host paths. Leave them unset to use the installer's directories.
+
+For a native Python run, install the pinned runtime dependencies from the
+engine directory. Use the same Python 3.12 interpreter for both commands and
+the server. The CPU wheel pins target Linux and Windows. The Docker route
+provides the pinned Linux runtime on supported macOS hosts.
+
+```sh
 python -m pip install --no-deps -r requirements-torch-cpu.txt
 python -m pip install -r requirements-runtime.txt
 ```
 
-`requirements-torch-cpu.txt` uses
-`https://download.pytorch.org/whl/cpu`; `--no-deps` keeps this install to the
-pinned CPU wheel, and the runtime lock then
-installs the remaining pinned dependencies without substituting a torch build.
-These commands were validated in an independent Python 3.12.9 environment.
-Set `PYTHONPATH=src` and run:
+PowerShell:
 
 ```powershell
-./scripts/run_irrigation_engine.ps1 -BindHost 127.0.0.1 -Port 8000
+$env:PYTHONPATH = 'src'
+$env:ARD_TIMESFM_MODEL_DIR = 'assets/timesfm'
+$env:ARD_TIMESFM_PROTOCOL_PATH = 'assets/protocols/protocol.json'
+python -m uvicorn ard_irrigation.api:app --host 127.0.0.1 --port 8001
 ```
 
-The main repository provisions the unchanged model files under
-`assets/timesfm/` and the private frozen protocol under `assets/protocols/`.
-Set `ARD_TIMESFM_MODEL_DIR` and `ARD_TIMESFM_PROTOCOL_PATH` to those local
-resources; the example values are relative to the backend Compose file.
-The model weights and private protocol are provisioned outside Git. The model
-configuration is tracked and both directories are mounted read-only. For
-deployments outside the source tree, set `ARD_TIMESFM_MODEL_DIR`
-to the unchanged model revision directory. `ARD_TIMESFM_PROTOCOL_PATH` and
-`ARD_TIMESFM_WEIGHTS_MANIFEST` can override the default references. See
-`configs/engine.env.example`.
+macOS or Linux:
 
-The adapter verifies the frozen protocol SHA-256 and the model config/weights
-SHA-256 before loading. The frozen protocol, model weights (925,181,104 bytes),
-and external/raw data are deliberately not in either archive; see
-`ASSETS_MANIFEST.json`.
-
-Download `model.safetensors` from the
-[pinned TimesFM revision](https://huggingface.co/google/timesfm-2.5-200m-pytorch/tree/1d952420fba87f3c6dee4f240de0f1a0fbc790e3).
-Place it beside `assets/timesfm/config.json`, or point `ARD_TIMESFM_MODEL_DIR`
-at a directory containing both files. Compare the downloaded file's SHA-256
-with `ASSETS_MANIFEST.json` before launch. Obtain the private protocol from the
-project maintainers and provision it unchanged at `ARD_TIMESFM_PROTOCOL_PATH`.
-The frozen protocol contains legacy absolute personal paths in its
-`model_directory`, `source_reports`, and `protected_files` metadata. They are
-preserved unchanged to retain the protocol SHA-256; the adapter resolves model
-weights from `ARD_TIMESFM_MODEL_DIR` instead. Keep the protocol local; its
-portable relative path and checksum are recorded in
-`configs/timesfm_provisioning.manifest.json`.
-
-## Docker CPU deployment
-
-The Linux image uses the pinned Python 3.12 runtime, one Uvicorn worker, and
-listens on container port 8001. FastAPI is only attached to the internal
-`backend` network; no host port is published. Copy `.env.example` to `.env`,
-set both external asset paths, then run from the repository root:
-
-```powershell
-docker compose --env-file "Ard Al Khair AI/irrigation-engine/.env" up --build -d irrigation-engine
+```bash
+PYTHONPATH=src ARD_TIMESFM_MODEL_DIR=assets/timesfm ARD_TIMESFM_PROTOCOL_PATH=assets/protocols/protocol.json python3 -m uvicorn ard_irrigation.api:app --host 127.0.0.1 --port 8001
 ```
 
-The model directory and frozen protocol are mounted read-only and are not copied
-into the image. Do not push an image containing local evidence or credentials.
-The model checksum manifest is `configs/timesfm_weights_manifest.json`; the
-local frozen protocol must match the SHA-256 in
-`configs/timesfm_provisioning.manifest.json`.
+If Compose reports a missing bind source, run the installer and check the
+backend `.env` overrides. If the installer reports a size or SHA-256 mismatch,
+move the invalid file aside and rerun the installer with the original protocol
+if needed. If AMQP reports an authentication error, check that the RabbitMQ
+user has access to the configured vhost and that credentials match those
+initialized in the broker volume. Inspect service logs with
+`docker compose --profile irrigation logs irrigation-engine irrigation-service rabbitmq`.
 
 ## RabbitMQ worker
 

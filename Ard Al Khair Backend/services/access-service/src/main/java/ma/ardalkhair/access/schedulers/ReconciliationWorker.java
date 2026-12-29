@@ -39,10 +39,20 @@ public class ReconciliationWorker {
                     case "ACTIVATE" -> keycloak.activer(subject);
                     case "BLOCK" -> { keycloak.bloquer(subject); keycloak.revoquerSessions(subject); }
                     case "DISABLE" -> { keycloak.desactiver(subject); keycloak.revoquerSessions(subject); }
-                    case "ROLE_ASSIGN" -> keycloak.attribuerRole(subject, domain.role());
+                    case "ROLE_ASSIGN" -> {
+                        for (var previous : Role.values()) {
+                            if (previous != domain.role()) keycloak.retirerRole(subject, previous);
+                        }
+                        keycloak.attribuerRole(subject, domain.role());
+                        keycloak.revoquerSessions(subject);
+                    }
                     case "REVOKE_SESSIONS" -> keycloak.revoquerSessions(subject);
                     default -> {
-                        if (operation.operationType.startsWith("ROLE_REVOKE:")) keycloak.retirerRole(subject, Role.valueOf(operation.operationType.substring("ROLE_REVOKE:".length())));
+                        if (operation.operationType.startsWith("ROLE_REVOKE:")) {
+                            keycloak.retirerRole(subject, Role.valueOf(operation.operationType.substring("ROLE_REVOKE:".length())));
+                            keycloak.attribuerRole(subject, Role.AGRICULTEUR);
+                            keycloak.revoquerSessions(subject);
+                        }
                         else throw new IllegalArgumentException("Type d'opération inconnu");
                     }
                 }

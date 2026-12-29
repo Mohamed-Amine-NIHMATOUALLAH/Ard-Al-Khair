@@ -27,7 +27,7 @@ public class ChangementEmailController {
     private final ConfirmationChangementEmail confirmation;
     private final VerificationEmailCourant verification;
 
-    ChangementEmailController(PreparationChangementEmail changement, ConfirmationChangementEmail confirmation,
+    public ChangementEmailController(PreparationChangementEmail changement, ConfirmationChangementEmail confirmation,
                                VerificationEmailCourant verification) {
         this.changement = changement;
         this.confirmation = confirmation;
@@ -35,7 +35,7 @@ public class ChangementEmailController {
     }
 
     @PostMapping("/api/v1/accounts/me/email-change")
-    ActionKeycloak preparer(@AuthenticationPrincipal Jwt jwt) {
+    public ActionKeycloak preparer(@AuthenticationPrincipal Jwt jwt) {
         var identite = ComptesPersonnelsController.identite(jwt);
         Instant authentifieLe = exigerAuthentificationRecente(jwt, Instant.now());
         String email = emailAtteste(jwt, identite.subject(), Instant.now());
@@ -43,7 +43,7 @@ public class ChangementEmailController {
     }
 
     @PostMapping("/api/v1/accounts/me/email-change/confirm")
-    VersionConfirmee confirmer(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody DemandeConfirmation demande) {
+    public VersionConfirmee confirmer(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody DemandeConfirmation demande) {
         var identite = ComptesPersonnelsController.identite(jwt);
         Instant maintenant = Instant.now();
         Instant authentifieLe = exigerAuthentificationRecente(jwt, maintenant);
@@ -77,16 +77,16 @@ public class ChangementEmailController {
         return authentifieLe;
     }
 
-    record ActionKeycloak(String kcAction, UUID correlationId) {
+    public record ActionKeycloak(String kcAction, UUID correlationId) {
     }
 
-    record DemandeConfirmation(@NotNull UUID correlationId, @NotNull @PositiveOrZero Long version) {
+    public record DemandeConfirmation(@NotNull UUID correlationId, @NotNull @PositiveOrZero Long version) {
         @JsonAnySetter
-        void refuserChampInattendu(String nom, Object valeur) {
+        public void refuserChampInattendu(String nom, Object valeur) {
             throw new IllegalArgumentException("Champ de confirmation non autoris├®");
         }
     }
 
-    record VersionConfirmee(long version) {
+    public record VersionConfirmee(long version) {
     }
 }

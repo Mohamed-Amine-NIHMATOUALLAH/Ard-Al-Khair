@@ -6,7 +6,7 @@ export interface Page {
   group: string;
 }
 
-export const pages: readonly Page[] = [
+const allPages: readonly Page[] = [
   {
     "slug": "parcelles",
     "title": "Cartographie des parcelles",
@@ -148,13 +148,6 @@ export const pages: readonly Page[] = [
     "group": "meteo"
   },
   {
-    "slug": "capteurs",
-    "title": "Données en temps réel",
-    "label": "Données en temps réel",
-    "description": "Visualisez les mesures de vos parcelles et l’état de vos capteurs",
-    "group": "capteurs"
-  },
-  {
     "slug": "evolution-meteo",
     "title": "Météo et prévisions",
     "label": "Évolution des prévisions",
@@ -205,7 +198,6 @@ export const sections = [
     "title": "Capteurs & Données",
     "icon": "Radio",
     "slugs": [
-      "capteurs",
       "supervision",
       "simulation",
       "mesures",
@@ -245,6 +237,8 @@ export const sections = [
     ]
   }
 ];
+const removedPages = new Set(['meteo', 'historique-meteo', 'evolution-meteo', 'alertes', 'mesures']);
+export const pages: readonly Page[] = allPages.filter(page => !removedPages.has(page.slug));
 export function findPage(slug: string): Page | undefined {
   return pages.find(page => page.slug === slug);
 }

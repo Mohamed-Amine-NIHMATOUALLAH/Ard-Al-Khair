@@ -9,6 +9,7 @@ import ma.ardalkhair.access.services.ComptesPersonnels;
 import ma.ardalkhair.access.repositories.StockageComptes;
 import ma.ardalkhair.access.entities.Compte;
 import ma.ardalkhair.access.entities.IdentiteKeycloak;
+import ma.ardalkhair.access.entities.ProfilPersonnel;
 
 public final class ServiceComptesPersonnels implements ComptesPersonnels {
     private final StockageComptes comptes;
@@ -25,10 +26,15 @@ public final class ServiceComptesPersonnels implements ComptesPersonnels {
     }
 
     @Override
-    public Compte inscrireAgriculteur(IdentiteKeycloak identite, boolean emailVerifie) {
-        var candidat = Compte.inscriptionAgriculteur(UUID.randomUUID(), identite, horloge.instant());
+    public Compte inscrireAgriculteur(IdentiteKeycloak identite, boolean activationAutorisee) {
+        return inscrireAgriculteur(identite, activationAutorisee, ProfilPersonnel.VIDE);
+    }
+
+    @Override
+    public Compte inscrireAgriculteur(IdentiteKeycloak identite, boolean activationAutorisee, ProfilPersonnel profil) {
+        var candidat = Compte.inscriptionAgriculteur(UUID.randomUUID(), identite, horloge.instant(), profil);
         var compte = comptes.insererSiAbsent(candidat);
-        if (emailVerifie && compte.peutEtreActiveApresVerificationEmail()) {
+        if (activationAutorisee && compte.peutEtreActiveApresVerificationEmail()) {
             return comptes.activerAgriculteurEnAttente(identite, horloge.instant(), UUID.randomUUID());
         }
         return compte;

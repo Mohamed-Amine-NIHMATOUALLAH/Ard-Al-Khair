@@ -13,6 +13,6 @@ export class ParcelleSaineComponent extends ParcelleComponent {
   readonly healthTabs=farmScreens['parcelle-saine'].tabs??[];
   readonly healthIcons=['','sensors','diagnostic','irrigation','history'];
   private readonly router=inject(Router);
-  private readonly routes=['','capteurs','diagnostic','irrigation','interventions'];
+  private readonly routes=['','mesures','diagnostic','irrigation','interventions'];
   selectTab(index:number){if(index>0)void this.router.navigate(['/',this.routes[index]]);}
 }

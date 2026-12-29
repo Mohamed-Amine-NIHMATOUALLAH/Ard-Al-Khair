@@ -16,3 +16,20 @@
 
 /* Le PNG officiel est déjà transparent : aucun cadre indépendant autour du logo. */
 .public-header .brand,.public-footer .footer-logo{background:transparent;border:0;box-shadow:none}
+
+.public-header .mobile-login { display: none; }
+@media (max-width: 900px) {
+  .public-header .mobile-login {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-start: auto;
+    padding: .45rem .65rem;
+    border: 1px solid #a6c4aa;
+    border-radius: 7px;
+    color: #fff;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .public-header .menu-toggle { margin-inline-start: .5rem; }
+  .public-header nav .login { display: none; }
+}

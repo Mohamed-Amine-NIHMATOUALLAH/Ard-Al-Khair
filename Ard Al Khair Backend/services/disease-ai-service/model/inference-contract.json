@@ -1,0 +1,44 @@
+{
+  "project": "ARD AL KHAIR",
+  "model_version": "V7.6-E3",
+  "architecture": "EfficientNetB0",
+  "framework": "TensorFlow/Keras",
+  "tensorflow_version_evaluated": "2.17.1",
+  "format": "keras",
+  "model_file": "model.keras",
+  "model_sha256": "a0ac70a0bbdd8fc90407e5db8ba9ef9ed40538e34afe6be52f861b813dacea71",
+  "input": {
+    "type": "image",
+    "height": 224,
+    "width": 224,
+    "channels": 3,
+    "color_mode": "RGB",
+    "resize": "PIL_BILINEAR",
+    "dtype": "float32",
+    "pixel_range": [
+      0,
+      255
+    ],
+    "external_normalization": false
+  },
+  "outputs": {
+    "maladie": {
+      "classes": 38,
+      "type": "softmax"
+    },
+    "culture": {
+      "classes": 14,
+      "type": "softmax"
+    }
+  },
+  "top_k": 3,
+  "class_names_file": "class_names.json",
+  "culture_names_file": "culture_names.json",
+  "mapping_file": "class-to-culture.npy",
+  "confidence_calibrated": false,
+  "ood_detection_validated": false,
+  "culture_filtering_required": false,
+  "diagnostic_confirme": false,
+  "usage": "demonstration_academique",
+  "production_authorized": false
+}

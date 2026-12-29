@@ -19,15 +19,15 @@ public interface CompteRepository extends JpaRepository<CompteEntity, UUID> {
     @Modifying(clearAutomatically = true)
     @Query(value = """
             with nouveau as (
-                insert into access_account (id, issuer, keycloak_id, role, statut, created_at, updated_at, version)
-                values (:id, :issuer, :subject, :role, 'EN_ATTENTE', :maintenant, :maintenant, 0)
+                insert into access_account (id, issuer, keycloak_id, role, statut, created_at, updated_at, version, nom, prenom)
+                values (:id, :issuer, :subject, :role, 'EN_ATTENTE', :maintenant, :maintenant, 0, :nom, :prenom)
                 on conflict (issuer, keycloak_id) do nothing
                 returning id
             )
             insert into access_account_audit (actor_id, account_id, action, occurred_at, result, correlation_id)
             select id, id, 'CREATE_ACCOUNT', :maintenant, 'SUCCESS', :correlation from nouveau
             """, nativeQuery = true)
-    int createAdministrativeAccount(UUID id, String issuer, String subject, String role, Instant maintenant, UUID correlation);
+    int createAdministrativeAccount(UUID id, String issuer, String subject, String role, String nom, String prenom, Instant maintenant, UUID correlation);
 
     @Modifying(clearAutomatically = true)
     @Query(value = """
@@ -130,8 +130,8 @@ public interface CompteRepository extends JpaRepository<CompteEntity, UUID> {
     @Query(value = """
             with nouveau as (
                 insert into access_account
-                    (id, issuer, keycloak_id, role, statut, created_at, updated_at, version)
-                values (:id, :issuer, :subject, :role, :statut, :createdAt, :updatedAt, 0)
+                    (id, issuer, keycloak_id, role, statut, created_at, updated_at, version, nom, prenom, telephone)
+                values (:id, :issuer, :subject, :role, :statut, :createdAt, :updatedAt, 0, :nom, :prenom, :telephone)
                 on conflict (issuer, keycloak_id) do nothing
                 returning id, created_at
             )
@@ -139,7 +139,7 @@ public interface CompteRepository extends JpaRepository<CompteEntity, UUID> {
             select id, id, 'REGISTER_FARMER', created_at, 'SUCCESS', id from nouveau
             """, nativeQuery = true)
     void insertIfAbsent(UUID id, String issuer, String subject, String role, String statut,
-                        Instant createdAt, Instant updatedAt);
+                        Instant createdAt, Instant updatedAt, String nom, String prenom, String telephone);
 
     @Modifying(clearAutomatically = true)
     @Query(value = """

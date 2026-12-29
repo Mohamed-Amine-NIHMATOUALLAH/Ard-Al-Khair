@@ -1,0 +1,100 @@
+<section class="insights" aria-labelledby="crop-title">
+  <header>
+    <h1 id="crop-title">{{ 'Recommandation des cultures' | localize }}</h1>
+    <p>{{ 'Comparez le blé tendre, le maïs grain, la pomme de terre et la tomate à partir des données de votre parcelle.' | localize }}</p>
+  </header>
+  <section class="card controls" aria-label="Sélection de parcelle">
+    <label for="crop-parcel">{{ 'Parcelle' | localize }}</label>
+    <select id="crop-parcel" #choice [value]="parcel()?.id ?? ''" [disabled]="saving() || !parcels().length"
+      (change)="select(choice.value)">
+      @if (!parcels().length) { <option value="">—</option> }
+      @for (item of parcels(); track item.id) {
+        <option [value]="item.id">{{ item.nom }} · {{ item.localisation }}</option>
+      }
+    </select>
+    @if (loadingParcels()) { <p role="status">{{ 'Chargement des parcelles…' | localize }}</p> }
+    @else if (error() && !parcel()) {
+      <p role="alert">{{ error() | localize }}</p><button type="button" (click)="loadParcels()">{{ 'Réessayer' | localize }}</button>
+    } @else if (!parcel()) { <p>{{ 'Aucune parcelle enregistrée.' | localize }}</p> }
+    @else if (parcel()?.latitude == null || parcel()?.longitude == null) {
+      <p>{{ 'Renseignez les coordonnées de cette parcelle avant de lancer l’évaluation.' | localize }}</p>
+      <a routerLink="/parcelles">{{ 'Gérer les parcelles' | localize }}</a>
+    }
+  </section>
+
+  @if (parcel()?.latitude != null && parcel()?.longitude != null) {
+    <section class="card" aria-labelledby="crop-inputs">
+      <h2 id="crop-inputs">{{ 'Données du cycle de culture' | localize }}</h2>
+      <form #form="ngForm" (ngSubmit)="form.valid && evaluate()">
+        <p><label><input type="checkbox" name="morocco" [(ngModel)]="draft.parcelleAuMaroc" required [disabled]="saving()">
+          {{ 'Cette parcelle est située au Maroc.' | localize }}</label></p>
+        <fieldset [disabled]="saving()">
+          <legend>{{ 'Climat' | localize }}</legend>
+          <label>{{ 'Début du cycle' | localize }}<input type="date" name="start" [(ngModel)]="draft.climat.debut_saison" required></label>
+          <label>{{ 'Fin du cycle' | localize }}<input type="date" name="end" [(ngModel)]="draft.climat.fin_saison" [min]="draft.climat.debut_saison" required></label>
+          <label>{{ 'Température moyenne (°C)' | localize }}<input type="number" name="temp" min="-50" max="60" step="any" [(ngModel)]="draft.climat.temperature_moyenne_c" required></label>
+          <label class="full">{{ 'Source climatique' | localize }}<input name="climateSource" maxlength="250" [(ngModel)]="draft.climat.source" required></label>
+        </fieldset>
+        <fieldset [disabled]="saving()">
+          <legend>{{ 'Sol' | localize }}</legend>
+          <label>pH<input type="number" name="ph" min="0" max="14" step="any" [(ngModel)]="draft.sol.ph" required></label>
+          <label>{{ 'Profondeur exploitable (cm)' | localize }}<input type="number" name="depth" min="1" max="500" step="any" [(ngModel)]="draft.sol.profondeur_exploitable_cm" required></label>
+          <label><span id="crop-drainage-label">{{ 'Drainage' | localize }}</span><select aria-labelledby="crop-drainage-label" name="drainage" [(ngModel)]="draft.sol.drainage" required>
+            <option value="">{{ 'Sélectionner' | localize }}</option>
+            <option value="bien_draine">{{ 'Bien drainé' | localize }}</option>
+            <option value="excessif">{{ 'Excessif' | localize }}</option>
+            <option value="mal_draine">{{ 'Mal drainé' | localize }}</option>
+          </select></label>
+          <label class="full">{{ 'Source des mesures du sol' | localize }}<input name="soilSource" maxlength="250" [(ngModel)]="draft.sol.source" required></label>
+        </fieldset>
+        <fieldset [disabled]="saving()">
+          <legend>{{ 'Eau' | localize }}</legend>
+          <label>{{ 'Eau efficace sur le cycle (mm)' | localize }}
+            <input type="number" min="0" max="10000" step="any" name="water" [(ngModel)]="draft.eau.disponibilite_effective_mm" required></label>
+          <label>{{ 'Source du budget hydrique' | localize }}<input name="waterSource" maxlength="250" [(ngModel)]="draft.eau.source" required></label>
+        </fieldset>
+        @if (error()) { <p role="alert">{{ error() | localize }}</p> }
+        <button class="primary" type="submit" [disabled]="form.invalid || saving()">
+          {{ (saving() ? 'Évaluation en cours…' : 'Évaluer et enregistrer') | localize }}
+        </button>
+      </form>
+    </section>
+  }
+
+  @if (parcel()) {
+    <section class="card" aria-labelledby="crop-history">
+      <h2 id="crop-history">{{ 'Recommandations enregistrées' | localize }}</h2>
+      @if (loadingHistory()) { <p role="status">{{ 'Chargement de l’historique…' | localize }}</p> }
+      @if (historyError()) {
+        <p role="alert">{{ historyError() | localize }}</p><button type="button" (click)="loadHistory()">{{ 'Réessayer' | localize }}</button>
+      }
+      @if (records().length) {
+        <label for="crop-record">{{ 'Évaluation' | localize }}</label>
+        <select id="crop-record" #record [value]="selected()?.createdAt ?? ''"
+          (change)="selected.set(records().find(item => item.createdAt === record.value) ?? null)">
+          @for (item of records(); track item.createdAt) {
+            <option [value]="item.createdAt">{{ item.createdAt | date:'dd/MM/yyyy HH:mm:ss' }} · {{ statuses[item.result.statut] | localize }}</option>
+          }
+        </select>
+      } @else if (!loadingHistory() && !historyError()) { <p>{{ 'Aucune évaluation enregistrée.' | localize }}</p> }
+      @if (selected(); as evaluation) {
+        <p role="status"><strong>{{ statuses[evaluation.result.statut] | localize }}</strong> · {{ evaluation.result.version }}</p>
+        @if (evaluation.result.cultures_recommandees.length || evaluation.result.cultures_ecartees.length) {
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">{{ 'Culture' | localize }}</th><th scope="col">{{ 'Rang' | localize }}</th><th scope="col">{{ 'Critères favorables' | localize }}</th><th scope="col">{{ 'Contraintes' | localize }}</th></tr></thead>
+            <tbody>
+              @for (crop of evaluation.result.cultures_recommandees.concat(evaluation.result.cultures_ecartees); track crop.id) {
+                <tr><th scope="row">{{ crop.culture }}</th><td>{{ crop.rang ?? ('Écartée' | localize) }}</td>
+                  <td>{{ crop.nombre_criteres_favorables }} / 5</td>
+                  <td>@for (constraint of crop.contraintes; track constraint; let last = $last) {
+                    {{ (criteria[constraint] ?? constraint) | localize }}{{ last ? '' : ', ' }}
+                  } @empty { — }</td></tr>
+              }
+            </tbody>
+          </table></div>
+        }
+        <ul>@for (limit of evaluation.result.limites; track limit) { <li>{{ limit }}</li> }</ul>
+      }
+    </section>
+  }
+</section>

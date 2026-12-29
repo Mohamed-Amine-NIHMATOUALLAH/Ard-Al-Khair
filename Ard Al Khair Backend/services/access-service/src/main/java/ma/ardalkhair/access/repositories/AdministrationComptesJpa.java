@@ -22,8 +22,8 @@ public class AdministrationComptesJpa implements AdministrationComptesPort {
     AdministrationComptesJpa(CompteRepository repository) { this.repository = repository; }
 
     @Override
-    public Compte creer(UUID id, IdentiteKeycloak identite, Role role, Instant maintenant, UUID correlation) {
-        repository.createAdministrativeAccount(id, identite.issuer(), identite.subject(), role.name(), maintenant, correlation);
+    public Compte creer(UUID id, IdentiteKeycloak identite, Role role, String nom, String prenom, Instant maintenant, UUID correlation) {
+        repository.createAdministrativeAccount(id, identite.issuer(), identite.subject(), role.name(), nom, prenom, maintenant, correlation);
         return repository.findByIssuerAndKeycloakId(identite.issuer(), identite.subject())
                 .map(CompteEntity::versDomaine).orElseThrow(CompteIntrouvable::new);
     }

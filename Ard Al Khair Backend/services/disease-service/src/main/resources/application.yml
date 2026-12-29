@@ -1,0 +1,28 @@
+server:
+  port: ${SERVER_PORT:8087}
+spring:
+  application.name: disease-service
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  datasource:
+    url: ${DISEASE_DB_URL:jdbc:postgresql://localhost:5432/ard_disease_db}
+    username: ${DISEASE_DB_USER:ard_disease_user}
+    password: ${DISEASE_DB_PASSWORD:}
+  flyway.enabled: true
+  jpa.hibernate.ddl-auto: validate
+  security.oauth2.resourceserver.jwt:
+    issuer-uri: ${DISEASE_OIDC_ISSUER:http://localhost:9090/realms/ard-al-khair}
+    jwk-set-uri: ${DISEASE_OIDC_JWKS:http://localhost:9090/realms/ard-al-khair/protocol/openid-connect/certs}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: ${RABBITMQ_VHOST:/}
+disease.ai.base-url: ${DISEASE_AI_URL:http://disease-ai-service:8001}
+disease.parcels.base-url: ${DISEASE_PARCELS_URL:http://localhost:8082}
+server.error.include-message: always
+management.endpoints.web.exposure.include: health,prometheus,info
+eureka.client.service-url.defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}

@@ -1,14 +1,36 @@
-<app-screen #ui columnsLayout="2fr 1fr" areasLayout="'kpis kpis' 'chart sources' 'list list'">
-  @if (ui.panels.includes(ui.screen.panels[0])) {
-    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[0], area: 'kpis' }"/>
-  }
-  @if (ui.panels.includes(ui.screen.panels[1])) {
-    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[1], area: 'chart' }"/>
-  }
-  @if (ui.panels.includes(ui.screen.panels[2])) {
-    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[2], area: 'sources' }"/>
-  }
-  @if (ui.panels.includes(ui.screen.panels[3])) {
-    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[3], area: 'list' }"/>
-  }
-</app-screen>
+<main class="sensor-page">
+  <header class="sensor-hero">
+    <div><p class="eyebrow">Observation des parcelles</p><h1>Supervision</h1>
+      <p>État des capteurs enregistrés et dernières mesures présentes dans votre compte.</p></div>
+    <div class="hero-actions">
+      <a class="sensor-link" routerLink="/simulation">Simulation des mesures</a>
+      <button type="button" class="secondary" (click)="refresh()" [disabled]="loading()">Actualiser</button>
+    </div>
+  </header>
+  @if (error()) { <p class="message error" role="alert">{{ error() }}</p> }
+  <div class="supervision-kpis">
+    <div class="panel"><p class="eyebrow">Enregistrés</p><strong>{{ sensors().length }}</strong></div>
+    <div class="panel"><p class="eyebrow">Activés</p><strong>{{ activeCount() }}</strong></div>
+    <div class="panel"><p class="eyebrow">Sans mesure récente</p><strong>{{ staleCount() }}</strong></div>
+    <div class="panel"><p class="eyebrow">Mesures conservées</p><strong>{{ measurementCount() }}</strong></div>
+  </div>
+  <section class="panel measurement-panel">
+    <div class="panel-heading"><div><p class="eyebrow">Télémétrie réelle</p><h2>Dernières mesures</h2></div></div>
+    @if (loading()) { <p class="empty">Chargement de la supervision…</p> }
+    @else if (!sensors().length) { <p class="empty">Aucun capteur enregistré. La supervision se remplira après l’ajout d’un capteur et la réception de mesures.</p> }
+    @else {
+      <div class="sensor-items">
+        @for (sensor of sensors(); track sensor.id) {
+          <div class="sensor-item supervision-row">
+            <span class="sensor-dot" [class.muted]="!sensor.actif"></span>
+            <span class="sensor-copy"><strong>{{ sensor.nom }}</strong><small>{{ parcelName(sensor) }} · {{ sensor.type }}</small></span>
+            <span class="sensor-value">{{ latest(sensor)?.valeur ?? '—' }} {{ latest(sensor) ? sensor.unite : '' }}</span>
+            <span class="sensor-status">{{ !sensor.actif ? 'Désactivé' : stale(sensor) ? 'À vérifier' : 'Mesure récente' }}</span>
+            <time>{{ latest(sensor)?.mesureeLe ? (latest(sensor)!.mesureeLe | date:'short') : 'Aucune mesure' }}</time>
+          </div>
+        }
+      </div>
+    }
+    <p class="form-note">« À vérifier » signifie qu’aucune mesure n’a été enregistrée depuis 24 heures. Cela ne confirme pas à lui seul une panne matérielle.</p>
+  </section>
+</main>

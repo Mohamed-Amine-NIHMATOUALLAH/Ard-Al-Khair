@@ -55,6 +55,12 @@ class ConfigServerHttpTest {
     }
 
     @Test
+    void publishesParcelAndSensorConfigurations() throws Exception {
+        assertThat(get("/parcel-service/docker,cloud", CREDENTIALS).statusCode()).isEqualTo(200);
+        assertThat(get("/sensor-service/docker,cloud", CREDENTIALS).statusCode()).isEqualTo(200);
+    }
+
+    @Test
     void requiresHttpBasicCredentials() throws Exception {
         var response = get("/access-service/default", null);
         assertThat(response.statusCode()).isEqualTo(401);

@@ -49,3 +49,8 @@ article h3{font-size:42px;gap:20px}
 @supports(appearance:base-select){:host :is(.toolbar,.filters) label select{appearance:base-select}}
 
 .plot-actions{display:grid;gap:4px;padding-block:6px}.plot-actions :is(.extra,button){position:static;display:block;text-align:start;padding:6px 10px;color:#145b2d;background:white;border:1px solid #dce8dd;border-radius:6px}
+.map,.list,article{border:1px solid #d7e5db;border-radius:16px;box-shadow:0 10px 28px rgba(17,68,40,.08)}
+.legend{border:1px solid #d7e5db;border-radius:12px;box-shadow:0 8px 22px rgba(14,52,32,.14);backdrop-filter:blur(6px)}
+article dl div{padding:6px 0;border-bottom:1px solid #ecf2ee}
+.details,.edit{border-radius:10px;transition:transform .15s ease,box-shadow .15s ease}
+.details:hover,.edit:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(17,74,42,.16)}

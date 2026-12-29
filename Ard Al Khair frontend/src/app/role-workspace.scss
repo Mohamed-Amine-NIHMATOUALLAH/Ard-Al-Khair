@@ -25,9 +25,7 @@
 .workspace-table tbody tr:hover { background: #f7faf7; }
 .workspace-row { padding-block: 10px; border-block-end: 1px solid #e4ebe7; text-decoration: none; }
 .workspace-row small { display: block; color: #495e55; }
-.workspace-chip { display: inline-block; border-radius: 20px; padding: 3px 9px; color: #14552c; background: #e8f5ea; font-weight: 700; }
-.workspace-chip[data-state='EN_ATTENTE'],.workspace-chip[data-state='À examiner'],.workspace-chip[data-state='À valider'] { color: #775100; background: #fff3da; }
-.workspace-chip[data-state='BLOQUE'],.workspace-chip[data-state='Rejetée'] { color: #8c2529; background: #fcebea; }
+.workspace-chip { white-space: nowrap; }
 .workspace-action,.workspace-toolbar input,.workspace-form :is(textarea,input) {
   border: 1px solid #cbd7cf;
   min-block-size: var(--ak-button-height, 40px);

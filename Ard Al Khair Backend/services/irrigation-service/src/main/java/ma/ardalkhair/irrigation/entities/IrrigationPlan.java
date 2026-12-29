@@ -90,16 +90,48 @@ public class IrrigationPlan {
     }
 
     public void cancel(String subject, String reason) {
-        if (status != PlanStatus.PROPOSED && status != PlanStatus.CONFIRMED) {
-            throw new IllegalStateException("Only a proposed or confirmed plan can be cancelled.");
+        if (status != PlanStatus.PROPOSED && status != PlanStatus.CONFIRMED
+                && status != PlanStatus.POSTPONED) {
+            throw new IllegalStateException("Only an active plan can be cancelled.");
         }
         status = PlanStatus.CANCELLED;
         decidedBy = subject;
         decisionReason = reason;
     }
 
+    public void reschedule(Instant start, Instant end) {
+        requireReschedulable();
+        scheduledStart = start;
+        scheduledEnd = end;
+    }
+
+    public void postpone(Instant start, Instant end, String subject, String reason) {
+        requireReschedulable();
+        scheduledStart = start;
+        scheduledEnd = end;
+        status = PlanStatus.POSTPONED;
+        decidedBy = subject;
+        decisionReason = reason;
+    }
+
+    public void complete(String subject) {
+        if (status != PlanStatus.CONFIRMED && status != PlanStatus.POSTPONED) {
+            throw new IllegalStateException("Only a confirmed or postponed plan can be completed.");
+        }
+        status = PlanStatus.COMPLETED;
+        decidedBy = subject;
+        decisionReason = null;
+    }
+
     public void supersede() {
         if (status == PlanStatus.CONFIRMED) status = PlanStatus.SUPERSEDED;
+    }
+
+    private void requireReschedulable() {
+        if (status != PlanStatus.PROPOSED && status != PlanStatus.CONFIRMED
+                && status != PlanStatus.POSTPONED) {
+            throw new IllegalStateException("Only an active plan can be rescheduled.");
+        }
     }
 
     private void requireProposed() {

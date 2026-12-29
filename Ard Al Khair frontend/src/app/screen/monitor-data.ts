@@ -1,8 +1,8 @@
 import { Screen, chart, facts, img, link, metrics, table, wide } from './model';
 
 const readingRows = [['15 nov. 2026 – 10:24','18 %','24,6 °C','56 %','0,0 mm'],['15 nov. 2026 – 09:24','19 %','24,4 °C','55 %','0,0 mm'],['15 nov. 2026 – 08:24','20 %','23,9 °C','54 %','0,0 mm']];
-const readings = wide(table('Mesures récentes',['Date et heure','Humidité du sol','Température','Humidité de l’air','Précipitations'],readingRows,[link('Voir l’historique','mesures')]));
-const sources = facts('Sources de données (Parcelle P-02)',[['ERA5-Land (Météo)','Active'],['SMAP (Sol)','Active'],['Données simulées','Active']],[link('Voir les sources','sources')]);
+const readings = wide(table('Mesures récentes',['Date et heure','Humidité du sol','Température','Humidité de l’air','Précipitations'],readingRows,[link('Voir l’historique','irrigations')]));
+const sources = facts('Sources de données (Parcelle P-02)',[['Météo agricole','Active'],['Humidité du sol','Active'],['Suivi parcellaire','Active']],[link('Voir les sources','sources')]);
 const scope = ['Exploitation','Parcelle','Culture','Période'];
 const indicators = metrics([['Humidité du sol','18 %'],['Température','24,6 °C'],['Humidité de l’air','56 %'],['Précipitations','0,0 mm']]);
 const evolution = chart('Évolution des mesures (Parcelle P-02)',[20,18,19,23,20,18],['Humidité du sol','Température','Humidité de l’air','Précipitations']);

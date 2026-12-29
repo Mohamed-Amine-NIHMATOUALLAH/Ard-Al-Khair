@@ -1,0 +1,12 @@
+server:
+  address: 127.0.0.1
+eureka.client.service-url.defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+spring:
+  datasource:
+    url: ${PARCEL_DB_URL:jdbc:postgresql://127.0.0.1:5432/ard_parcel_db}
+    username: ${PARCEL_DB_USER:ard_parcel_user}
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

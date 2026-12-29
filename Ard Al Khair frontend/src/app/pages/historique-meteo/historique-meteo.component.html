@@ -1,3 +1,4 @@
+@if (preview) {
 <app-screen #ui columnsLayout="1.95fr 1fr" areasLayout="'chart summary' 'list variables'">
   @if (ui.panels.includes(ui.screen.panels[0])) {
     <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[0], area: 'chart' }"/>
@@ -12,3 +13,7 @@
     <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[3], area: 'variables' }"/>
   }
 </app-screen>
+
+} @else {
+  <app-weather-live view="history" />
+}

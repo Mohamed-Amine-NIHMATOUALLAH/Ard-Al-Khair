@@ -1,0 +1,63 @@
+<section class="insights" aria-labelledby="weather-title">
+  <header><h1 id="weather-title">{{ title() | localize }}</h1></header>
+  <section class="card controls" aria-label="Sélection de parcelle">
+    <label for="weather-parcel">{{ 'Parcelle' | localize }}</label>
+    <select id="weather-parcel" #selected [value]="parcel()?.id ?? ''" [disabled]="!parcels().length"
+      (change)="select(selected.value)">
+      @if (!parcels().length) { <option value="">—</option> }
+      @for (item of parcels(); track item.id) {
+        <option [value]="item.id">{{ item.nom }} · {{ item.localisation }}</option>
+      }
+    </select>
+    @if (parcel()?.latitude != null && parcel()?.longitude != null) {
+      <button type="button" [disabled]="loading()" (click)="refresh()">{{ 'Actualiser' | localize }}</button>
+    }
+    @if (loading()) {
+      <p role="status">{{ 'Chargement…' | localize }}</p>
+    } @else if (error()) {
+      <p role="alert">{{ error() | localize }}</p>
+      @if (!parcels().length) { <button type="button" (click)="loadParcels()">{{ 'Réessayer' | localize }}</button> }
+    } @else if (!parcel()) {
+      <p>{{ 'Aucune parcelle enregistrée.' | localize }}</p>
+    } @else if (parcel()?.latitude == null || parcel()?.longitude == null) {
+      <p>{{ 'Renseignez les coordonnées de cette parcelle pour consulter sa météo.' | localize }}</p>
+      <a routerLink="/parcelles">{{ 'Gérer les parcelles' | localize }}</a>
+    }
+  </section>
+  @if (weather(); as snapshot) {
+    <p class="source"><a href="https://open-meteo.com/" target="_blank" rel="noopener">{{ snapshot.source }}</a>
+      · {{ 'Consulté le' | localize }} {{ snapshot.retrievedAt | date:'dd/MM/yyyy HH:mm' }}
+      · {{ snapshot.data.timezone }}</p>
+    @if (view() === 'summary' && currentConditions(); as current) {
+      <section class="card" aria-labelledby="conditions">
+        <h2 id="conditions">{{ 'Conditions actuelles estimées' | localize }}</h2>
+        <p>{{ current.time.replace('T', ' ') }} · {{ snapshot.data.timezone }}</p>
+        <dl class="metrics">
+          <div><dt>{{ 'Température' | localize }}</dt><dd>{{ (current.temperature_2m | number:'1.0-1') ?? '—' }} °C</dd></div>
+          <div><dt>{{ 'Humidité de l’air' | localize }}</dt><dd>{{ (current.relative_humidity_2m | number:'1.0-1') ?? '—' }} %</dd></div>
+          <div><dt>{{ 'Précipitations' | localize }}</dt><dd>{{ (current.precipitation | number:'1.0-1') ?? '—' }} mm</dd></div>
+          <div><dt>{{ 'Vent' | localize }}</dt><dd>{{ (current.wind_speed_10m | number:'1.0-1') ?? '—' }} km/h</dd></div>
+        </dl>
+      </section>
+    }
+    <section class="card" aria-labelledby="weather-days">
+      <h2 id="weather-days">{{ (view() === 'history' ? 'Estimations météo des 30 derniers jours' : 'Prévisions sur 7 jours') | localize }}</h2>
+      @if (days().length) {
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">{{ 'Date' | localize }}</th><th scope="col">{{ 'Min. (°C)' | localize }}</th><th scope="col">{{ 'Max. (°C)' | localize }}</th><th scope="col">{{ 'Précipitations (mm)' | localize }}</th><th scope="col">ET₀ (mm)</th></tr></thead>
+            <tbody>
+              @for (row of days(); track row.day) {
+                <tr><th scope="row">{{ row.day | date:'EEE dd/MM':'UTC' }}</th>
+                  <td>{{ (row.low | number:'1.0-1') ?? '—' }}</td><td>{{ (row.high | number:'1.0-1') ?? '—' }}</td>
+                  <td>{{ (row.rain | number:'1.0-1') ?? '—' }}</td><td>{{ (row.et0 | number:'1.0-1') ?? '—' }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p>{{ 'Aucune donnée disponible pour cette période.' | localize }}</p>
+      }
+    </section>
+  }
+</section>

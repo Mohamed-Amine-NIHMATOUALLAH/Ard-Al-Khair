@@ -54,6 +54,14 @@ class NotificationControllerTest {
     }
 
     @Test
+    void aucune_boite_partagee_sans_identite() {
+        assertThatThrownBy(() -> controller.unreadCount(null))
+                .isInstanceOf(ResponseStatusException.class)
+                .extracting(e -> ((ResponseStatusException) e).getStatusCode().value()).isEqualTo(401);
+        verifyNoInteractions(service);
+    }
+
+    @Test
     void unreadCount_retourne_compteur() {
         when(service.compterNonLues(DEST)).thenReturn(3L);
         var resp = controller.unreadCount(jwt(DEST));

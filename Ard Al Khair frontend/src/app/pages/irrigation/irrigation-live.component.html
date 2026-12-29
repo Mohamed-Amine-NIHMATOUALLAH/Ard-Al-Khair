@@ -1,0 +1,399 @@
+<div class="irrigation-page" [attr.data-view]="view()" aria-labelledby="irrigation-title">
+  <!-- En-tête unifié -->
+  <header class="irrigation-header">
+    <div class="header-copy">
+      <div class="header-eyebrow-row">
+        <span class="eyebrow">ARD AL KHAIR <span aria-hidden="true">/</span> IRRIGATION INTELLIGENTE</span>
+      </div>
+      <div class="header-title-row">
+        <span class="header-icon" aria-hidden="true"><app-icon [name]="viewIcon()"/></span>
+        <div>
+          <h1 id="irrigation-title">{{ title() | localize }}</h1>
+          <p>{{ subtitle() | localize }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="btn-header-link" routerLink="/parcelles">
+        <app-icon name="Sprout"/> Retour aux parcelles
+      </a>
+      <button class="btn-header-secondary" type="button" (click)="toggleParamEditor()">
+        <app-icon name="Settings"/> Modifier les paramètres
+      </button>
+      @if (operation()) {
+        <button class="btn-header-primary" type="button" [disabled]="submitting() || waiting()" (click)="submit()">
+          <app-icon name="Droplet"/> {{ primaryActionLabel() }}
+        </button>
+      }
+    </div>
+  </header>
+
+  <!-- Sélection de parcelle et paramètres -->
+  <section class="card control-toolbar mb-lg" aria-labelledby="irrigation-calculation">
+    <div class="control-top-row">
+      <div class="control-parcel">
+        <label for="irrigation-parcel"><app-icon name="Pin"/> Parcelle</label>
+        @if (parcels().length) {
+          <select id="irrigation-parcel" #parcel [value]="parcelId()" [disabled]="parcelsLoading() || submitting()"
+            (change)="chooseParcel(parcel.value)">
+            @for (item of parcels(); track item.id) { <option [value]="item.id">{{ item.nom }} · {{ item.localisation }}</option> }
+          </select>
+        } @else {
+          <select id="irrigation-parcel" #demoParcel [value]="demoParcelId()" (change)="chooseDemoParcel(demoParcel.value)">
+            @for (parcel of demoParcels; track parcel.id) { <option [value]="parcel.id">{{ parcel.name }} · {{ parcel.crop }}</option> }
+          </select>
+        }
+      </div>
+
+      <div class="parcel-context-pills">
+        <span class="context-pill"><app-icon name="Leaf"/> <strong>Culture :</strong> {{ activeParcelSummary().crop }}</span>
+        <span class="context-pill"><app-icon name="Sprout"/> <strong>Surface :</strong> {{ activeParcelSummary().area | number:'1.1-2' }} ha</span>
+        <span class="context-pill"><app-icon name="Chart"/> <strong>Kc :</strong> {{ activeParcelSummary().kc | number:'1.2-2' }}</span>
+        <span class="context-pill"><app-icon name="Check"/> <strong>Efficacité :</strong> {{ activeParcelSummary().efficiency * 100 | number:'1.0-0' }} %</span>
+      </div>
+    </div>
+
+    @if (view() === 'recalculation') {
+      <div class="recalc-slider-box">
+        <div class="recalc-slider-header">
+          <label for="kc-adjustment">Ajustement du coefficient cultural (Kc) : <strong>{{ demoAdjustmentPercent() > 0 ? '+' : '' }}{{ demoAdjustmentPercent() }} %</strong></label>
+          <button class="btn btn-primary btn-sm" type="button" (click)="recomputeCurrentAnalysis()">
+            <app-icon name="Settings"/> Recalculer
+          </button>
+        </div>
+        <input id="kc-adjustment" type="range" min="-30" max="30" step="5"
+          [value]="demoAdjustmentPercent()" (input)="setDemoAdjustment($any($event.target).value)">
+        <div class="range-scale"><span>−30 %</span><span>Référence (0 %)</span><span>+30 %</span></div>
+      </div>
+    }
+
+    @if (showParamEditor()) {
+      <form class="param-editor" (submit)="$event.preventDefault(); applyParameters(pCrop.value, pArea.value, pKc.value, pEff.value)">
+        <div class="param-editor-grid">
+          <label>Culture
+            <input #pCrop type="text" [value]="overrideCrop() ?? activeParcelSummary().crop" required>
+          </label>
+          <label>Superficie (ha)
+            <input #pArea type="number" step="0.1" min="0.1" [value]="overrideArea() ?? activeParcelSummary().area" required>
+          </label>
+          <label>Coefficient cultural Kc
+            <input #pKc type="number" step="0.05" min="0.1" max="2" [value]="overrideKc() ?? activeParcelSummary().kc" required>
+          </label>
+          <label>Efficacité d’irrigation (%)
+            <input #pEff type="number" step="1" min="10" max="100" [value]="overrideEfficiency() ?? (activeParcelSummary().efficiency * 100)" required>
+          </label>
+        </div>
+        <div class="param-editor-actions">
+          <button class="btn btn-primary btn-sm" type="submit">Appliquer et recalculer</button>
+          <button class="btn btn-secondary btn-sm" type="button" (click)="showParamEditor.set(false)">Fermer</button>
+          @if (parcelId()) {
+            <a class="btn btn-ghost btn-sm" routerLink="/parcelles" [queryParams]="{parcelId: parcelId()}">Éditer la fiche complète</a>
+          }
+        </div>
+      </form>
+    }
+
+    <div class="control-actions">
+      @if (operation()) {
+        <button class="btn btn-primary" type="button" [disabled]="submitting() || waiting()" (click)="submit()">
+          <app-icon name="Droplet"/> {{ primaryActionLabel() }}
+        </button>
+      }
+      <button class="btn btn-secondary" type="button" (click)="recomputeCurrentAnalysis()">
+        <app-icon name="Chart"/> Recalculer
+      </button>
+      <button class="btn btn-secondary" type="button" (click)="toggleParamEditor()">
+        <app-icon name="Settings"/> Modifier les paramètres
+      </button>
+      @if (selected()?.status === 'COMPLETED' && selected()?.result) {
+        <button class="btn btn-secondary" type="button" (click)="downloadReport(selected()!)" [disabled]="reportSaving()">
+          <app-icon name="Table"/> {{ reportSaving() ? 'Préparation…' : 'Exporter le rapport PDF' }}
+        </button>
+      }
+      <button class="btn btn-ghost" type="button" (click)="resetView()">
+        Réinitialiser
+      </button>
+    </div>
+
+    @if (parcelsLoading()) { <p class="status-line" role="status">Chargement des parcelles…</p> }
+    @if (formError()) { <p class="alert alert-error" role="alert">{{ formError() | localize }}</p> }
+    @if (waiting()) { <p class="waiting-indicator" role="status"><i></i>Analyse en cours…</p> }
+    @if (reportError()) { <p class="inline-error" role="alert">{{ reportError() }}</p> }
+  </section>
+
+  <!-- PAGE DE RÉSULTATS UNIFIÉE -->
+  @if (fallbackAnalysis(); as analysis) {
+    <!-- A. En-tête des résultats -->
+    <section class="content-card results-summary-banner mb-lg" aria-labelledby="results-main-title">
+      <div class="results-banner-top">
+        <div>
+          <span class="section-kicker">RÉSULTAT DE L’ANALYSE</span>
+          <h2 id="results-main-title" class="results-title">Analyse des besoins en irrigation</h2>
+        </div>
+        <span class="status-pill status-pill--ok">Estimation agronomique</span>
+      </div>
+      <div class="results-meta-grid">
+        <div class="meta-item"><app-icon name="Pin"/><div><small>Exploitation / Parcelle</small><strong>{{ analysis.parcelName }} · {{ activeParcelSummary().location }}</strong></div></div>
+        <div class="meta-item"><app-icon name="Leaf"/><div><small>Culture</small><strong>{{ analysis.crop }}</strong></div></div>
+        <div class="meta-item"><app-icon name="Sprout"/><div><small>Superficie</small><strong>{{ analysis.area | number:'1.1-2' }} ha</strong></div></div>
+        <div class="meta-item"><app-icon name="Calendar"/><div><small>Date de l’analyse</small><strong>{{ analysis.calculatedAt | date:'dd/MM/yyyy · HH:mm' }}</strong></div></div>
+      </div>
+    </section>
+
+    <!-- B. Indicateurs principaux (6 cartes KPI) -->
+    <section class="kpi-grid mb-lg" aria-label="Indicateurs principaux">
+      <article class="kpi-card">
+        <div class="kpi-top"><span class="kpi-icon"><app-icon name="Droplet"/></span><span class="kpi-label">Besoin net en eau</span></div>
+        <div class="kpi-value">{{ analysis.totalNetNeed | number:'1.1-1' }} <span class="kpi-unit">mm</span></div>
+        <span class="kpi-description">Besoin estimé sur {{ analysis.forecast.length }} jours</span>
+      </article>
+      <article class="kpi-card kpi-card--water">
+        <div class="kpi-top"><span class="kpi-icon water"><app-icon name="Chart"/></span><span class="kpi-label">Volume brut estimé</span></div>
+        <div class="kpi-value">{{ analysis.totalVolume | number:'1.0-1' }} <span class="kpi-unit">m³</span></div>
+        <span class="kpi-description">Surface et efficacité d’irrigation incluses</span>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-top"><span class="kpi-icon"><app-icon name="CloudSun"/></span><span class="kpi-label">Évapotranspiration ET₀</span></div>
+        <div class="kpi-value">{{ analysis.avgEt0 | number:'1.1-1' }} <span class="kpi-unit">mm/j</span></div>
+        <span class="kpi-description">Demande climatique de référence</span>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-top"><span class="kpi-icon"><app-icon name="Sprout"/></span><span class="kpi-label">Coefficient cultural Kc</span></div>
+        <div class="kpi-value">{{ analysis.avgKc | number:'1.2-2' }} <span class="kpi-unit">Kc</span></div>
+        <span class="kpi-description">{{ activeParcelSummary().stage }}</span>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-top"><span class="kpi-icon"><app-icon name="Check"/></span><span class="kpi-label">Efficacité d’irrigation</span></div>
+        <div class="kpi-value">{{ activeParcelSummary().efficiency * 100 | number:'1.0-0' }} <span class="kpi-unit">%</span></div>
+        <span class="kpi-description">Rendement hydraulique du système</span>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-top"><span class="kpi-icon"><app-icon name="Calendar"/></span><span class="kpi-label">Opérations prévues</span></div>
+        <div class="kpi-value">{{ demoStats().plannedCount || 1 }} <span class="kpi-unit">opérations</span></div>
+        <span class="kpi-description">Fréquence indicative : tous les 2 à 3 jours</span>
+      </article>
+    </section>
+
+    <!-- C. Analyse hydrique & Graphique -->
+    <section class="connected-grid mb-lg" aria-label="Analyse hydrique">
+      <article class="content-card">
+        <div class="card-header">
+          <div class="card-header-left">
+            <span class="section-icon"><app-icon name="Droplet"/></span>
+            <div><span class="section-kicker">BILAN AGRONOMIQUE</span><h2 class="card-title">Analyse hydrique</h2></div>
+          </div>
+        </div>
+        <dl class="summary-dl">
+          <div><dt>Besoin en eau de la culture (ETc moyenne)</dt><dd>{{ analysis.avgEtc | number:'1.1-1' }} mm/j</dd></div>
+          <div><dt>Apport pluviométrique efficace (7 j)</dt><dd>{{ analysis.totalPrecipitation | number:'1.1-1' }} mm</dd></div>
+          <div><dt>Besoin net calculé (7 j)</dt><dd>{{ analysis.totalNetNeed | number:'1.1-1' }} mm</dd></div>
+          <div><dt>Volume brut estimé</dt><dd>{{ analysis.totalVolume | number:'1.0-1' }} m³</dd></div>
+          <div><dt>Durée indicative totale</dt><dd>{{ suggestedPlan().duration || '—' }} min</dd></div>
+        </dl>
+
+        @if (view() === 'recalculation' && demoNeedChange(); as change) {
+          <div class="recalc-diff-box mt-md">
+            <div><small>Écart besoin net</small><strong>{{ change.millimeters > 0 ? '+' : '' }}{{ change.millimeters | number:'1.1-1' }} mm</strong></div>
+            <div><small>Variation</small><strong>{{ change.percent == null ? '0 %' : ((change.percent > 0 ? '+' : '') + change.percent + ' %') }}</strong></div>
+          </div>
+        }
+
+        <details class="method-details mt-md">
+          <summary>Méthode de calcul</summary>
+          <p>{{ analysis.methodology }}</p>
+        </details>
+      </article>
+
+      <article class="content-card">
+        <div class="card-header">
+          <div class="card-header-left">
+            <span class="section-icon water"><app-icon name="Chart"/></span>
+            <div><span class="section-kicker">ÉVOLUTION SUR 7 JOURS</span><h2 class="card-title">Courbe des besoins hydriques</h2></div>
+          </div>
+        </div>
+        <div class="chart-legend mb-sm">
+          <span><i class="legend-et"></i> Évapotranspiration culture (ETc)</span>
+          <span><i class="legend-net"></i> Besoin net d’irrigation</span>
+        </div>
+        <div class="chart-container">
+          <svg viewBox="0 0 700 220" role="img" aria-label="Évolution de l’ETc et du besoin net sur sept jours">
+            <polyline [attr.points]="demoChart().forecastEtc" fill="none" stroke="#087d83" stroke-width="4" stroke-linecap="round"/>
+            <polyline [attr.points]="demoChart().forecastNeed" fill="none" stroke="#126219" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>ET₀</th><th>Kc</th><th>ETc</th><th>Pluie</th><th>Besoin net</th><th>Volume brut</th></tr></thead>
+            <tbody>@for (day of analysis.forecast; track day.date) {
+              <tr>
+                <td>{{ day.date | date:'EEE dd MMM' }}</td>
+                <td>{{ day.et0 | number:'1.1-1' }} mm</td>
+                <td>{{ day.kc | number:'1.2-2' }}</td>
+                <td>{{ day.etc | number:'1.1-1' }} mm</td>
+                <td>{{ day.precipitation | number:'1.1-1' }} mm</td>
+                <td><strong>{{ day.netNeed | number:'1.1-1' }} mm</strong></td>
+                <td>{{ day.volume | number:'1.0-1' }} m³</td>
+              </tr>
+            }</tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- E. Recommandations agronomiques -->
+    <section class="content-card mb-lg" aria-label="Recommandations agronomiques">
+      <div class="card-header">
+        <div class="card-header-left">
+          <span class="section-icon"><app-icon name="Leaf"/></span>
+          <div><span class="section-kicker">CONSEILS OPÉRATIONNELS</span><h2 class="card-title">Recommandations agronomiques</h2></div>
+        </div>
+      </div>
+      <div class="recommendations-grid">
+        <article class="rec-card">
+          <div class="rec-icon"><app-icon name="Droplet"/></div>
+          <div>
+            <h3>Conseil d’irrigation</h3>
+            <p>{{ analysis.recommendation }}</p>
+          </div>
+        </article>
+        <article class="rec-card">
+          <div class="rec-icon"><app-icon name="Sprout"/></div>
+          <div>
+            <h3>Besoins de la culture ({{ analysis.crop }})</h3>
+            <p>Coefficient Kc de {{ analysis.avgKc | number:'1.2-2' }} adapté au stade « {{ activeParcelSummary().stage }} ».</p>
+          </div>
+        </article>
+        <article class="rec-card">
+          <div class="rec-icon"><app-icon name="Check"/></div>
+          <div>
+            <h3>Gestion de l’eau</h3>
+            <p>Avec une efficacité de {{ activeParcelSummary().efficiency * 100 | number:'1.0-0' }} %, privilégiez un apport fractionné en début ou fin de journée.</p>
+          </div>
+        </article>
+        <article class="rec-card">
+          <div class="rec-icon"><app-icon name="Clock"/></div>
+          <div>
+            <h3>Prochaine opération</h3>
+            @if (demoStats().nextPlan; as next) {
+              <p>Prévue le {{ next.date | date:'dd/MM/yyyy' }} à {{ next.time }} · {{ next.estimatedVolumeM3 | number:'1.0-1' }} m³.</p>
+            } @else {
+              <p>Volume indicatif conseillé : {{ suggestedPlan().volume || '—' }} m³ (environ {{ suggestedPlan().duration || '—' }} min).</p>
+            }
+          </div>
+        </article>
+      </div>
+    </section>
+  } @else if (selected(); as row) {
+    <!-- Résultat direct issu d'une sélection d'historique -->
+    <section class="content-card mb-lg" aria-labelledby="irrigation-result">
+      <div class="card-header">
+        <div class="card-header-left">
+          <span class="section-icon"><app-icon name="Droplet"/></span>
+          <div><span class="section-kicker">DÉTAIL DE L’OPÉRATION</span><h2 id="irrigation-result" class="card-title">Analyse des besoins en irrigation</h2></div>
+        </div>
+        <span class="status-pill" [attr.data-status]="row.status">{{ status(row) | localize }}</span>
+      </div>
+      <dl class="summary-dl">
+        <div><dt>Parcelle</dt><dd>{{ activeParcelSummary().name }}</dd></div>
+        <div><dt>Culture</dt><dd>{{ activeParcelSummary().crop }}</dd></div>
+        <div><dt>Superficie</dt><dd>{{ activeParcelSummary().area | number:'1.1-2' }} ha</dd></div>
+        <div><dt>Date de l’analyse</dt><dd>{{ row.createdAt | date:'dd/MM/yyyy · HH:mm' }}</dd></div>
+      </dl>
+      @if (row.result && decision(row.result); as proposal) {
+        @if (proposal.net_dose_mm != null || proposal.total_water_volume_m3 != null) {
+          <div class="kpi-grid mt-md">
+            @if (proposal.net_dose_mm != null) { <article class="kpi-card"><span class="kpi-label">Dose nette</span><div class="kpi-value">{{ proposal.net_dose_mm | number:'1.0-2' }} <span class="kpi-unit">mm</span></div></article> }
+            @if ((proposal.gross_dose_mm ?? proposal.recommended_water_mm) != null) { <article class="kpi-card"><span class="kpi-label">Dose brute</span><div class="kpi-value">{{ (proposal.gross_dose_mm ?? proposal.recommended_water_mm) | number:'1.0-2' }} <span class="kpi-unit">mm</span></div></article> }
+            @if ((proposal.water_volume_m3 ?? proposal.total_water_volume_m3) != null) { <article class="kpi-card kpi-card--water"><span class="kpi-label">Volume estimé</span><div class="kpi-value">{{ (proposal.water_volume_m3 ?? proposal.total_water_volume_m3) | number:'1.0-2' }} <span class="kpi-unit">m³</span></div></article> }
+            @if ((proposal.estimated_duration_minutes ?? proposal.duration_minutes) != null) { <article class="kpi-card"><span class="kpi-label">Durée</span><div class="kpi-value">{{ (proposal.estimated_duration_minutes ?? proposal.duration_minutes) | number:'1.0-0' }} <span class="kpi-unit">min</span></div></article> }
+          </div>
+        }
+      }
+      @if (row.status === 'COMPLETED') {
+        <div class="advisor-review mt-md">
+          @if (row.humanDecision) {
+            <p><strong>Avis du conseiller : {{ row.humanDecision === 'CONFIRMED' ? 'Validé' : 'Refusé' }}</strong></p>
+            @if (row.humanNote) { <p>{{ row.humanNote }}</p> }
+          } @else {
+            @if (row.reviewEmail) { <p>En attente de l’avis du conseiller.</p> }
+            @else { <button class="btn btn-secondary" type="button" (click)="assignAdvisor()" [disabled]="advisorSaving()">Demander l’avis du conseiller</button> }
+          }
+          @if (advisorMessage()) { <p role="status">{{ advisorMessage() }}</p> }
+        </div>
+      }
+    </section>
+  } @else if (historyLoading()) {
+    <div class="content-card mb-lg"><p role="status">Chargement des analyses de cette parcelle…</p></div>
+  } @else if (!waiting()) {
+    <div class="content-card mb-lg empty-state compact-empty">
+      <strong>Prêt pour l’analyse</strong>
+      <p>Sélectionnez votre parcelle et cliquez sur « {{ primaryActionLabel() }} » pour consulter les besoins en eau et les recommandations.</p>
+      <button class="btn btn-primary" type="button" (click)="startNewAnalysis()">Analyser les besoins en eau</button>
+    </div>
+  }
+
+  <!-- D. Planification de l'irrigation (Calendrier & Programmes) -->
+  @if (recordsMode(); as mode) {
+    <app-irrigation-records [parcel]="parcelId()" [mode]="mode" [calculation]="selected()" [predictions]="rows()"/>
+  }
+
+  <!-- F. Historique des analyses -->
+  <section class="card table-card mt-lg" aria-label="Historique des opérations">
+    <div class="section-heading">
+      <span class="section-icon"><app-icon name="Table"/></span>
+      <div><span class="section-kicker">SUIVI DES OPÉRATIONS</span><h2>Historique</h2></div>
+    </div>
+    @if (historyLoading()) { <p role="status">Chargement de l’historique…</p> }
+    @else if (rows().length) {
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Parcelle</th><th>Type d’opération</th><th>Statut</th><th>Action</th></tr></thead>
+          <tbody>
+            @for (row of rows(); track row.taskId) {
+              <tr>
+                <td>{{ row.createdAt | date:'dd/MM/yyyy · HH:mm' }}</td>
+                <td>{{ activeParcelSummary().name }}</td>
+                <td>{{ operationLabel(row.operation) }}</td>
+                <td><span class="status-pill" [attr.data-status]="row.status">{{ status(row) | localize }}</span></td>
+                <td><button class="btn btn-secondary btn-sm" type="button" (click)="select(row)">Consulter les détails</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (totalPages() > 1) {
+        <div class="pagination">
+          <button type="button" [disabled]="page() === 0" (click)="loadHistory(page() - 1)">Précédent</button>
+          <span>{{ page() + 1 }} / {{ totalPages() }}</span>
+          <button type="button" [disabled]="page() + 1 >= totalPages()" (click)="loadHistory(page() + 1)">Suivant</button>
+        </div>
+      }
+    } @else {
+      <div class="empty-state compact-empty">
+        <strong>Historique prêt</strong>
+        <p>Vos analyses et opérations enregistrées apparaîtront ici.</p>
+      </div>
+    }
+  </section>
+
+  <!-- G. Actions disponibles -->
+  <section class="actions-footer mt-lg" aria-label="Actions disponibles">
+    <button class="btn btn-primary" type="button" (click)="startNewAnalysis()">
+      <app-icon name="Plus"/> Nouvelle analyse
+    </button>
+    <button class="btn btn-secondary" type="button" (click)="toggleParamEditor()">
+      <app-icon name="Settings"/> Modifier les paramètres
+    </button>
+    <button class="btn btn-secondary" type="button" (click)="recomputeCurrentAnalysis()">
+      <app-icon name="Chart"/> Recalculer
+    </button>
+    @if (selected()?.status === 'COMPLETED' && selected()?.result) {
+      <button class="btn btn-secondary" type="button" (click)="downloadReport(selected()!)" [disabled]="reportSaving()">
+        <app-icon name="Table"/> Exporter le rapport PDF
+      </button>
+    }
+    <a class="btn btn-ghost" routerLink="/parcelles">
+      <app-icon name="Sprout"/> Retour aux parcelles
+    </a>
+  </section>
+</div>

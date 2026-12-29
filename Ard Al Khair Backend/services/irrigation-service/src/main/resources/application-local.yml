@@ -1,0 +1,2 @@
+server.address: 127.0.0.1
+eureka.client.service-url.defaultZone: ${EUREKA_URL:http://admin:admin@localhost:8761/eureka/}

@@ -1,5 +1,6 @@
 server:
   address: 127.0.0.1
+eureka.client.service-url.defaultZone: ${EUREKA_URL:http://admin:admin@localhost:8761/eureka/}
 spring:
   datasource:
     url: ${PARCEL_DB_URL:jdbc:postgresql://127.0.0.1:5432/ard_parcel_db}

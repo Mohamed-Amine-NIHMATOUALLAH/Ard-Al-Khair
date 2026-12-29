@@ -230,6 +230,33 @@ class IrrigationApiTests(unittest.TestCase):
         self.assertEqual(self.runtime.forecast_calls, 1)
         json.dumps(result, allow_nan=False)
 
+    def test_operational_forecast_runs_timesfm_only_after_regional_qualification(self):
+        body = _body("operational")
+        with patch(
+            "ard_irrigation.api.assemble_a07_calculation_request",
+            return_value={"readiness": {
+                "regional_forecast_ready": True,
+                "operational_recommendation_ready": True,
+            }},
+        ):
+            response = self.client.post("/irrigation/forecast", json=body)
+        self.assertEqual(response.status_code, 200, response.text)
+        result = response.json()
+        self.assertEqual(len(result["soil_moisture_forecast"]), 3)
+        self.assertTrue(result["data_quality"]["regional_forecast_ready"])
+        self.assertTrue(result["data_quality"]["operational_inputs_ready"])
+        self.assertEqual(self.runtime.forecast_calls, 1)
+
+    def test_operational_forecast_abstains_without_a_qualified_regional_contract(self):
+        response = self.client.post("/irrigation/forecast", json=_body("operational"))
+        self.assertEqual(response.status_code, 200, response.text)
+        result = response.json()["soil_moisture_forecast"]
+        self.assertEqual(result["status"], "ABSTAINED")
+        self.assertIn("regional_history_contract_unverified", result["reason_codes"])
+        self.assertNotIn("field_rootzone_measurement_required", result["reason_codes"])
+        self.assertNotIn("weather_source_unavailable", result["reason_codes"])
+        self.assertEqual(self.runtime.forecast_calls, 0)
+
     def test_water_needs_and_recommendation_use_existing_fao56_engine(self):
         water = self.client.post("/irrigation/water-needs", json=self.body)
         recommendation = self.client.post("/irrigation/recommendation", json=self.body)
@@ -283,6 +310,15 @@ class IrrigationApiTests(unittest.TestCase):
         self.assertTrue(proposal["constraints_satisfied"])
         self.assertTrue(proposal["human_confirmation_required"])
         self.assertFalse(response.json()["metadata"]["automatic_actuation_authorized"])
+
+    def test_demonstration_is_explicitly_synthetic(self):
+        response = self.client.get("/irrigation/demo/schedule")
+        self.assertEqual(response.status_code, 200, response.text)
+        data = response.json()
+        self.assertTrue(data["metadata"]["demonstration"])
+        self.assertEqual(data["metadata"]["mode"], "simulation")
+        self.assertFalse(data["metadata"]["operationally_validated"])
+        self.assertTrue(data["planning_proposal"]["human_confirmation_required"])
 
     def test_recalculation_preserves_confirmed_plan_and_scenarios_compare(self):
         recommendation = self.client.post("/irrigation/recommendation", json=self.body).json()["recommendation"]
@@ -387,6 +423,23 @@ class IrrigationApiTests(unittest.TestCase):
             10.0 / .85 * 1_200 / 1_000,
         )
         self.assertIn("hypothétique", comparison["proposed_irrigation"]["explanation_fr"][0])
+
+    def test_operational_recommendation_runs_only_after_qualified_assembly(self):
+        body = _body("operational")
+        body["metadata"] = {}
+        qualified = {
+            "readiness": {"operational_recommendation_ready": True},
+            "field_rootzone_status": "qualified",
+            "weather_quality": {"status": "qualified"},
+        }
+        with patch("ard_irrigation.api.assemble_a07_calculation_request", return_value=qualified):
+            response = self.client.post("/irrigation/recommendation", json=body)
+        self.assertEqual(response.status_code, 200, response.text)
+        result = response.json()["recommendation"]
+        self.assertEqual(result["decision"], "IRRIGATE_NOW")
+        self.assertEqual(result["data_quality"]["status"], "qualified")
+        self.assertFalse(result["automatic_recommendation_authorized"])
+        self.assertEqual(self.runtime.forecast_calls, 1)
 
     def test_operational_mode_abstains_and_does_not_run_timesfm(self):
         body = _body("operational")

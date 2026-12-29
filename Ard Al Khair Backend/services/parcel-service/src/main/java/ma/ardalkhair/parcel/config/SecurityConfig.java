@@ -9,8 +9,10 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration(proxyBeanMethods = false)
+@org.springframework.context.annotation.Profile("!nosec")
 public class SecurityConfig {
-    @Bean SecurityFilterChain apiSecurity(HttpSecurity http,
+    @Bean
+    SecurityFilterChain apiSecurity(HttpSecurity http,
             @Value("${springdoc.api-docs.enabled:false}") boolean apiDocsEnabled) throws Exception {
         http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(csrf -> csrf.disable())
@@ -23,4 +25,5 @@ public class SecurityConfig {
                 }).oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()));
         return http.build();
     }
+
 }

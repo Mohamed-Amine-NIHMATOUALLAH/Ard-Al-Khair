@@ -1,0 +1,48 @@
+x-local-healthcheck: &local-healthcheck
+  interval: 20s
+  timeout: 12s
+  retries: 20
+  start_period: 10m
+
+services:
+  access-service:
+    healthcheck: *local-healthcheck
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m -XX:ActiveProcessorCount=1 -Duser.timezone=UTC
+  config-server:
+    healthcheck: *local-healthcheck
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m -XX:ActiveProcessorCount=1 -Duser.timezone=UTC
+  discovery-server:
+    healthcheck: *local-healthcheck
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m -XX:ActiveProcessorCount=1 -Duser.timezone=UTC
+  api-gateway:
+    healthcheck: *local-healthcheck
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m -XX:ActiveProcessorCount=1 -Duser.timezone=UTC
+      GATEWAY_RESPONSE_TIMEOUT: 120s
+  parcel-service:
+    healthcheck: *local-healthcheck
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m -XX:ActiveProcessorCount=1 -Duser.timezone=UTC
+  sensor-service:
+    healthcheck: *local-healthcheck
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m -XX:ActiveProcessorCount=1 -Duser.timezone=UTC
+  irrigation-service:
+    healthcheck: *local-healthcheck
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m -XX:ActiveProcessorCount=1 -Duser.timezone=UTC
+  notification-service:
+    healthcheck: *local-healthcheck
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m -XX:ActiveProcessorCount=1 -Duser.timezone=UTC
+  history-service:
+    healthcheck: *local-healthcheck
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m -XX:ActiveProcessorCount=1 -Duser.timezone=UTC
+  dashboard-service:
+    healthcheck: *local-healthcheck
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m -XX:ActiveProcessorCount=1 -Duser.timezone=UTC

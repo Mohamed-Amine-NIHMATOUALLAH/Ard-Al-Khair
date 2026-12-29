@@ -18,15 +18,18 @@
     }
     <header class="workspace-heading">
       <div><h1>{{t(page.title)}}</h1><p>{{t(page.description)}}</p></div>
-      <span class="workspace-badge">{{t('Données de démonstration')}}</span>
+      <span class="workspace-badge">{{loading() ? 'Chargement…' : 'Comptes du serveur'}}</span>
     </header>
+    @if (error()) { <p class="workspace-error" role="alert">{{error()}}</p> }
+    @if (!auth.adminMfa) { <p>La gestion des comptes exige une vérification renforcée.</p><button type="button" class="workspace-action primary" (click)="stepUp()">Activer la vérification renforcée</button> }
+    @if (message()) { <p class="workspace-message" role="status">{{message()}}</p> }
     @if (page.kind === 'admin') {
       <div class="workspace-grid">
         <section class="card">
           <h2><img [src]="art+'trend.png'" alt="">{{t('Répartition par statut')}}</h2>
           <ul class="workspace-chart">
             @for (state of statuses; track state) {
-              <li><span>{{t(state)}}</span><progress [value]="countState(state)" [max]="demo.accounts().length" [attr.aria-label]="t(state)"></progress><b>{{countState(state)}}</b></li>
+              <li><span>{{t(state)}}</span><progress [value]="countState(state)" [max]="accounts().length" [attr.aria-label]="t(state)"></progress><b>{{countState(state)}}</b></li>
             }
           </ul>
         </section>
@@ -34,7 +37,7 @@
           <h2><img [src]="art+'nav-admin.png'" alt="">{{t('Répartition par rôle')}}</h2>
           <ul class="workspace-chart">
             @for (item of roles; track item.role) {
-              <li><span>{{t(item.role)}}</span><progress [value]="countRole(item.role)" [max]="demo.accounts().length" [attr.aria-label]="t(item.role)"></progress><b>{{countRole(item.role)}}</b></li>
+              <li><span>{{t(item.role)}}</span><progress [value]="countRole(item.role)" [max]="accounts().length" [attr.aria-label]="t(item.role)"></progress><b>{{countRole(item.role)}}</b></li>
             }
           </ul>
         </section>
@@ -51,14 +54,6 @@
             <a class="workspace-action" routerLink="/administration/validations">{{t('Voir les validations')}}</a>
             <a class="workspace-action" routerLink="/administration/roles">{{t('Rôles et permissions')}}</a>
           </div>
-          <details class="workspace-history">
-            <summary>{{t('Historique des simulations')}}</summary>
-            @for (entry of demo.accountChanges().slice(0,5); track entry.sequence) {
-              <a class="workspace-row" [routerLink]="['/administration/comptes',entry.id]">
-                <b dir="ltr">{{entry.id}}</b><strong>{{t(entry.state)}}</strong><time [attr.datetime]="entry.date">{{date(entry.date)}}</time>
-              </a>
-            } @empty { <p>{{t('Aucune action simulée pour cette fiche.')}}</p> }
-          </details>
         </section>
       </div>
     } @else if (page.kind === 'account-detail') {
@@ -69,28 +64,19 @@
           <dl class="workspace-fields">
             <div><dt>{{t('Rôle')}}</dt><dd>{{t(item.role)}}</dd></div>
             <div><dt>{{t('Statut')}}</dt><dd><span class="workspace-chip" [attr.data-state]="item.state">{{t(item.state)}}</span></dd></div>
-            <div><dt>{{t('Adresse électronique')}}</dt><dd>{{t('Non fournie dans ces données de démonstration')}}</dd></div>
-            <div><dt>{{t('Sessions')}}</dt><dd>{{t('Non fournies dans ces données de démonstration')}}</dd></div>
           </dl>
-          <form class="workspace-form" (submit)="save($event,item,state.value,reason.value)">
-            <label>{{t('Simuler un changement de statut')}}
-              <select ardPicker #state>
-                @for (status of availableStatuses(item.state); track status) {<option [value]="status">{{t(status)}}</option>}
+          <div class="workspace-form">
+            <a class="workspace-action primary" href="http://localhost:9090/admin/master/console/#/ard-al-khair/users" target="_blank" rel="noopener noreferrer">Gérer le statut dans Keycloak ↗</a>
+          </div>
+          <div class="workspace-form">
+            <label>Changer le rôle
+              <select ardPicker #newRole (change)="roleSelection.set($any(newRole.value))">
+                @for (role of roles; track role.role) { <option [value]="role.role" [selected]="role.role === item.role">{{t(role.role)}}</option> }
               </select>
             </label>
-            <label>{{t('Justification')}}
-              <textarea #reason rows="4" required maxlength="1000" [attr.aria-invalid]="invalid() || null" (input)="invalid.set(false)"></textarea>
-            </label>
-            @if (invalid()) { <p class="workspace-error" role="alert">{{t('Un motif est obligatoire.')}}</p> }
-            <button type="submit" class="workspace-action primary">{{t('Confirmer la simulation')}}</button>
-          </form>
+            <button type="button" class="workspace-action" [disabled]="saving() || roleSelection() === null || roleSelection() === item.role" (click)="changeRole(item,$any(newRole.value))">Enregistrer le rôle</button>
+          </div>
           @if (message()) { <p class="workspace-message" role="status">{{t(message())}}</p> }
-          <details class="workspace-history" [open]="history(item.id).length>0">
-            <summary>{{t('Historique des simulations')}}</summary>
-            @for (entry of history(item.id); track entry.sequence) {
-              <article><time [attr.datetime]="entry.date">{{date(entry.date)}}</time><p>{{t(entry.previous)}} → <strong>{{t(entry.state)}}</strong></p><p dir="auto">{{entry.reason}}</p></article>
-            } @empty { <p>{{t('Aucune action simulée pour cette fiche.')}}</p> }
-          </details>
         } @else { <h2>{{t('Élément introuvable')}}</h2> }
       </section>
     } @else if (page.kind === 'roles') {
@@ -106,10 +92,19 @@
             </tbody>
           </table>
         </div>
-        <p class="workspace-message">{{t('La gestion des droits est indisponible en démonstration.')}}</p>
+        <p class="workspace-message">Pour attribuer un rôle, ouvrez le détail du compte.</p>
       </section>
     } @else {
       <section class="card">
+        @if (page.kind === 'accounts') {
+          <div class="workspace-toolbar" style="justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <div>
+              <h2 style="margin: 0;">Liste des comptes utilisateurs</h2>
+              <p class="workspace-message" style="margin: 4px 0 0;">La création et la gestion avancée des identifiants s'effectuent directement dans Keycloak.</p>
+            </div>
+            <a class="workspace-action primary" href="http://localhost:9090/admin/master/console/#/ard-al-khair/users" target="_blank" rel="noopener noreferrer">Créer un compte dans Keycloak ↗</a>
+          </div>
+        }
         <div class="workspace-toolbar">
           <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="t('Rechercher un compte')" [attr.aria-label]="t('Rechercher un compte')">
           @if (page.kind !== 'account-validations') {
@@ -121,9 +116,8 @@
           <select ardPicker [attr.aria-label]="t('Trier par')" [value]="sort()" (change)="sort.set($any($event.target).value)">
             <option value="reference">{{t('Référence')}}</option><option value="name">{{t('Compte')}}</option><option value="status">{{t('Statut')}}</option>
           </select>
-          <button type="button" class="workspace-action" (click)="query.set('');filter.set('');sort.set('reference')">{{t('Réinitialiser')}}</button>
         </div>
-        <p class="workspace-result-count" role="status">{{t('Résultats affichés')}} <strong dir="ltr">{{visible.length}} / {{page.kind==='account-validations' ? pending.length : demo.accounts().length}}</strong></p>
+        <p class="workspace-result-count" role="status">{{t('Résultats affichés')}} <strong dir="ltr">{{visible.length}} / {{page.kind==='account-validations' ? pending.length : accounts().length}}</strong></p>
         <div class="table-scroll workspace-table" tabindex="0" role="region" [attr.aria-label]="t(page.title)">
           <table>
             <thead><tr><th scope="col">{{t('Référence')}}</th><th scope="col">{{t('Compte')}}</th><th scope="col">{{t('Rôle')}}</th><th scope="col">{{t('Statut')}}</th><th scope="col">{{t('Action')}}</th></tr></thead>

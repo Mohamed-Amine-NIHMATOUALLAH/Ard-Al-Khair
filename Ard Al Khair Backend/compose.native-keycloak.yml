@@ -1,0 +1,36 @@
+services:
+  access-service:
+    environment:
+      ACCESS_KEYCLOAK_URL: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090/realms/ard-al-khair/protocol/openid-connect/certs
+      ACCESS_OIDC_USERINFO: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090/realms/ard-al-khair/protocol/openid-connect/userinfo
+  api-gateway:
+    environment:
+      KEYCLOAK_JWK_SET_URI: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090/realms/ard-al-khair/protocol/openid-connect/certs
+  parcel-service:
+    environment:
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090/realms/ard-al-khair/protocol/openid-connect/certs
+      PARCEL_OIDC_JWKS: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090/realms/ard-al-khair/protocol/openid-connect/certs
+  sensor-service:
+    environment:
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090/realms/ard-al-khair/protocol/openid-connect/certs
+      SENSOR_OIDC_JWKS: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090/realms/ard-al-khair/protocol/openid-connect/certs
+  dashboard-service:
+    environment:
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090/realms/ard-al-khair/protocol/openid-connect/certs
+  irrigation-service:
+    environment:
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090/realms/ard-al-khair/protocol/openid-connect/certs
+      IRRIGATION_OIDC_JWKS: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090/realms/ard-al-khair/protocol/openid-connect/certs
+  notification-service:
+    environment:
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090/realms/ard-al-khair/protocol/openid-connect/certs
+      NOTIFICATION_OIDC_JWKS: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090/realms/ard-al-khair/protocol/openid-connect/certs
+  disease-service:
+    environment:
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090/realms/ard-al-khair/protocol/openid-connect/certs
+      DISEASE_OIDC_JWKS: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090/realms/ard-al-khair/protocol/openid-connect/certs
+  history-service:
+    environment:
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090/realms/ard-al-khair/protocol/openid-connect/certs
+      HISTORY_OIDC_JWKS: http://${COLIMA_HOST_IP:?Lancer scripts/start-backend-native.sh}:9090/realms/ard-al-khair/protocol/openid-connect/certs

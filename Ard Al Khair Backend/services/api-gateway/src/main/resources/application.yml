@@ -32,7 +32,7 @@ eureka:
     register-with-eureka: false
     fetch-registry: true
     service-url:
-      defaultZone: ${EUREKA_URL}
+      defaultZone: ${EUREKA_URL:http://admin:admin@localhost:8761/eureka/}
 management:
   endpoints:
     web:
@@ -42,7 +42,9 @@ management:
     health:
       show-details: never
 gateway:
+  local-auth-bypass: ${GATEWAY_LOCAL_AUTH_BYPASS:false}
+  notification-uri: ${GATEWAY_NOTIFICATION_URI:lb://notification-service}
   cors:
-    allowed-origins: ${GATEWAY_CORS_ALLOWED_ORIGINS:http://localhost:4200}
+    allowed-origins: ${GATEWAY_CORS_ALLOWED_ORIGINS:http://localhost:4200,http://127.0.0.1:4200}
   rate-limit:
     requests-per-second: ${GATEWAY_REQUESTS_PER_SECOND:100}

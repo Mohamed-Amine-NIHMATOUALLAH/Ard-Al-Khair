@@ -1,0 +1,27 @@
+spring:
+  config:
+    import: "optional:configserver:http://config-server:8888"
+  cloud:
+    config:
+      enabled: true
+      fail-fast: false
+      retry:
+        max-attempts: 6
+        initial-interval: 1000
+        multiplier: 1.5
+        max-interval: 2000
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: ${EUREKA_URL:${EUREKA_SERVER_URL:http://discovery-server:8761/eureka/}}
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+
+dashboard:
+  parcel-service-url: http://parcel-service:8082
+  sensor-service-url: http://sensor-service:8083

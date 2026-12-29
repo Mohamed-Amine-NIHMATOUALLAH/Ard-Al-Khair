@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideRouter, Routes, withInMemoryScrolling } from '@angular/router';
+import { provideRouter, Router, Routes, withInMemoryScrolling } from '@angular/router';
 import { BusinessShellComponent } from './app/business-shell.component';
 import { AppComponent } from './app/app.component';
 import { pages } from './app/pages';
@@ -12,10 +12,30 @@ import { accessAuthGuard, workspaceRoleGuard } from './app/access-auth.guard';
 import { PublicLayoutComponent } from './app/public-layout.component';
 import { workspacePage } from './app/role-workspace-layout';
 import { runtimeProviders } from './app/runtime';
+import { OidcAuthService } from './app/oidc-auth.service';
+import { DashboardLanguage } from './app/dashboard-language';
 import { SessionContext } from './app/session-context';
 
 const routes: Routes = [
   {path:'auth/callback',component:OidcCallbackComponent},
+  {path:'historique',pathMatch:'full',redirectTo:'historique-activites'},
+  ...['meteo', 'historique-meteo', 'evolution-meteo', 'alertes', 'mesures']
+    .map(path => ({path, pathMatch:'full' as const, redirectTo:'tableau-de-bord'})),
+  {
+    path: 'inscription',
+    pathMatch: 'full',
+    component: PublicLayoutComponent,
+    canActivate: [() => {
+      const session = inject(SessionContext);
+      const auth = inject(OidcAuthService);
+      const locale = inject(DashboardLanguage);
+      const fallback = inject(Router).parseUrl('/connexion');
+      if (session.preview) return fallback;
+      return auth.login(undefined, undefined, 'registrations', locale.selected())
+        .then(() => false)
+        .catch(() => fallback);
+    }],
+  },
   ...additionalPages.filter(page => page.public && page.kind !== 'system')
     .map(page => ({
       path:page.slug,title:page.label+' | ARD AL KHAIR',component:PublicLayoutComponent,
@@ -34,7 +54,9 @@ const routes: Routes = [
     path:'',component:BusinessShellComponent,canActivateChild:[accessAuthGuard,workspaceRoleGuard],
     children:[
       ...pages.map(page => ({
-        path:page.slug,title:page.label+' | ARD AL KHAIR',data:{page,requiredRole:'AGRICULTEUR'},loadComponent:loadPage[page.slug]
+        path:page.slug,title:page.label+' | ARD AL KHAIR',
+        data:{page,requiredRoles:page.slug === 'diagnostics' ? ['AGRICULTEUR','CONSEILLER_AGRICOLE'] : ['AGRICULTEUR']},
+        loadComponent:loadPage[page.slug]
       })),
       ...additionalPages.filter(page => !page.public).map(workspacePage).map(page => ({
         path:page.slug,title:page.label+' | ARD AL KHAIR',data:{page,requiredRole:page.role},

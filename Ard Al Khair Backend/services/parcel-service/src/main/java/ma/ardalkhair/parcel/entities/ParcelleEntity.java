@@ -1,6 +1,8 @@
 package ma.ardalkhair.parcel.entities;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
@@ -41,6 +43,50 @@ public class ParcelleEntity {
     @Column(nullable = false)
     private long version;
 
+    // --- Caractéristiques agronomiques (TimesFM) ---
+    @Column(name = "crop_type", length = 64)
+    private String cropType;
+
+    @Column(name = "growth_stage", length = 32)
+    private String growthStage;
+
+    @Column(name = "soil_type", length = 32)
+    private String soilType;
+
+    @Column(name = "field_capacity_m3_m3", precision = 5, scale = 3)
+    private BigDecimal fieldCapacityM3M3;
+
+    @Column(name = "permanent_wilting_point_m3_m3", precision = 5, scale = 3)
+    private BigDecimal permanentWiltingPointM3M3;
+
+    @Column(name = "root_depth_m", precision = 4, scale = 2)
+    private BigDecimal rootDepthM;
+
+    @Column(name = "depletion_fraction", precision = 3, scale = 2)
+    private BigDecimal depletionFraction;
+
+    @Column(name = "crop_coefficient", precision = 3, scale = 2)
+    private BigDecimal cropCoefficient;
+
+    @Column(name = "irrigation_method", length = 32)
+    private String irrigationMethod;
+
+    @Column(name = "irrigation_efficiency", precision = 3, scale = 2)
+    private BigDecimal irrigationEfficiency;
+
+    @Column(name = "flow_rate_m3_h", precision = 8, scale = 2)
+    private BigDecimal flowRateM3H;
+
+    @Column(name = "irrigation_constraints", columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
+    private String irrigationConstraintsJson;
+
+    @Column(name = "agronomic_data_complete", nullable = false)
+    private boolean agronomicDataComplete = false;
+
+    @Column(name = "agronomic_data_updated_at")
+    private Instant agronomicDataUpdatedAt;
+
     /** Constructeur JPA requis. */
     protected ParcelleEntity() {}
 
@@ -56,6 +102,22 @@ public class ParcelleEntity {
     public Instant getModifieLe() { return modifieLe; }
     public long getVersion() { return version; }
 
+    // Getters agronomiques
+    public String getCropType() { return cropType; }
+    public String getGrowthStage() { return growthStage; }
+    public String getSoilType() { return soilType; }
+    public BigDecimal getFieldCapacityM3M3() { return fieldCapacityM3M3; }
+    public BigDecimal getPermanentWiltingPointM3M3() { return permanentWiltingPointM3M3; }
+    public BigDecimal getRootDepthM() { return rootDepthM; }
+    public BigDecimal getDepletionFraction() { return depletionFraction; }
+    public BigDecimal getCropCoefficient() { return cropCoefficient; }
+    public String getIrrigationMethod() { return irrigationMethod; }
+    public BigDecimal getIrrigationEfficiency() { return irrigationEfficiency; }
+    public BigDecimal getFlowRateM3H() { return flowRateM3H; }
+    public String getIrrigationConstraintsJson() { return irrigationConstraintsJson; }
+    public boolean isAgronomicDataComplete() { return agronomicDataComplete; }
+    public Instant getAgronomicDataUpdatedAt() { return agronomicDataUpdatedAt; }
+
     // --- Setters (package-private pour le service) ---
     void setId(UUID id) { this.id = id; }
     void setProprietaire(String proprietaire) { this.proprietaire = proprietaire; }
@@ -66,6 +128,22 @@ public class ParcelleEntity {
     void setLongitude(BigDecimal longitude) { this.longitude = longitude; }
     void setCreeLe(Instant creeLe) { this.creeLe = creeLe; }
     void setModifieLe(Instant modifieLe) { this.modifieLe = modifieLe; }
+
+    // Setters agronomiques
+    void setCropType(String cropType) { this.cropType = cropType; }
+    void setGrowthStage(String growthStage) { this.growthStage = growthStage; }
+    void setSoilType(String soilType) { this.soilType = soilType; }
+    void setFieldCapacityM3M3(BigDecimal fieldCapacityM3M3) { this.fieldCapacityM3M3 = fieldCapacityM3M3; }
+    void setPermanentWiltingPointM3M3(BigDecimal permanentWiltingPointM3M3) { this.permanentWiltingPointM3M3 = permanentWiltingPointM3M3; }
+    void setRootDepthM(BigDecimal rootDepthM) { this.rootDepthM = rootDepthM; }
+    void setDepletionFraction(BigDecimal depletionFraction) { this.depletionFraction = depletionFraction; }
+    void setCropCoefficient(BigDecimal cropCoefficient) { this.cropCoefficient = cropCoefficient; }
+    void setIrrigationMethod(String irrigationMethod) { this.irrigationMethod = irrigationMethod; }
+    void setIrrigationEfficiency(BigDecimal irrigationEfficiency) { this.irrigationEfficiency = irrigationEfficiency; }
+    void setFlowRateM3H(BigDecimal flowRateM3H) { this.flowRateM3H = flowRateM3H; }
+    void setIrrigationConstraintsJson(String irrigationConstraintsJson) { this.irrigationConstraintsJson = irrigationConstraintsJson; }
+    void setAgronomicDataComplete(boolean agronomicDataComplete) { this.agronomicDataComplete = agronomicDataComplete; }
+    void setAgronomicDataUpdatedAt(Instant agronomicDataUpdatedAt) { this.agronomicDataUpdatedAt = agronomicDataUpdatedAt; }
 
     // --- Factory method (avec validation des invariants) ---
     public static ParcelleEntity creer(UUID id, String proprietaire, String nom, BigDecimal superficie,
@@ -95,6 +173,68 @@ public class ParcelleEntity {
         this.latitude = latitude;
         this.longitude = longitude;
         this.modifieLe = maintenant;
+    }
+
+    /**
+     * Met à jour les caractéristiques agronomiques de la parcelle.
+     * Valide que toutes les données critiques sont renseignées avant de marquer comme complete.
+     */
+    public void modifierCaracteristiquesAgronomiques(
+        String cropType,
+        String growthStage,
+        String soilType,
+        BigDecimal fieldCapacityM3M3,
+        BigDecimal permanentWiltingPointM3M3,
+        BigDecimal rootDepthM,
+        BigDecimal depletionFraction,
+        BigDecimal cropCoefficient,
+        String irrigationMethod,
+        BigDecimal irrigationEfficiency,
+        BigDecimal flowRateM3H,
+        String irrigationConstraintsJson,
+        Instant maintenant
+    ) {
+        // Validation: point de flétrissement < capacité au champ
+        if (permanentWiltingPointM3M3 != null && fieldCapacityM3M3 != null) {
+            if (permanentWiltingPointM3M3.compareTo(fieldCapacityM3M3) >= 0) {
+                throw new IllegalArgumentException(
+                    "Le point de flétrissement permanent doit être inférieur à la capacité au champ"
+                );
+            }
+        }
+
+        this.cropType = cropType;
+        this.growthStage = growthStage;
+        this.soilType = soilType;
+        this.fieldCapacityM3M3 = fieldCapacityM3M3;
+        this.permanentWiltingPointM3M3 = permanentWiltingPointM3M3;
+        this.rootDepthM = rootDepthM;
+        this.depletionFraction = depletionFraction;
+        this.cropCoefficient = cropCoefficient;
+        this.irrigationMethod = irrigationMethod;
+        this.irrigationEfficiency = irrigationEfficiency;
+        this.flowRateM3H = flowRateM3H;
+        this.irrigationConstraintsJson = irrigationConstraintsJson;
+        this.agronomicDataUpdatedAt = maintenant;
+        this.modifieLe = maintenant;
+
+        // Vérifier si toutes les données critiques sont renseignées
+        this.agronomicDataComplete = estComplet();
+    }
+
+    /**
+     * Vérifie si toutes les données agronomiques critiques sont renseignées.
+     */
+    private boolean estComplet() {
+        return cropType != null
+            && soilType != null
+            && fieldCapacityM3M3 != null
+            && permanentWiltingPointM3M3 != null
+            && rootDepthM != null
+            && depletionFraction != null
+            && cropCoefficient != null
+            && irrigationMethod != null
+            && irrigationEfficiency != null;
     }
 
     // --- Validation des invariants ---

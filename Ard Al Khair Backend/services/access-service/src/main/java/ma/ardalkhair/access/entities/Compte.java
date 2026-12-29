@@ -27,7 +27,11 @@ public record Compte(UUID id, IdentiteKeycloak identite, Role role, StatutCompte
     }
 
     public static Compte inscriptionAgriculteur(UUID id, IdentiteKeycloak identite, Instant maintenant) {
-        return new Compte(id, identite, Role.AGRICULTEUR, StatutCompte.EN_ATTENTE, maintenant, maintenant);
+        return inscriptionAgriculteur(id, identite, maintenant, ProfilPersonnel.VIDE);
+    }
+
+    public static Compte inscriptionAgriculteur(UUID id, IdentiteKeycloak identite, Instant maintenant, ProfilPersonnel profil) {
+        return new Compte(id, identite, Role.AGRICULTEUR, StatutCompte.EN_ATTENTE, maintenant, maintenant, profil, 0);
     }
 
     public boolean estActif() {

@@ -1,4 +1,4 @@
-<app-screen interventionFilters #ui columnsLayout="2.4fr 1fr" areasLayout="'list detail' 'timeline detail'">
+<app-screen interventionFilters #ui columnsLayout="2.4fr 1fr" areasLayout="'list detail' 'timeline detail'" (interventionSelected)="open($event)">
   @if (ui.panels.includes(ui.screen.panels[0])) {
     <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[0], area: 'list' }"/>
   }
@@ -9,3 +9,26 @@
     <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.timelinePanel, area: 'timeline' }"/>
   }
 </app-screen>
+@if(ui.activeRow(); as row){
+  <section class="intervention-selection" aria-label="Intervention sélectionnée">
+    <div><small>Intervention sélectionnée</small><strong>{{row[1]}} · {{row[2]}}</strong><span>{{row[0]}} · {{row[5]}}</span></div>
+    <button type="button" (click)="open(row)">Voir les détails et les actions</button>
+  </section>
+}
+<dialog #detailDialog class="intervention-detail" (close)="editing=false">
+  @if(selected; as row){
+    <header><div><small>Suivi des interventions</small><h2>{{editing?'Modifier l’intervention':'Détail de l’intervention'}}</h2><p>{{row[1]}} · Parcelle {{row[2]}}</p></div><button type="button" class="close" (click)="close()" aria-label="Fermer">×</button></header>
+    @if(editing){
+      <form (ngSubmit)="save()" class="intervention-form">
+        <label>Date<input type="date" name="date" [(ngModel)]="draft.date" required></label>
+        <label>Type<select name="type" [(ngModel)]="draft.type">@for(type of types;track type){<option [value]="type">{{type}}</option>}</select></label>
+        <label>Description<textarea name="description" [(ngModel)]="draft.description" required rows="3"></textarea></label>
+        <label>Statut<select name="status" [(ngModel)]="draft.status">@for(status of statuses;track status){<option [value]="status">{{status}}</option>}</select></label>
+        <footer><button type="button" (click)="editing=false">Annuler</button><button class="primary" type="submit">Enregistrer</button></footer>
+      </form>
+    } @else {
+      <dl><div><dt>Date</dt><dd>{{row[0]}}</dd></div><div><dt>Type</dt><dd>{{row[1]}}</dd></div><div><dt>Parcelle</dt><dd>{{row[2]}}</dd></div><div><dt>Culture</dt><dd>{{row[3]}}</dd></div><div><dt>Description</dt><dd>{{row[4]}}</dd></div><div><dt>Statut</dt><dd>{{row[5]}}</dd></div></dl>
+      <footer><button type="button" class="danger" (click)="remove()">Supprimer</button><button type="button" class="primary" (click)="editing=true">Modifier</button></footer>
+    }
+  }
+</dialog>

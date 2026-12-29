@@ -8,6 +8,8 @@ import ma.ardalkhair.notification.enums.Priorite;
 import ma.ardalkhair.notification.enums.StatutNotification;
 import ma.ardalkhair.notification.enums.TypeNotification;
 import ma.ardalkhair.notification.services.NotificationService;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -67,6 +69,11 @@ public class NotificationController {
 
     /** Extrait le subject Keycloak (UUID) du JWT. Jamais fourni par le frontend. */
     private UUID sujet(Jwt jwt) {
-        return UUID.fromString(jwt.getSubject());
+        if (jwt == null || jwt.getSubject() == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        try {
+            return UUID.fromString(jwt.getSubject());
+        } catch (IllegalArgumentException invalidSubject) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
     }
 }

@@ -71,7 +71,6 @@ export class LayoutState {
     const role = this.session.activeRole();
     return role ? navigationByRole[role] : [];
   });
-  readonly noticeCount = 3;
   readonly dashboardGroup = signal('');
   readonly collapsed = signal(matchMedia('(min-width:768px) and (max-width:1023px)').matches);
   readonly drawerOpen = signal(false);

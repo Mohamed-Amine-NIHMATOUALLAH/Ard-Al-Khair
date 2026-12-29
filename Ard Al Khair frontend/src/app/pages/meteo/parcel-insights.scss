@@ -1,0 +1,19 @@
+.insights { display: grid; gap: 1rem; }
+h1, h2 { margin: 0 0 .65rem; }
+.card { background: var(--surface, #fff); border: 1px solid #dae4dc; border-radius: .85rem; padding: 1.25rem; }
+.controls > select, .controls > button { margin-inline-start: .5rem; }
+input, select, button { font: inherit; padding: .5rem .65rem; border: 1px solid #a2b9a7; border-radius: .45rem; max-width: 100%; }
+button { background: var(--surface, white); color: inherit; cursor: pointer; }
+button.primary { background: #075b22; border-color: #075b22; color: white; }
+button:disabled { opacity: .55; cursor: default; }
+[role='alert'] { color: #a22828; }
+.source { margin: 0; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .65rem; margin-block-end: 0; }
+.metrics > div { padding: .65rem; background: #edf5ef; color: #173824; border-radius: .45rem; }
+dd { margin: .25rem 0 0; font-weight: 650; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: start; padding: .65rem; border-bottom: 1px solid #dae4dc; }
+fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: .65rem 1rem; border: 1px solid #dae4dc; border-radius: .55rem; margin: 0 0 .8rem; }
+fieldset label { display: grid; gap: .3rem; }
+fieldset .full { grid-column: 1 / -1; }

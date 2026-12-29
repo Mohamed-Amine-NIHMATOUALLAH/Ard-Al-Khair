@@ -123,7 +123,7 @@ $green:#005d12;
 .automatic label{display:flex;align-items:center;gap:8px;padding:6px 0}.automatic>label{justify-content:space-between;font-weight:650}.automatic input{accent-color:#137525}.automatic fieldset{border:1px solid #e3eae2;margin:10px 0;padding:8px 12px}.automatic legend{font-size:14px}
 .weather-now{display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,#e9f7ff,#f6fbff);border-radius:8px;padding:10px}.temperature{display:grid;justify-items:center;flex:1;text-align:center}.temperature app-icon,.short-forecast app-icon{color:#e9a521;font-size:37px}.temperature strong{font-size:34px}.weather-now dl{margin:0;flex:1}.weather-now dl>div,.diagnosis dl>div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:13px}.weather-now dd,.diagnosis dd{margin:0;font-weight:650}
 .short-forecast{display:flex;margin-top:8px}.short-forecast>div{flex:1;display:grid;justify-items:center;padding:7px 2px;gap:3px;border:1px solid #e6e9e6;font-size:13px}.short-forecast app-icon{font-size:24px}
-.diagnosis{display:grid;grid-template-columns:32% 1fr;gap:15px}.diagnosis img{width:100%;max-height:240px;object-fit:cover;border-radius:10px}.diagnosis-result{display:flex;gap:10px;align-items:center;border-radius:8px;background:#ffeaea;color:#812623;padding:15px}.diagnosis-result app-icon{font-size:26px}.diagnosis-result small{display:block;margin-top:4px}.recommendations{padding:15px;margin-top:14px}.recommendations p{font-size:14px;margin:8px 0}.live-badge{display:inline-block;font-size:12px;padding:2px 8px;margin-top:3px}
+.diagnosis{display:grid;grid-template-columns:32% 1fr;gap:15px}.diagnosis img{width:100%;max-height:240px;object-fit:cover;border-radius:10px}.diagnosis-result{display:flex;gap:10px;align-items:center;border-radius:8px;background:#ffeaea;color:#812623;padding:15px}.diagnosis-result app-icon{font-size:26px}.diagnosis-result small{display:block;margin-top:4px}.top-hypotheses{margin-top:14px;padding:14px;border:1px solid #d7e6d9;border-radius:8px;background:#f8fcf8}.top-hypotheses h3{margin:0 0 8px;font-size:16px}.top-hypotheses ol{margin:0;padding-left:24px}.top-hypotheses li{display:flex;justify-content:space-between;gap:12px;padding:6px 0}.top-hypotheses li.primary{font-weight:700;color:#176b2c}.human-confirmation{margin:10px 0 0;padding:10px;border-left:3px solid #d08a22;background:#fff8e8;color:#6e4a16;font-size:13px}.recommendations{padding:15px;margin-top:14px}.recommendations p{font-size:14px;margin:8px 0}.live-badge{display:inline-block;font-size:12px;padding:2px 8px;margin-top:3px}
 .page[data-page=tableau-de-bord] .panel[data-kind=chart] .chart{min-height:0}
 @media(min-width:1150px){
  .page[data-page=exploitations]{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 36px;padding:18px 18px 24px 25px}
@@ -277,3 +277,17 @@ $green:#005d12;
     text-overflow:ellipsis;
   }
 }
+.diagnostic-form {
+  label { display: grid; gap: 5px; min-width: min(150px, 100%); }
+  :is(input, select, textarea) {
+    width: 100%;
+    border: 1px solid #b9cfc0;
+    border-radius: 7px;
+    background: white;
+    color: #163b2b;
+    padding: 8px;
+    font: inherit;
+  }
+}
+img[ardDiseaseImage][hidden] { display: none; }
+.report-button{margin-top:16px}.human-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px;border:1px solid #d8e6d9;border-radius:8px;background:#f8fcf8}.human-actions span{flex:1 1 100%;font-size:13px;color:#405546}.error-message{margin:12px 0;padding:10px 12px;border-left:3px solid #b64838;background:#fff4f1;color:#7a2d21;border-radius:4px}

@@ -1,0 +1,14 @@
+.timeline { margin: 0 24px 24px; padding: 20px; border: 1px solid #dae5de; border-radius: 12px; background: white; color: #17352a; }
+h2 { margin: 0 0 18px; }
+.timeline-filters, nav { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+label { display: grid; gap: 5px; }
+:is(input, select, button) { padding: 7px 10px; border: 1px solid #afc6b6; border-radius: 6px; color: inherit; background: white; font: inherit; }
+button { color: #12502b; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+ol { list-style: none; padding: 0; margin-block: 18px; }
+li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-bottom: 1px solid #e2ede5; padding: 10px 0; }
+li span { flex: 1 1 160px; }
+small { display: block; color: #4d6458; }
+.timeline-detail { margin-block: 14px 0; padding: 12px; background: #f3f8f4; border-radius: 6px; }
+.timeline-detail h3 { margin: 0; }
+.error { color: #8b281b; }

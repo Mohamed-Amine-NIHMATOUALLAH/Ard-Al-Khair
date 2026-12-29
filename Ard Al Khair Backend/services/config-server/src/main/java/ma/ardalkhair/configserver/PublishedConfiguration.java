@@ -20,7 +20,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 class PublishedConfiguration {
 
-    private static final Set<String> APPLICATIONS = Set.of("application", "access-service", "discovery-server", "api-gateway");
+    private static final Set<String> APPLICATIONS = Set.of("application", "access-service", "discovery-server",
+            "api-gateway", "parcel-service", "sensor-service");
     private static final Set<String> PROFILES = Set.of("default", "local", "docker", "cloud", "dev", "test", "prod");
     private static final Map<String, Pattern> PUBLIC_PROPERTIES = Map.of(
             "server.shutdown", Pattern.compile("graceful|immediate"),

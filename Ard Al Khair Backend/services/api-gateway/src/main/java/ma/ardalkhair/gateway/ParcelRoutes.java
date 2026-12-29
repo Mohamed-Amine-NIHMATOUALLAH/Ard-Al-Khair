@@ -2,6 +2,7 @@ package ma.ardalkhair.gateway;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
@@ -10,7 +11,6 @@ import org.springframework.http.HttpMethod;
 
 @Configuration(proxyBeanMethods = false)
 class ParcelRoutes {
-    private static final String PARCEL_SERVICE = "lb://parcel-service";
     private static final String PARCELS = "/api/v1/parcels";
 
     static final List<Route> ROUTES = List.of(
@@ -29,10 +29,11 @@ class ParcelRoutes {
     );
 
     @Bean
-    RouteLocator parcelRouteLocator(RouteLocatorBuilder builder) {
+    RouteLocator parcelRouteLocator(RouteLocatorBuilder builder,
+            @Value("${GATEWAY_PARCEL_URI:lb://parcel-service}") String parcelUri) {
         var routes = builder.routes();
         ROUTES.forEach(route -> routes.route(route.id(),
-                predicate -> predicate.path(false, route.paths()).and().method(route.method()).uri(PARCEL_SERVICE)));
+                predicate -> predicate.path(false, route.paths()).and().method(route.method()).uri(parcelUri)));
         return routes.build();
     }
 

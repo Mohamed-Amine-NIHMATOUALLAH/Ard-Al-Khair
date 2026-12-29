@@ -32,7 +32,8 @@ public class StockageComptesJpa implements StockageComptes {
     public Compte insererSiAbsent(Compte compte) {
         var identite = compte.identite();
         repository.insertIfAbsent(compte.id(), identite.issuer(), identite.subject(), compte.role().name(),
-                compte.statut().name(), compte.creeLe(), compte.modifieLe());
+                compte.statut().name(), compte.creeLe(), compte.modifieLe(), compte.profil().nom(),
+                compte.profil().prenom(), compte.profil().telephone());
         return rechercher(identite).orElseThrow();
     }
 

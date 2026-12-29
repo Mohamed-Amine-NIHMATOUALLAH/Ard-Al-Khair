@@ -13,10 +13,10 @@ import jakarta.persistence.Version;
 public class CapteurEntity {
     @Id UUID id;
     @Column(name = "owner_subject", nullable = false) String proprietaire;
-    @Column(name = "parcel_id", nullable = false) UUID parcelleId;
+    @Column(name = "parcel_id") UUID parcelleId;
     @Column(nullable = false, length = 120) String name;
     @Column(name = "sensor_type", nullable = false, length = 40) String type;
-    @Column(nullable = false, length = 20) String unite;
+    @Column(name = "unit", nullable = false, length = 20) String unite;
     @Column(nullable = false) boolean active;
     @Column(name = "created_at", nullable = false) Instant creeLe;
     @Column(name = "updated_at", nullable = false) Instant modifieLe;
@@ -35,7 +35,7 @@ public class CapteurEntity {
     /** Factory métier : crée un capteur actif, horodaté à l'instant donné. */
     public static CapteurEntity creer(UUID id, String proprietaire, UUID parcelleId, String nom, String type,
                                        String unite, Instant maintenant) {
-        if (id == null || maintenant == null) throw new IllegalArgumentException("Données de capteur invalides.");
+        if (id == null || parcelleId == null || maintenant == null) throw new IllegalArgumentException("Données de capteur invalides.");
         return new CapteurEntity(id, proprietaire, parcelleId, nom, type, unite, true, maintenant, maintenant);
     }
 
@@ -47,9 +47,16 @@ public class CapteurEntity {
         return this;
     }
 
+    public CapteurEntity associer(UUID nouvelleParcelle, Instant maintenant) {
+        if (maintenant == null) throw new IllegalArgumentException("Horodatage manquant.");
+        this.parcelleId = nouvelleParcelle;
+        this.modifieLe = maintenant;
+        return this;
+    }
+
     private static void valider(String proprietaire, UUID parcelleId, String nom, String type, String unite,
                                 Instant creeLe, Instant modifieLe) {
-        if (proprietaire == null || proprietaire.isBlank() || parcelleId == null
+        if (proprietaire == null || proprietaire.isBlank()
                 || nom == null || nom.isBlank() || type == null || type.isBlank()
                 || unite == null || unite.isBlank() || creeLe == null || modifieLe == null) {
             throw new IllegalArgumentException("Données de capteur invalides.");

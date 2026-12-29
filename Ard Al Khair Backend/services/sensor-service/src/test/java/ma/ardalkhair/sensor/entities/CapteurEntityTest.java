@@ -47,4 +47,18 @@ class CapteurEntityTest {
         assertThat(c.getNom()).isEqualTo("Nouveau");
         assertThat(c.isActif()).isFalse();
     }
+
+    @Test
+    void peutChangerPuisSupprimerAssociationSansPerdreIdentite() {
+        var initialParcel = UUID.randomUUID();
+        var newParcel = UUID.randomUUID();
+        var c = CapteurEntity.creer(UUID.randomUUID(), "user", initialParcel,
+                "Sol", "SOIL_MOISTURE", "%", T0);
+        var id = c.getId();
+        c.associer(newParcel, T0.plusSeconds(60));
+        assertThat(c.getParcelleId()).isEqualTo(newParcel);
+        c.associer(null, T0.plusSeconds(120));
+        assertThat(c.getParcelleId()).isNull();
+        assertThat(c.getId()).isEqualTo(id);
+    }
 }

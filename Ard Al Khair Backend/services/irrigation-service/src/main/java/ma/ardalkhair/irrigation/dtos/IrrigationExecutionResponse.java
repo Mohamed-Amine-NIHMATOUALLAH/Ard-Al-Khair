@@ -3,6 +3,7 @@ package ma.ardalkhair.irrigation.dtos;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
+import ma.ardalkhair.irrigation.enums.PlanStatus;
 
 public record IrrigationExecutionResponse(
         UUID id,
@@ -16,4 +17,7 @@ public record IrrigationExecutionResponse(
         String method,
         String notes,
         String recordedBy,
-        Instant createdAt) { }
+        Instant createdAt,
+        PlanStatus planStatus,
+        Instant scheduledStart,
+        BigDecimal plannedVolumeM3) { }

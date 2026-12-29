@@ -17,20 +17,20 @@ public class IrrigationResultListener {
     private final String deadLetterQueue;
 
     public IrrigationResultListener(IrrigationMessageProcessor processor,
-            @Value("${ard.irrigation.results-queue:irrigation.engine.results}") String resultQueue,
-            @Value("${ard.irrigation.dead-letter-queue:irrigation.engine.dlq}") String deadLetterQueue) {
+            @Value("${ard.irrigation.results-queue:irrigation.service.results}") String resultQueue,
+            @Value("${ard.irrigation.dead-letter-queue:irrigation.service.engine.dlq}") String deadLetterQueue) {
         this.processor = processor;
         this.resultQueue = resultQueue;
         this.deadLetterQueue = deadLetterQueue;
     }
 
-    @RabbitListener(queues = "${ard.irrigation.results-queue:irrigation.engine.results}",
+    @RabbitListener(queues = "${ard.irrigation.results-queue:irrigation.service.results}",
             containerFactory = "irrigationListenerFactory")
     public void result(Message message, Channel channel) throws IOException {
         process(message, channel, resultQueue, true);
     }
 
-    @RabbitListener(queues = "${ard.irrigation.dead-letter-queue:irrigation.engine.dlq}",
+    @RabbitListener(queues = "${ard.irrigation.dead-letter-queue:irrigation.service.engine.dlq}",
             containerFactory = "irrigationListenerFactory")
     public void deadLetter(Message message, Channel channel) throws IOException {
         process(message, channel, deadLetterQueue, false);

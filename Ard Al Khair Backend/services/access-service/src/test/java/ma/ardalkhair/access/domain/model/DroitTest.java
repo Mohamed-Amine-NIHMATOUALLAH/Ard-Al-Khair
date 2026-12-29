@@ -2,6 +2,11 @@ package ma.ardalkhair.access.domain.model;
 
 import java.time.Instant;
 import java.util.UUID;
+import ma.ardalkhair.access.entities.Compte;
+import ma.ardalkhair.access.entities.Droit;
+import ma.ardalkhair.access.entities.IdentiteKeycloak;
+import ma.ardalkhair.access.entities.Role;
+import ma.ardalkhair.access.entities.StatutCompte;
 
 import org.junit.jupiter.api.Test;
 

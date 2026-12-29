@@ -1,0 +1,54 @@
+@if(auth.authenticated){
+  <section class="timeline" aria-labelledby="timeline-title">
+    <h2 id="timeline-title"><app-icon name="Clock"/> Chronologie des activités</h2>
+    <form class="timeline-filters" (ngSubmit)="applyFilters()">
+      <label>Rechercher
+        <input name="search" type="search" maxlength="150" [(ngModel)]="filters.search" placeholder="Activité, parcelle ou maladie">
+      </label>
+      <label>Type d’activité
+        <select name="eventType" [(ngModel)]="filters.eventType">
+          <option value="">Tous les types</option>
+          @for(entry of eventTypes; track entry[0]){<option [value]="entry[0]">{{ entry[1] }}</option>}
+        </select>
+      </label>
+      <label>Parcelle
+        <select name="parcelId" [(ngModel)]="filters.parcelId">
+          <option value="">Toutes les parcelles</option>
+          @for(parcel of parcels(); track parcel.id){<option [value]="parcel.id">{{ parcel.nom }}</option>}
+        </select>
+      </label>
+      <label>Du <input name="from" type="date" [(ngModel)]="filters.from" [max]="filters.to"></label>
+      <label>Au <input name="to" type="date" [(ngModel)]="filters.to" [min]="filters.from"></label>
+      <button type="submit" class="action-primary">Appliquer</button>
+    </form>
+    @if(error()){<p role="alert" class="error">{{ error() }}</p>}
+    @if(loading()){<p role="status">Chargement de la chronologie…</p>}
+    @else if(page(); as result){
+      <ol>
+        @for(event of result.content; track event.id){
+          <li>
+            <span><strong>{{ label(event) }}</strong><small>{{ parcelName(event) }}</small></span>
+            <time [attr.datetime]="event.occurredAt">{{ event.occurredAt | date:'dd/MM/yyyy HH:mm' }}</time>
+            <button type="button" class="action-secondary" (click)="open(event)" [attr.aria-label]="'Détails · ' + label(event)">Détails</button>
+          </li>
+        } @empty {<li>Aucune activité ne correspond à ces filtres.</li>}
+      </ol>
+      @if(result.totalPages > 1){
+        <nav aria-label="Pages de la chronologie">
+          <button type="button" class="action-secondary" [disabled]="result.number === 0" (click)="load(result.number - 1)">Précédente</button>
+          <span>{{ result.number + 1 }} / {{ result.totalPages }}</span>
+          <button type="button" class="action-secondary" [disabled]="result.number + 1 >= result.totalPages" (click)="load(result.number + 1)">Suivante</button>
+        </nav>
+      }
+    }
+    @if(selected(); as item){
+      <section class="timeline-detail" aria-live="polite">
+        <h3>{{ label(item) }}</h3>
+        <p>{{ parcelName(item) }} · {{ item.occurredAt | date:'dd/MM/yyyy HH:mm' }}</p>
+        @if(data(item).disease; as diseaseName){<p>Maladie observée · {{ diseaseName }}</p>}
+        @if(diagnosticId(item); as id){<a routerLink="/diagnostics" [queryParams]="{diagnostic:id}" fragment="diagnostic-detail">Consulter le diagnostic</a>}
+        @if(reportId(item); as id){<button type="button" class="action-primary" [disabled]="downloading()" (click)="download(id)">Télécharger le PDF</button>}
+      </section>
+    }
+  </section>
+}

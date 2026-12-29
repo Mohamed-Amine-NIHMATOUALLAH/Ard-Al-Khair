@@ -1,0 +1,62 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Capture d'écran de l'interface « Tableau Kanban Trello -- Ard Al Khair »}}{8}{figure.caption.11}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Capture d'écran de l'espace documentaire « Confluence -- Ard Al Khair »}}{8}{figure.caption.12}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Architecture logique cible de la plateforme ARD AL KHAIR }}{16}{figure.2.3}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Architecture globale de la plateforme ARD AL KHAIR}}{18}{figure.caption.16}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces Pipeline global de fonctionnement d'ARD AL KHAIR}}{19}{figure.2.5}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces Maquette : Tableau de bord}}{20}{figure.caption.17}%
+\contentsline {figure}{\numberline {2.7}{\ignorespaces Maquette : Sources de données}}{21}{figure.caption.18}%
+\contentsline {figure}{\numberline {2.8}{\ignorespaces Maquette : Météo et prévisions}}{22}{figure.caption.19}%
+\contentsline {figure}{\numberline {2.9}{\ignorespaces Maquette : Recommandation d’irrigation}}{23}{figure.caption.20}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Diagramme global des cas d'utilisation d'ARD AL KHAIR}}{28}{figure.caption.22}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Diagramme de composants UML de la plateforme ARD AL KHAIR}}{29}{figure.3.2}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Séquence système : authentification}}{30}{figure.caption.23}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Configuration du realm \texttt {ard-al-khair} dans la console d'administration Keycloak}}{31}{figure.caption.24}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Séquence système : gestion des parcelles}}{31}{figure.caption.25}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Séquence système : analyse et validation sanitaire}}{31}{figure.caption.26}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces DSS -- Prédire l'humidité du sol}}{32}{figure.caption.27}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces DSS -- Planifier l'irrigation}}{33}{figure.caption.28}%
+\contentsline {figure}{\numberline {3.9}{\ignorespaces DSS -- Confirmer un plan d'irrigation}}{34}{figure.caption.29}%
+\contentsline {figure}{\numberline {3.10}{\ignorespaces DSS -- Recalculer l'irrigation}}{35}{figure.caption.30}%
+\contentsline {figure}{\numberline {3.11}{\ignorespaces Séquence système : consultation du suivi}}{36}{figure.caption.31}%
+\contentsline {figure}{\numberline {3.12}{\ignorespaces Séquence de conception : prévision d’humidité}}{37}{figure.caption.32}%
+\contentsline {figure}{\numberline {3.13}{\ignorespaces Diagramme d'activité du moteur intelligent d'irrigation}}{38}{figure.caption.33}%
+\contentsline {figure}{\numberline {3.14}{\ignorespaces Diagramme global de classes d'ARD AL KHAIR}}{41}{figure.caption.34}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Pipeline d'inférence et de décision supervisée du modèle de maladies (\texttt {EfficientNetB0 V6})}}{44}{figure.caption.35}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Évolution de l'accuracy pendant les deux phases d'entraînement}}{45}{figure.caption.37}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Évolution de la fonction de perte pendant les deux phases d’entraînement d’EfficientNetB0 V6}}{45}{figure.caption.38}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Comparaison des baselines et du modèle V6}}{46}{figure.caption.40}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Matrice de confusion normalisée du test V6}}{47}{figure.caption.41}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces F1-score par classe sur le test V6}}{48}{figure.caption.42}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Architecture scientifique générale du moteur intelligent d'irrigation}}{50}{figure.caption.44}%
+\contentsline {figure}{\numberline {4.8}{\ignorespaces Principe de prévision probabiliste de TimesFM 2.5, adapté au contexte d'ARD AL KHAIR}}{52}{figure.caption.46}%
+\contentsline {figure}{\numberline {4.9}{\ignorespaces Comparaison des configurations selon la MAE et la RMSE sur le benchmark temporel 2024}}{53}{figure.caption.49}%
+\contentsline {figure}{\numberline {4.10}{\ignorespaces Validation mensuelle 2025 : comparaison à la persistance sur les cohortes temporelle et spatio-temporelle}}{54}{figure.caption.51}%
+\contentsline {figure}{\numberline {4.11}{\ignorespaces Exemple de prévision probabiliste calculée par TimesFM sur un historique synthétique (A07)}}{55}{figure.caption.53}%
+\contentsline {figure}{\numberline {4.12}{\ignorespaces Couverture probabiliste et performance pendant les épisodes d'humidification rapide, évaluation mensuelle 2025}}{56}{figure.caption.55}%
+\contentsline {figure}{\numberline {4.13}{\ignorespaces Vérification numérique du bilan hydrique et de la dose d'irrigation sur le cas synthétique A07}}{58}{figure.caption.60}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Page d’accueil de la plateforme ARD AL KHAIR.}}{61}{figure.caption.62}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Interface Keycloak de connexion personnalisée à la plateforme Ard Al Khair.}}{62}{figure.caption.63}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Interface Keycloak d’inscription et de création de compte.}}{63}{figure.caption.64}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Tableau de bord de l’espace Agriculteur sur données de démonstration.}}{64}{figure.caption.65}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Gestion des exploitations agricoles et cartes illustratives.}}{65}{figure.caption.66}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Cartographie illustrative des parcelles et de leur état sanitaire.}}{66}{figure.caption.67}%
+\contentsline {figure}{\numberline {5.7}{\ignorespaces Interface de sélection du contexte et de chargement d’une photographie de plante.}}{67}{figure.caption.68}%
+\contentsline {figure}{\numberline {5.8}{\ignorespaces Exemple de résultat sanitaire affiché après chargement d’une image, sans exécution de modèle.}}{68}{figure.caption.69}%
+\contentsline {figure}{\numberline {5.9}{\ignorespaces Courbe d’humidité du sol affichée dans la vue de prévision d’irrigation.}}{69}{figure.caption.70}%
+\contentsline {figure}{\numberline {5.10}{\ignorespaces Interface d’irrigation intelligente et analyse des besoins en eau d’une parcelle.}}{70}{figure.caption.71}%
+\contentsline {figure}{\numberline {5.11}{\ignorespaces Calendrier mensuel des irrigations et suivi des programmes planifiés.}}{71}{figure.caption.72}%
+\contentsline {figure}{\numberline {5.12}{\ignorespaces Tableau de bord du Conseiller agricole et suivi des validations et avis.}}{72}{figure.caption.73}%
+\contentsline {figure}{\numberline {5.13}{\ignorespaces Fiche d’examen sanitaire permettant au Conseiller de valider ou rejeter la prédiction IA avec explication obligatoire.}}{73}{figure.caption.74}%
+\contentsline {figure}{\numberline {5.14}{\ignorespaces Interface flottante de l’Assistant IA RAG local (Ollama \texttt {llama3.2}) interrogeant un rapport PDF.}}{74}{figure.caption.75}%
+\contentsline {figure}{\numberline {5.15}{\ignorespaces Onglet Messages permettant le transfert de conversations du chatbot et les échanges directs avec le Conseiller.}}{75}{figure.caption.76}%
+\contentsline {figure}{\numberline {5.16}{\ignorespaces Tableau de bord de l’Administrateur et synthèse des comptes et rôles.}}{76}{figure.caption.77}%
+\contentsline {figure}{\numberline {5.17}{\ignorespaces Écran de saisie du code à usage unique (TOTP / Google Authenticator) pour l’accès Administrateur.}}{77}{figure.caption.78}%
+\contentsline {figure}{\numberline {5.18}{\ignorespaces Liste des comptes utilisateurs de démonstration et accès à leur gestion.}}{78}{figure.caption.79}%
+\contentsline {figure}{\numberline {5.19}{\ignorespaces Catalogue illustratif des rôles et permissions dans l’espace Administrateur.}}{79}{figure.caption.80}%
+\contentsline {figure}{\numberline {5.20}{\ignorespaces Centre de notifications et suivi des événements avec des données fictives.}}{80}{figure.caption.81}%

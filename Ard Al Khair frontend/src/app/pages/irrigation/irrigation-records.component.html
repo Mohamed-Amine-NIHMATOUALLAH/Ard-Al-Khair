@@ -1,0 +1,207 @@
+<section class="card records-card" aria-labelledby="records-title">
+  <div class="section-heading">
+    <span class="section-icon">{{ mode() === 'planning' ? '◷' : mode() === 'recalculation' ? '↻' : '▤' }}</span>
+    <div><span class="section-kicker">SUIVI CONNECTÉ</span>
+      <h2 id="records-title">{{ mode() === 'planning' ? 'Programmes d’irrigation' : mode() === 'recalculation' ? 'Suivi des recalculs' : 'Registre des irrigations' }}</h2>
+    </div>
+    @if (mode() === 'history') {
+      <div class="records-tabs" role="tablist" aria-label="Type d’historique">
+        <button type="button" role="tab" [attr.aria-selected]="section() === 'plans'" (click)="choose('plans')">Programmes</button>
+        <button type="button" role="tab" [attr.aria-selected]="section() === 'executions'" (click)="choose('executions')">Exécutions</button>
+      </div>
+    }
+  </div>
+
+  @if (mode() === 'recalculation') {
+    <section class="records-settings">
+      <div><span class="section-kicker">AUTOMATISATION</span><h3>Recalcul des recommandations</h3>
+        <p>Le système effectue les calculs automatiquement à la fréquence sélectionnée.</p></div>
+      @if (settingsError()) { <p class="inline-error" role="alert">{{ settingsError() }}</p> }
+      @if (settings(); as current) {
+        <form class="settings-form" (submit)="$event.preventDefault(); saveSettings(enabled.checked, interval.value)">
+          <label class="settings-toggle"><input #enabled type="checkbox" [checked]="current.enabled"><span>Recalcul automatique activé</span></label>
+          <label class="settings-frequency"><span>Fréquence</span><select #interval [value]="current.intervalHours">
+            <option value="6">Toutes les 6 heures</option><option value="12">Toutes les 12 heures</option><option value="24">Toutes les 24 heures</option>
+          </select></label>
+          <button class="primary" type="submit" [disabled]="saving()">Enregistrer</button>
+        </form>
+        <div class="automation-status">
+          <div class="status-pill-group"><span class="status-label">État</span><span class="status-badge" [class.active]="current.enabled">{{ current.enabled ? automationStatusLabel(current.automationStatus) : 'Désactivé' }}</span></div>
+          @if (current.nextDueAt && current.enabled) { <span class="next-due">Prochaine vérification · {{ current.nextDueAt | date:'dd MMM yyyy · HH:mm' }}</span> }
+        </div>
+      }
+    </section>
+  }
+
+  @if (mode() === 'planning' && calculation(); as row) {
+    @if (row.status === 'COMPLETED' && row.scientificOutcome !== 'ABSTAINED'
+        && row.result?.planning_proposal?.constraints_satisfied
+        && row.result?.planning_proposal?.possible_time_window; as window) {
+      <section class="proposal-panel">
+        <div><span class="section-kicker">PROPOSITION DU MOTEUR</span><h3>Créneau à examiner</h3>
+          <p>{{ window.start_at | date:'EEEE dd MMMM · HH:mm' }} – {{ window.end_at | date:'HH:mm' }}</p>
+          @if (row.result?.planning_proposal?.net_dose_mm != null) { <span>Dose nette proposée · {{ row.result?.planning_proposal?.net_dose_mm | number:'1.0-2' }} mm</span> }
+        </div>
+        <form class="proposal-actions" (submit)="$event.preventDefault(); createPlan(previous.value || undefined)">
+          <label>Programme à réviser<select #previous>
+            <option value="">Créer un nouveau programme</option>
+            @for (plan of plans(); track plan.id) {
+              @if (plan.status === 'CONFIRMED') { <option [value]="plan.id">{{ (plan.scheduledStart || plan.createdAt) | date:'dd MMM · HH:mm' }}</option> }
+            }
+          </select></label>
+          <button class="primary" type="submit" [disabled]="saving() || savedCalculation() === row.taskId">
+            {{ savedCalculation() === row.taskId ? 'Proposition enregistrée' : 'Enregistrer la proposition' }}
+          </button>
+        </form>
+      </section>
+    }
+    @if (row.status === 'COMPLETED' && !row.humanDecision && !row.reviewEmail) {
+      <div class="advisor-review">
+        <div><strong>Validation humaine requise</strong><p>Transmettez la proposition au conseiller avant toute décision opérationnelle.</p></div>
+        <button type="button" [disabled]="advisorSaving()" (click)="assignPlanningAdvisor()">
+          {{ advisorSaving() ? 'Transmission…' : 'Envoyer au conseiller' }}
+        </button>
+        @if (advisorMessage()) { <p role="status">{{ advisorMessage() }}</p> }
+      </div>
+    }
+  }
+
+  @if (mode() === 'planning') {
+    <section class="irrigation-calendar" aria-label="Calendrier mensuel des irrigations">
+      <div class="calendar-heading"><div><span class="section-kicker">VUE MENSUELLE</span><h3>Calendrier des irrigations</h3></div>
+        <div class="calendar-controls">
+          <button type="button" class="btn-create-plan" (click)="showManualPlanForm.set(!showManualPlanForm())">+ Créer un plan</button>
+          <button type="button" aria-label="Mois précédent" (click)="changeCalendarMonth(-1)">‹</button>
+          <strong>{{ calendarTitle() }}</strong><button type="button" aria-label="Mois suivant" (click)="changeCalendarMonth(1)">›</button></div>
+      </div>
+      @if (showManualPlanForm()) {
+        <form class="manual-plan-form" (submit)="$event.preventDefault(); createManualPlan(planDate.value, planTime.value, planDuration.value, planDose.value)">
+          <label>Date <input #planDate type="date" required></label>
+          <label>Heure <input #planTime type="time" value="06:00" required></label>
+          <label>Durée (h) <input #planDuration type="number" min="0.5" step="0.5" value="2" required></label>
+          <label>Dose (mm) <input #planDose type="number" min="1" step="0.5" value="12" required></label>
+          <button type="submit" class="primary">Ajouter au calendrier</button>
+        </form>
+      }
+      @if (calculation()?.scientificOutcome === 'COMPLETED' && (calculation()?.result?.planning_proposal?.possible_time_window || calculation()?.result?.recommendation?.recommended_date)) {
+        <button type="button" class="calendar-jump" (click)="showProposedMonth()">Afficher le mois suggéré par le modèle</button>
+      }
+      <div class="calendar-grid" role="grid" aria-label="Dates proposées et programmes enregistrés">
+        @for (dayName of ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']; track dayName) { <span class="calendar-weekday" role="columnheader">{{ dayName }}</span> }
+        @for (day of calendarDays(); track day.date.getTime()) {
+          <div class="calendar-day" role="gridcell" [class.outside]="!day.current" [class.has-plan]="day.plans.length > 0"
+            [class.has-proposal]="day.proposed"
+            [attr.aria-label]="(day.date | date:'dd/MM/yyyy') + (day.proposed ? ', créneau proposé' : '') + (day.plans.length ? ', programme enregistré' : '')">
+            <time>{{ day.date | date:'d' }}</time>
+            @for (prediction of day.modelResults; track prediction.taskId) { <small>Proposition · {{ prediction.dose == null ? '—' : (prediction.dose | number:'1.0-1') + ' mm' }}</small> }
+            @for (plan of day.plans; track plan.id) { <small>{{ planStatus(plan.status) }} · {{ plan.scheduledStart | date:'HH:mm' }}</small> }
+          </div>
+        }
+      </div>
+      <p class="muted-note">Une proposition du modèle reste indicative; les programmes enregistrés nécessitent une confirmation explicite.</p>
+    </section>
+  }
+
+  @if (mutationError()) { <p class="inline-error" role="alert">{{ mutationError() }}</p> }
+  @if (loading()) { <p class="loading-state" role="status">Chargement des données d’irrigation…</p> }
+  @else if (listError()) {
+    <div class="empty-state"><strong>Les données ne sont pas disponibles</strong><p>{{ listError() }}</p><button type="button" (click)="load()">Réessayer</button></div>
+  } @else {
+    @switch (section()) {
+      @case ('plans') {
+        <div class="records-section-title"><div><span class="section-kicker">{{ mode() === 'history' ? 'PROGRAMMES ET DÉCISIONS' : 'SUIVI DES PROPOSITIONS' }}</span><h3>{{ mode() === 'planning' ? 'Programmes de cette parcelle' : 'Programmes enregistrés' }}</h3></div>
+          <span class="record-count">{{ plans().length }} élément(s)</span></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Statut</th><th>Créneau</th><th>Dose nette</th><th>Volume estimé</th><th>Durée</th><th>Motif / décision</th>@if (mode() === 'planning') { <th>Actions</th> }</tr></thead>
+          <tbody>
+            @for (plan of plans(); track plan.id) {
+              <tr><td><span class="status-pill" [attr.data-status]="plan.status">{{ planStatus(plan.status) }}</span></td>
+                <td>{{ (plan.scheduledStart || plan.createdAt) | date:'dd MMM yyyy · HH:mm' }}</td>
+                <td>{{ plan.scientificProposal.net_dose_mm == null ? '—' : (plan.scientificProposal.net_dose_mm | number:'1.0-2') + ' mm' }}</td>
+                <td>{{ planVolume(plan) == null ? '—' : (planVolume(plan) | number:'1.0-2') + ' m³' }}</td>
+                <td>{{ plan.scientificProposal.duration_minutes == null ? '—' : (plan.scientificProposal.duration_minutes | number:'1.0-0') + ' min' }}</td>
+                <td>{{ plan.decisionReason || plan.scientificProposal.decision || '—' }}</td>
+                @if (mode() === 'planning') {
+                  <td class="record-actions">
+                    @if (plan.status === 'PROPOSED') { <button type="button" (click)="pendingDecision.set({plan, action:'confirm'})">Confirmer</button><button type="button" (click)="pendingDecision.set({plan, action:'reject'})">Refuser</button> }
+                    @if (plan.status === 'PROPOSED' || plan.status === 'CONFIRMED' || plan.status === 'POSTPONED') {
+                      <button type="button" (click)="scheduleEdit.set({plan, action:'edit'})">Modifier</button>
+                      <button type="button" (click)="scheduleEdit.set({plan, action:'postpone'})">Reporter</button>
+                      @if (plan.status === 'CONFIRMED' || plan.status === 'POSTPONED') {
+                        <button type="button" (click)="completionPlan.set(plan)">Terminer</button>
+                      }
+                      <button type="button" class="quiet-danger" (click)="pendingDecision.set({plan, action:'cancel'})">Annuler</button>
+                    }
+                  </td>
+                }
+              </tr>
+              @if (scheduleEdit()?.plan?.id === plan.id && scheduleEdit(); as schedule) {
+                <tr><td [attr.colspan]="mode() === 'planning' ? 7 : 6"><form class="decision-form" (submit)="$event.preventDefault(); saveSchedule(plan, schedule.action, start.value, end.value, reason.value)">
+                  <strong>{{ schedule.action === 'postpone' ? 'Reporter le programme' : 'Modifier le créneau du programme' }}</strong>
+                  <label>Début<input #start type="datetime-local" required [value]="planDateTimeLocal(plan.scheduledStart || plan.createdAt)"></label>
+                  <label>Fin<input #end type="datetime-local" required [value]="planEndDateTimeLocal(plan)"></label>
+                  <label>Motif<input #reason type="text" maxlength="500" [value]="plan.decisionReason || plan.creationReason || ''"></label>
+                  <button class="primary" type="submit" [disabled]="saving()">Enregistrer</button>
+                  <button type="button" (click)="scheduleEdit.set(null)">Retour</button>
+                </form></td></tr>
+              }
+              @if (completionPlan()?.id === plan.id) {
+                <tr><td [attr.colspan]="mode() === 'planning' ? 7 : 6"><form class="decision-form" (submit)="$event.preventDefault(); completePlan(plan, volume.value, method.value, notes.value)">
+                  <strong>Enregistrer l’exécution réelle</strong>
+                  <label>Volume réellement appliqué (m³)<input #volume type="number" min="0" step="0.1" required></label>
+                  <label>Méthode<input #method type="text" maxlength="80"></label>
+                  <label>Note<textarea #notes rows="2" maxlength="1000"></textarea></label>
+                  <button class="primary" type="submit" [disabled]="saving()">Terminer et enregistrer</button>
+                  <button type="button" (click)="completionPlan.set(null)">Retour</button>
+                </form></td></tr>
+              }
+              @if (pendingDecision()?.plan?.id === plan.id && pendingDecision(); as decision) {
+                <tr><td [attr.colspan]="mode() === 'planning' ? 7 : 6"><form class="decision-form" (submit)="$event.preventDefault(); finalizeDecision()">
+                  <strong>{{ decision.action === 'confirm' ? 'Confirmer ce programme ?' : decision.action === 'cancel' ? 'Annuler ce programme ?' : 'Refuser cette proposition ?' }}</strong>
+                  @if (decision.action !== 'confirm') { 
+                    <label>Motif<input type="text" required maxlength="500" placeholder="Indiquez le motif de décision" [value]="decisionReason()" (input)="decisionReason.set($any($event.target).value)"></label>
+                  }
+                  <button class="primary" type="submit" [disabled]="saving()">Valider</button>
+                  <button type="button" (click)="pendingDecision.set(null); decisionReason.set('')">Retour</button>
+                </form></td></tr>
+              }
+            } @empty { <tr><td colspan="7"><div class="empty-state compact-empty"><strong>Aucun programme enregistré</strong><p>Les propositions confirmées ou en attente apparaîtront ici.</p></div></td></tr> }
+          </tbody>
+        </table></div>
+      }
+      @case ('executions') {
+        <div class="records-section-title"><div><span class="section-kicker">OPÉRATIONS ENREGISTRÉES</span><h3>Historique des exécutions</h3></div><span class="record-count">{{ executions().length }} élément(s)</span></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Date d’exécution</th><th>Parcelle</th><th>Statut</th><th>Volume prévu</th><th>Volume réel</th><th>Dose nette réelle</th><th>Dose brute réelle</th><th>Durée réelle</th><th>Méthode</th></tr></thead>
+          <tbody>@for (execution of executions(); track execution.id) {
+            <tr><td>{{ execution.executedAt | date:'dd MMM yyyy · HH:mm' }}</td><td>{{ execution.parcelId }}</td>
+              <td>{{ execution.planStatus ? planStatus(execution.planStatus) : 'Exécution enregistrée' }}</td>
+              <td>{{ execution.plannedVolumeM3 == null ? '—' : (execution.plannedVolumeM3 | number:'1.0-2') + ' m³' }}</td>
+              <td><strong>{{ execution.volumeM3 | number:'1.0-2' }} m³</strong></td>
+              <td>{{ execution.netDoseMm == null ? '—' : (execution.netDoseMm | number:'1.0-2') + ' mm' }}</td>
+              <td>{{ execution.grossDoseMm == null ? '—' : (execution.grossDoseMm | number:'1.0-2') + ' mm' }}</td>
+              <td>{{ execution.durationMinutes == null ? '—' : (execution.durationMinutes | number:'1.0-0') + ' min' }}</td><td>{{ execution.method || '—' }}</td></tr>
+          } @empty { <tr><td colspan="9"><div class="empty-state compact-empty"><strong>Aucune exécution enregistrée</strong><p>Les opérations réalisées et persistées seront listées ici.</p></div></td></tr> }</tbody>
+        </table></div>
+      }
+      @case ('recalculation') {
+        <div class="records-section-title"><div><span class="section-kicker">TRAÇABILITÉ DE L’AUTOMATISATION</span><h3>Tentatives de recalcul</h3></div><span class="record-count">{{ attempts().length }} élément(s)</span></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>État</th><th>Motif / résultat</th></tr></thead>
+          <tbody>@for (attempt of attempts(); track attempt.id) {
+            <tr><td>{{ attempt.createdAt | date:'dd MMM yyyy · HH:mm' }}</td>
+              <td><span class="status-pill" [attr.data-status]="attempt.status === 'SKIPPED_NO_VERIFIED_INPUT' ? 'POSTPONED' : attempt.status">{{ attempt.status === 'SKIPPED_NO_VERIFIED_INPUT' ? 'Données en attente' : attempt.status }}</span></td>
+              <td>{{ attempt.status === 'SKIPPED_NO_VERIFIED_INPUT' ? 'Certaines données nécessaires ne sont pas encore disponibles.' : (attempt.reason || 'Aucun détail fourni.') }}</td></tr>
+          } @empty { <tr><td colspan="3"><div class="empty-state compact-empty"><strong>Aucune tentative enregistrée</strong><p>Le journal sera alimenté aux échéances du recalcul automatique.</p></div></td></tr> }</tbody>
+        </table></div>
+      }
+    }
+    @if (totalPages() > 1) {
+      <nav class="pagination" aria-label="Pagination">
+        <button type="button" [disabled]="page() === 0" (click)="load(page() - 1)">Précédent</button>
+        <span>Page {{ page() + 1 }} sur {{ totalPages() }}</span>
+        <button type="button" [disabled]="page() + 1 >= totalPages()" (click)="load(page() + 1)">Suivant</button>
+      </nav>
+    }
+  }
+</section>

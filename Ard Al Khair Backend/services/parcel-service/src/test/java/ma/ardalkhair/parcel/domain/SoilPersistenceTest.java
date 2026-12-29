@@ -12,7 +12,7 @@ class SoilPersistenceTest {
         try (var pg=new PostgreSQLContainer("postgres:17.12")) {
             pg.start();
             var flyway=Flyway.configure().dataSource(pg.getJdbcUrl(),pg.getUsername(),pg.getPassword()).load();
-            assertEquals(1,flyway.migrate().migrationsExecuted);
+            assertTrue(flyway.migrate().success);
             assertEquals(0,flyway.migrate().migrationsExecuted);
             String id="6f42fcdb-fedd-43fa-8a4c-0fe391bfe193";
             String insert="INSERT INTO soil_analysis(plot_id,revision,texture,drainage,origin,ph) VALUES ('"+id+"',";

@@ -55,7 +55,7 @@ public class ServiceAdministrationComptes implements AdministrationComptes {
         }
         var identite = keycloak.inviter(demande.email().strip().toLowerCase(), demande.nom(), demande.prenom(), role);
         var maintenant = Instant.now(clock);
-        return comptes.creer(UUID.randomUUID(), identite, role, maintenant, UUID.randomUUID());
+        return comptes.creer(UUID.randomUUID(), identite, role, demande.nom(), demande.prenom(), maintenant, UUID.randomUUID());
     }
 
     @Override @Transactional
@@ -93,7 +93,9 @@ public class ServiceAdministrationComptes implements AdministrationComptes {
         if (cible.identite().equals(acteur)) throw new AccesCompteRefuse();
         var resultat = comptes.changerRole(acteur, id, role, Instant.now(clock), UUID.randomUUID());
         if (outbox != null) outbox.enqueue("ROLE_ASSIGN", resultat.id(), resultat.id()+":role:"+role, UUID.randomUUID(), Instant.now(clock));
+        if (cible.role() != role) keycloak.retirerRole(resultat.identite().subject(), cible.role());
         keycloak.attribuerRole(resultat.identite().subject(), role);
+        keycloak.revoquerSessions(resultat.identite().subject());
         return resultat;
     }
 
@@ -111,6 +113,7 @@ public class ServiceAdministrationComptes implements AdministrationComptes {
         if (outbox != null) outbox.enqueue("ROLE_REVOKE:"+ancien.name(), resultat.id(), resultat.id()+":role:revoke:"+ancien, UUID.randomUUID(), Instant.now(clock));
         keycloak.retirerRole(resultat.identite().subject(), ancien);
         keycloak.attribuerRole(resultat.identite().subject(), Role.AGRICULTEUR);
+        keycloak.revoquerSessions(resultat.identite().subject());
         return resultat;
     }
 

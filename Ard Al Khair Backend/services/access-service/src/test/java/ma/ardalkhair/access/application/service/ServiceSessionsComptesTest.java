@@ -5,6 +5,7 @@ import static org.mockito.Mockito.*;
 import java.util.List;
 import ma.ardalkhair.access.clients.IdentitesKeycloak;
 import ma.ardalkhair.access.entities.IdentiteKeycloak;
+import ma.ardalkhair.access.services.impl.ServiceSessionsComptes;
 import org.junit.jupiter.api.Test;
 
 class ServiceSessionsComptesTest {

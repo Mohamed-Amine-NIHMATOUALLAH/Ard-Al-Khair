@@ -12,12 +12,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
-import java.util.Optional;
 import java.util.UUID;
 
 public interface NotificationRepository extends JpaRepository<NotificationEntity, UUID> {
-
-    Optional<NotificationEntity> findByIdAndDestinatairehIdIgnoreCase(UUID id, UUID destinataireId);
 
     @Query("""
         SELECT n FROM NotificationEntity n

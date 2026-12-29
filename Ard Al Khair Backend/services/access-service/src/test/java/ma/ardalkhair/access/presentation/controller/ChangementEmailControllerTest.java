@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import ma.ardalkhair.access.exceptions.ConfirmationEmailEnConflit;
 import ma.ardalkhair.access.exceptions.ReauthentificationRequise;
+import ma.ardalkhair.access.restcontrollers.ChangementEmailController;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.Jwt;
 

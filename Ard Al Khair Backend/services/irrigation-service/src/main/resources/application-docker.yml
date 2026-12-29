@@ -5,7 +5,7 @@ spring:
     url: jdbc:postgresql://postgres:5432/ard_irrigation_db
     username: ard_irrigation_user
   rabbitmq:
-    host: ${RABBITMQ_HOST:ard-al-khair-full-rabbitmq-1}
+    host: ${RABBITMQ_HOST:rabbitmq}
     username: ${RABBITMQ_USER}
     password: ${RABBITMQ_PASSWORD}
     virtual-host: ${RABBITMQ_VHOST:/ard-irrigation}

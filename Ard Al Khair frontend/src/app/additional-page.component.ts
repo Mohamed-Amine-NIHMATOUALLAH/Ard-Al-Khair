@@ -4,6 +4,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { OidcAuthService } from './oidc-auth.service';
 import { NotificationItem, NotificationService } from './notification.service';
+import { HistoryApiService, HistoryEvent } from './history-api.service';
+import { ReportApiService, ReportMetadata } from './report-api.service';
 import { AdditionalPage } from './additional-pages';
 import { AdditionalLanguageService } from './additional-language.service';
 import { matchesWorkspaceQuery } from './role-workspace-demo';
@@ -17,25 +19,31 @@ import { DashboardLanguage } from './dashboard-language';
 
 export const ADDITIONAL_PAGE_PREVIEW = new InjectionToken<boolean>('AdditionalPagePreview');
 
-@Component({selector:'app-additional-page',standalone:true,imports:[RouterLink,FormsModule,StandardSelectDirective],templateUrl:'./additional-page.component.html',styleUrls:['./additional-page.component.scss','./premium-public.scss']})
+@Component({selector:'app-additional-page',standalone:true,imports:[RouterLink,FormsModule,StandardSelectDirective],templateUrl:'./additional-page.component.html',styleUrls:['./additional-page.component.scss','./premium-public.scss','./public-service-pages.scss']})
 export class AdditionalPageComponent {
   readonly page=inject(ActivatedRoute).snapshot.data['page'] as AdditionalPage;
   readonly auth=inject(OidcAuthService);
   readonly session=inject(SessionContext);
   private readonly locale=inject(DashboardLanguage);
   readonly notifications=inject(NotificationService);
+  private readonly historyApi=inject(HistoryApiService);
+  private readonly reportApi=inject(ReportApiService);
   readonly language=inject(AdditionalLanguageService);
   readonly account=inject(Account);
   private readonly injector=inject(Injector);
   private readonly destroyRef=inject(DestroyRef);
   readonly preview=inject(ADDITIONAL_PAGE_PREVIEW,{optional:true})===true;
   readonly status=signal('');
+  readonly authError=signal('');
+  readonly authStarting=signal(false);
   readonly loading=signal(false);
   readonly busy=signal(false);
   readonly error=signal('');
   readonly total=signal(0);
   readonly pageIndex=signal(0);
   readonly items=signal<NotificationItem[]>([]);
+  readonly reports=signal<ReportMetadata[]>([]);
+  readonly events=signal<HistoryEvent[]>([]);
   readonly unread=signal(false);
   readonly helpQuery=signal('');
   readonly faqQuery=signal('');
@@ -47,7 +55,7 @@ export class AdditionalPageComponent {
     {path:'tracabilite',label:'Traçabilité'}
   ];
   readonly faqEntries = [
-    {question:'Comment accéder à mon espace ?',answer:'Choisissez Connexion et laissez Keycloak gérer l’authentification.'},
+    {question:'Comment accéder à mon espace ?',answer:'Choisissez Connexion dans le menu et identifiez-vous avec votre compte.'},
     {question:'Les résultats de diagnostic sont-ils définitifs ?',answer:'Non. Ils restent des hypothèses tant qu’ils ne sont pas confirmés par un conseiller.'},
     {question:'Pourquoi une liste peut-elle être vide ?',answer:'Les écrans indiquent explicitement l’absence de données lorsqu’aucune API ou mesure n’est disponible.'},
     {question:'Comment obtenir de l’aide ?',answer:'Consultez le Centre d’aide ou préparez une demande via Contact.', links:true}
@@ -67,6 +75,8 @@ export class AdditionalPageComponent {
     return this.faqEntries.filter(entry => matchesWorkspaceQuery(this.faqQuery(), [this.tr(entry.question),this.tr(entry.answer)]));
   }
   constructor() {
+    if (this.page.kind === 'reports') { this.loadReports(); return; }
+    if (this.page.kind === 'activity-history' || this.page.kind === 'traceability') { this.loadHistory(); return; }
     if (this.page.kind !== 'notifications') return;
     if (this.preview) {
       this.items.set([
@@ -74,6 +84,33 @@ export class AdditionalPageComponent {
         {id:'N-02',type:'IRRIGATION',title:'Décision à examiner',message:'Une décision simulée est disponible.',date:'2026-12-12T08:45:00Z',status:'LUE',channel:'APPLICATION',reference:'IR-008'}
       ]);
     } else if (this.auth.authenticated) this.loadNotifications();
+  }
+  loadReports() {
+    if (this.preview) return;
+    this.loading.set(true);
+    this.error.set('');
+    this.reportApi.list().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: reports => { this.reports.set(reports); this.loading.set(false); },
+      error: () => { this.error.set('Impossible de charger les rapports.'); this.loading.set(false); },
+    });
+  }
+  downloadReport(report: ReportMetadata) {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.error.set('');
+    this.reportApi.download(report).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => { this.busy.set(false); this.status.set('Rapport PDF téléchargé.'); },
+      error: () => { this.busy.set(false); this.error.set('Téléchargement du rapport impossible.'); },
+    });
+  }
+  loadHistory() {
+    if (this.preview) return;
+    this.loading.set(true);
+    this.error.set('');
+    this.historyApi.list({size:50}).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: page => { this.events.set(page.content); this.loading.set(false); },
+      error: () => { this.error.set('Impossible de charger l’historique.'); this.loading.set(false); },
+    });
   }
   tr(value:string):string{return this.language.text(value);}
   roleLabel(): string {
@@ -100,6 +137,14 @@ export class AdditionalPageComponent {
   }
   get isPublic(){return !!this.page.public;} get demo(){return !this.auth.authenticated || ['advisor','analyses','analysis-detail','irrigation-review','irrigation-detail','admin','accounts','account-detail','account-validations','roles','reports','activity-history','traceability'].includes(this.page.kind);}
   login(action?:string){if (!this.preview) void this.auth.login(action);}
+  openAccountFlow() {
+    if (this.preview || this.authStarting()) return;
+    this.authError.set('');
+    this.authStarting.set(true);
+    void this.auth.login(undefined, undefined, 'forgot-credentials', this.language.selected())
+      .catch(() => this.authError.set('Le service de compte est indisponible. Réessayez dans un instant.'))
+      .finally(() => this.authStarting.set(false));
+  }
   editProfile() { this.injector.get(LayoutState).openPanel('profile'); }
   focusSection(event: MouseEvent, id: string) {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -134,12 +179,19 @@ export class AdditionalPageComponent {
     this.draft.set({subject:subject.trim(),message:message.trim()});
     this.status.set('Brouillon préparé. Aucun message envoyé.');
   }
+  async copyContact(value: {subject:string;message:string}) {
+    try {
+      await navigator.clipboard.writeText(value.subject + '\n\n' + value.message);
+      this.status.set('Brouillon copié.');
+    } catch {
+      this.status.set('Sélectionnez le texte du brouillon pour le copier.');
+    }
+  }
   get visibleNotifications() {
     return this.preview && this.unread() ? this.items().filter(row => row.status === 'NON_LUE') : this.items();
   }
   notificationText(value: string, fallback: string) {
-    const translated = this.tr(value);
-    return this.preview || translated !== value ? translated : this.tr(fallback);
+    return this.tr(value?.trim() || fallback);
   }
   formatDate(value: string) {
     const date = new Date(value);

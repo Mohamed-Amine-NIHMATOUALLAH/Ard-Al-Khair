@@ -1,14 +1,47 @@
-<app-screen #ui columnsLayout="2fr 1fr" areasLayout="'chart quality' 'list export'">
-  @if (ui.panels.includes(ui.screen.panels[0])) {
-    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[0], area: 'chart' }"/>
-  }
-  @if (ui.panels.includes(ui.screen.panels[1])) {
-    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[1], area: 'quality' }"/>
-  }
-  @if (ui.panels.includes(ui.screen.panels[2])) {
-    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[2], area: 'list' }"/>
-  }
-  @if (ui.panels.includes(ui.screen.panels[3])) {
-    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[3], area: 'export' }"/>
-  }
-</app-screen>
+<main class="sensor-page">
+  <header class="sensor-hero">
+    <div><p class="eyebrow">Historique de terrain</p><h1>Mesures</h1>
+      <p>Observations enregistrées par vos capteurs, avec leur source et leur date réelle.</p></div>
+    <button type="button" class="secondary" (click)="refresh()" [disabled]="loading()">Actualiser</button>
+  </header>
+  @if (error()) { <p class="message error" role="alert">{{ error() }}</p> }
+  <section class="panel measurement-panel">
+    <div class="panel-heading"><div><p class="eyebrow">Données persistées</p><h2>{{ filtered().length }} mesures</h2></div></div>
+    <div class="measure-filters">
+      <label>Parcelle
+        <select [ngModel]="parcelFilter()" (ngModelChange)="parcelFilter.set($event); filterChanged()">
+          <option value="">Toutes les parcelles</option>
+          @for (parcel of parcels(); track parcel.id) { <option [value]="parcel.id">{{ parcel.nom }}</option> }
+        </select>
+      </label>
+      <label>Capteur
+        <select [ngModel]="sensorFilter()" (ngModelChange)="sensorFilter.set($event); filterChanged()">
+          <option value="">Tous les capteurs</option>
+          @for (sensor of sensors(); track sensor.id) { <option [value]="sensor.id">{{ sensor.nom }}</option> }
+        </select>
+      </label>
+    </div>
+    @if (loading()) { <p class="empty">Chargement des mesures…</p> }
+    @else if (!visible().length) { <p class="empty">Aucune mesure pour cette sélection. Aucun résultat de démonstration n’est ajouté.</p> }
+    @else {
+      <div class="measure-table-wrap">
+        <table class="measure-table">
+          <thead><tr><th>Date et heure</th><th>Capteur</th><th>Parcelle</th><th>Type</th><th>Valeur</th></tr></thead>
+          <tbody>
+            @for (row of visible(); track row.measurement.id) {
+              <tr><td>{{ row.measurement.mesureeLe | date:'medium' }}</td>
+                <td>{{ row.sensor.nom }}</td><td>{{ parcelName(row.sensor.parcelleId) }}</td>
+                <td>{{ row.sensor.type }}</td><td><strong>{{ row.measurement.valeur }} {{ row.sensor.unite }}</strong></td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="measure-pagination">
+        <button type="button" class="secondary" (click)="previous()" [disabled]="page() === 1">Précédent</button>
+        <span>Page {{ page() }} / {{ totalPages() }}</span>
+        <button type="button" class="secondary" (click)="next()" [disabled]="page() === totalPages()">Suivant</button>
+      </div>
+    }
+    <p class="form-note">Les mesures proviennent de l’API Capteurs. Une mesure enregistrée ne prouve pas à elle seule la qualité ou l’étalonnage d’un appareil.</p>
+  </section>
+</main>

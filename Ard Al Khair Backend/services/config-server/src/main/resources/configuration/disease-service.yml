@@ -1,0 +1,15 @@
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  datasource:
+    url: ${DISEASE_DB_URL:jdbc:postgresql://postgres:5432/ard_disease_db}
+    username: ${DISEASE_DB_USER:ard_disease_user}
+    password: ${DISEASE_DB_PASSWORD}
+  flyway.enabled: true
+  jpa.hibernate.ddl-auto: validate
+  security.oauth2.resourceserver.jwt.issuer-uri: ${DISEASE_OIDC_ISSUER:http://localhost:9090/realms/ard-al-khair}
+disease.ai.base-url: ${DISEASE_AI_URL:http://disease-ai-service:8001}
+eureka.client.service-url.defaultZone: ${EUREKA_URL:http://discovery-client:discovery-pwd@discovery-server:8761/eureka/}
+management.endpoints.web.exposure.include: health,prometheus,info

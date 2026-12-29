@@ -8,6 +8,7 @@ import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFacto
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.core.AcknowledgeMode;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.amqp.rabbit.annotation.EnableRabbit;
@@ -36,8 +37,9 @@ public class RabbitConfiguration {
     }
 
     @Bean
-    Queue irrigationServiceResultsQueue() {
-        return new Queue(RESULTS_QUEUE, true, false, false);
+    Queue irrigationServiceResultsQueue(
+            @Value("${ard.irrigation.results-queue:" + RESULTS_QUEUE + "}") String name) {
+        return new Queue(name, true, false, false);
     }
 
     @Bean
@@ -48,8 +50,9 @@ public class RabbitConfiguration {
     }
 
     @Bean
-    Queue irrigationServiceEngineFailuresQueue() {
-        return new Queue(ENGINE_FAILURES_QUEUE, true, false, false);
+    Queue irrigationServiceEngineFailuresQueue(
+            @Value("${ard.irrigation.dead-letter-queue:" + ENGINE_FAILURES_QUEUE + "}") String name) {
+        return new Queue(name, true, false, false);
     }
 
     @Bean

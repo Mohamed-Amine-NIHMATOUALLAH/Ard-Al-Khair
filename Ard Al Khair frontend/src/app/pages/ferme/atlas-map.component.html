@@ -1,10 +1,10 @@
 <div #frame class="frame" (keydown)="key($event)">
- <svg class="atlas" viewBox="0 0 942 446" preserveAspectRatio="xMidYMid meet" tabindex="0" [attr.aria-label]="'Carte illustrative de Ferme Al Atlas. Flèches pour déplacer la vue agrandie, plus et moins pour zoomer, Début pour réinitialiser.' | localize" (pointerdown)="start($event)" (pointermove)="move($event)" (pointerup)="end()" (pointercancel)="end()">
+ <svg class="atlas" viewBox="0 0 942 446" preserveAspectRatio="xMidYMid meet" tabindex="0" [attr.aria-label]="('Carte illustrative de '+(farmId()==='atlas'?'Ferme Al Atlas':'l’exploitation')+'. Flèches pour déplacer la vue agrandie, plus et moins pour zoomer, Début pour réinitialiser.') | localize" (pointerdown)="start($event)" (pointermove)="move($event)" (pointerup)="end()" (pointercancel)="end()">
   <g [attr.transform]="'translate('+(471+offset().x)+' '+(223+offset().y)+') scale('+zoom()+') translate(-471 -223)'">
    <image href="assets/images/ferme-al-atlas/terrain.png" width="942" height="446" preserveAspectRatio="xMidYMid meet"/>
-   @for(z of zones;track z.key){
+   @for(z of zones();track z.key){
     <g role="button" tabindex="0" [attr.aria-pressed]="selected()===z.key" [attr.aria-label]="(z.code?'Sélectionner '+z.code+' · '+z.key:'Sélectionner la zone '+z.key) | localize" (click)="choose(z.key)" (keydown.enter)="selected.set(z.key)" (keydown.space)="$event.preventDefault();selected.set(z.key)">
-     <title>{{ (z.code||'Zone sans identifiant') | localize }} {{ '· Ferme Al Atlas (démonstration)' | localize }}</title>
+     <title>{{ (z.code||'Zone sans identifiant') | localize }}</title>
      <polygon [class.chosen]="selected()===z.key" [attr.points]="z.points" [attr.fill]="z.color"/>
      @if(z.code){@if(z.key!=='west-south'){<rect [attr.x]="z.x-28" [attr.y]="z.y-12" width="56" height="24" rx="6"/>}<text [attr.x]="z.x" [attr.y]="z.y+7">{{ (z.code) | localize }}</text>}
     </g>

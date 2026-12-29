@@ -23,6 +23,7 @@ export interface SessionIdentitySource {
   read(): Observable<VerifiedIdentity>;
   clear(): void;
   expiresAt?(): number | null;
+  refresh?(): Promise<boolean>;
 }
 export const SESSION_IDENTITY_SOURCE = new InjectionToken<SessionIdentitySource>('Session identity source', {
   providedIn: 'root',
@@ -33,6 +34,7 @@ export const SESSION_IDENTITY_SOURCE = new InjectionToken<SessionIdentitySource>
       mode: 'oidc',
       credential: () => oidc.accessToken,
       expiresAt: () => oidc.expiresAt,
+      refresh: () => oidc.refresh(),
       clear: () => oidc.clearSession(),
       // The current /me contract attests one role. The permissions catalogue
       // is not a per-account entitlement response.
@@ -82,8 +84,7 @@ export class SessionContext {
     }
     const expiry = this.source.expiresAt?.();
     if (expiry && expiry <= Date.now()) {
-      this.expire(credential);
-      return Promise.resolve(this.state());
+      return this.renewOrExpire(credential);
     }
     if (this.pending?.credential === credential) return this.pending.result;
     if (!force && this.verifiedCredential === credential && ['active','denied'].includes(this.state().status)) {
@@ -99,7 +100,7 @@ export class SessionContext {
 
   private async load(credential: string, generation: number): Promise<UserSession> {
     try {
-      const received = await firstValueFrom(this.source.read().pipe(timeout(7000)));
+      const received = await firstValueFrom(this.source.read().pipe(timeout(15000)));
       if (!this.matches(generation,credential)) return this.state();
       const {profile} = received;
       const roles = [...new Set(received.roles)].filter(role => accessRoles.includes(role));
@@ -107,7 +108,7 @@ export class SessionContext {
         this.state.set(emptySession('denied'));
       } else {
         const preference = this.readPreference(profile.id);
-        const role = roles.find(item => item === preference) ?? roles.find(item => item === profile.role) ?? roles[0];
+        const role = roles.find(item => item === profile.role) ?? roles.find(item => item === preference) ?? roles[0];
         this.state.set({status:'active',identity:{profile,roles,permissions:received.permissions},role});
         this.scheduleExpiry(credential);
       }
@@ -158,14 +159,25 @@ export class SessionContext {
     this.state.set(emptySession(status));
   }
 
-  private scheduleExpiry(credential: string) {
+  private async renewOrExpire(credential: string): Promise<UserSession> {
+    const renewed = await this.source.refresh?.();
+    if (renewed) return this.verify(true);
+    if (this.source.credential() !== credential) return this.state();
+    const expiry = this.source.expiresAt?.() ?? 0;
+    if (expiry <= Date.now()) this.expire(credential);
+    else this.scheduleExpiry(credential, false);
+    return this.state();
+  }
+
+  private scheduleExpiry(credential: string, early = true) {
     clearTimeout(this.expiryTimer);
     const expiry = this.source.expiresAt?.();
     if (!expiry) return;
+    const remaining = expiry - Date.now();
+    const delay = early && this.source.refresh ? remaining - Math.min(60_000, remaining / 2) : remaining;
     this.expiryTimer = setTimeout(() => {
-      if (expiry <= Date.now()) this.expire(credential);
-      else this.scheduleExpiry(credential);
-    },Math.min(Math.max(0,expiry-Date.now()),2_147_483_647));
+      if (this.source.credential() === credential) void this.renewOrExpire(credential);
+    }, Math.min(Math.max(0, delay), 2_147_483_647));
   }
 
   private preferenceKey(id: string) { return 'ard-al-khair.active-role.'+this.source.mode+'.'+id; }

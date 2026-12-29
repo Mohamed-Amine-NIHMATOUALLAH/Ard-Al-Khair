@@ -1,0 +1,16 @@
+
+.settings-form { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin:14px 0; padding:14px 16px; background:#f6faf7; border:1px solid #dce9df; border-radius:12px; }
+.settings-toggle { display:inline-flex; align-items:center; gap:8px; font-weight:600; color:#153120; cursor:pointer; }
+.settings-frequency { display:inline-flex; align-items:center; gap:10px; font-weight:600; color:#364a3f; }
+.settings-frequency select { padding:6px 12px; border-radius:8px; border:1px solid #c9dbce; background:#fff; }
+.automation-status { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; background:#fff; border:1px solid #e3ede5; border-radius:10px; margin-bottom:14px; }
+.status-pill-group { display:flex; align-items:center; gap:10px; }
+.status-label { font-size:13px; font-weight:600; color:#495b53; text-transform:uppercase; letter-spacing:.04em; }
+.status-badge { display:inline-flex; align-items:center; padding:4px 12px; border-radius:999px; font-size:13px; font-weight:600; background:#fef3c7; color:#92400e; border:1px solid #fde68a; }
+.status-badge.active { background:#ecfdf5; color:#065f46; border-color:#a7f3d0; }
+.next-due { font-size:13px; color:#364a3f; font-weight:500; }
+.btn-create-plan { background:#126219; color:#fff; border:none; border-radius:8px; padding:6px 14px; font-weight:600; cursor:pointer; margin-right:8px; }
+.btn-create-plan:hover { background:#0e4f14; }
+.manual-plan-form { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; padding:14px 16px; margin:12px 0; background:#f3f9f4; border:1px solid #cfe3d4; border-radius:12px; }
+.manual-plan-form label { display:grid; gap:4px; font-size:12px; font-weight:600; color:#364a3f; }
+.manual-plan-form input { padding:6px 10px; border:1px solid #c9dbce; border-radius:8px; background:#fff; }

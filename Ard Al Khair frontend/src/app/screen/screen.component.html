@@ -21,7 +21,49 @@
     </div>
   }
   <ng-template #filterControls>
-  @if (screen.fields) {
+  @if (page.slug === 'diagnostic') {
+    @if (!auth.authenticated) {
+      <p>Connectez-vous pour analyser une feuille et enregistrer le diagnostic sur votre parcelle.</p>
+      <button class="button primary" type="button" (click)="auth.login()">Se connecter</button>
+    } @else {
+      <div class="filters diagnostic-form">
+        <label>Parcelle
+          <select aria-label="Parcelle" [ngModel]="parcelId()" (ngModelChange)="parcelId.set($event)" [disabled]="analyzing() || parcelsLoading()">
+            <option value="">Choisir une parcelle</option>
+            @for (parcel of parcels(); track parcel.id){<option [value]="parcel.id">{{ parcel.nom }}</option>}
+          </select>
+        </label>
+        <label>Culture
+          <select aria-label="Culture" [ngModel]="value('Culture')" (ngModelChange)="changeFilter('Culture',$event)" [disabled]="analyzing()">
+            @for (option of options['Culture']; track option){<option [value]="option">{{ cultureLabel(option) }}</option>}
+          </select>
+        </label>
+      </div>
+      @if(parcelsLoading()){<p role="status">Chargement des parcelles…</p>}
+      @if(parcelsError()){<p class="error-message" role="alert">{{ parcelsError() }}</p><button class="button" type="button" (click)="loadParcels()">Réessayer</button>}
+      @if(!parcelsLoading() && !parcelsError() && parcels().length === 0){
+        @if(!parcelFormOpen()){
+          <button class="button" type="button" (click)="parcelFormOpen.set(true)">Enregistrer une parcelle</button>
+        } @else {
+          <form class="diagnostic-form filters" #parcelForm="ngForm" (ngSubmit)="createDiagnosticParcel()">
+            <label>Nom de la parcelle<input name="nom" [(ngModel)]="parcelName" maxlength="120" required></label>
+            <label>Localisation<input name="localisation" [(ngModel)]="parcelLocation" maxlength="160" required></label>
+            <label>Surface en hectares<input name="surface" type="number" min="0.0001" step="0.0001" [(ngModel)]="parcelArea" required></label>
+            <button class="button" type="submit" [disabled]="parcelForm.invalid || parcelSaving">Enregistrer</button>
+          </form>
+        }
+      }
+    }
+  } @else if (page.slug === 'diagnostics') {
+    @if (!auth.authenticated){
+      <button class="button primary" type="button" (click)="auth.login()">Se connecter</button>
+    } @else if(auth.agriculturalAdvisor){
+      <div class="tabs" aria-label="Diagnostics disponibles">
+        <button class="button" type="button" [class.primary]="!assigned()" (click)="changeDiagnosticScope(false)">Mes diagnostics</button>
+        <button class="button" type="button" [class.primary]="assigned()" (click)="changeDiagnosticScope(true)">Diagnostics à examiner</button>
+      </div>
+    }
+  } @else if (screen.fields) {
     <div class="filters">
       @for (field of screen.fields; track field) {
         <label><span>{{ (field) | localize }}</span><div class="select"><app-icon [name]="field === 'Période' ? 'Calendar' : field === 'Parcelle' ? 'Pin' : 'Filter'"/>
@@ -88,9 +130,65 @@
                 @for(period of ['Toutes les 6 heures','Toutes les 12 heures','Toutes les 24 heures'];track period){<label><input type="radio" name="frequency" [checked]="frequency() === period" (change)="frequency.set(period)">{{ (period) | localize }}</label>}
               </fieldset><p class="explain">{{ 'Paramètres de simulation pour cette session.' | localize }}</p></div>
             } @else if(panel.title === 'Résultat du diagnostic' || panel.title === 'Détail du diagnostic'){
-              <div class="diagnosis"><img src="assets/images/tomate-detail.png" [attr.alt]="'Feuille de tomate analysée' | localize"><div><div class="diagnosis-result"><app-icon name="Alert"/><div><b>{{ (activeRow()?.[3] ?? 'Mildiou de la tomate') | localize }}</b><small>{{ 'Confiance ·' | localize }} {{ (activeRow()?.[4] ?? '96,7 %') | localize }}</small></div></div>
-                <dl><div><dt>{{ 'Culture analysée' | localize }}</dt><dd>{{ (activeRow()?.[2] ?? 'Tomate') | localize }}</dd></div><div><dt>{{ 'Parcelle' | localize }}</dt><dd>{{ (activeRow()?.[1] ?? 'P-02') | localize }}</dd></div><div><dt>{{ 'Confiance' | localize }}</dt><dd><meter min="0" max="100" [value]="confidence()"></meter></dd></div></dl></div></div>
-              <section class="recommendations"><h3>{{ 'Recommandations indicatives' | localize }}</h3><p>{{ 'Surveiller les feuilles atteintes et l’évolution de la parcelle.' | localize }}</p><p>{{ 'Résultat de démonstration.' | localize }}</p></section>
+              @if(predictionRecord(); as record){
+                @if(prediction(); as result){
+                  <div class="diagnosis">
+                    <img [ardDiseaseImage]="record.id" alt="Feuille analysée">
+                    <div>
+                      <div class="diagnosis-result"><app-icon [name]="result.abstention ? 'Alert' : 'Leaf'"/><div>
+                        <b>{{ predictedDisease() | localize }}</b>
+                        @if(predictedScore() !== '—'){<small>Score du modèle · {{ predictedScore() }}</small>}
+                      </div></div>
+                      <dl>
+                        <div><dt>Culture analysée</dt><dd>{{ predictedCulture() }}</dd></div>
+                        <div><dt>Parcelle</dt><dd>{{ record.parcelName || 'Parcelle non renseignée' }}</dd></div>
+                        <div><dt>Modèle</dt><dd>{{ record.modelVersion }}</dd></div>
+                        <div><dt>Fournisseur</dt><dd>Service IA Maladies · {{ record.createdAt | date:'dd/MM/yyyy HH:mm' }}</dd></div>
+                        <div><dt>Décision humaine</dt><dd>{{ humanDecisionLabel() }}</dd></div>
+                        @if(record.humanNote){<div><dt>Note du conseiller</dt><dd>{{ record.humanNote }}</dd></div>}
+                      </dl>
+                    </div>
+                  </div>
+                  @if(topHypotheses(result).length){
+                    <section class="top-hypotheses">
+                      <h3>{{ topHypotheses(result).length === 3 ? 'Top 3 des hypothèses du modèle' : 'Hypothèses du modèle disponibles' }}</h3>
+                      <ol>@for(item of topHypotheses(result); track item.classe){
+                        <li><span>{{ item.maladie }}</span><strong>{{ formatScore(item.score) }}</strong></li>
+                      }</ol>
+                    </section>
+                  }
+                  @if(result.abstention || result.verification_humaine_requise){
+                    <p class="human-confirmation" role="status">{{ result.message || 'Une validation humaine est requise.' }}</p>
+                    @if(result.motif_abstention === 'culture_non_prise_en_charge'){<p>Cette culture n’est pas prise en charge par le modèle.</p>}
+                  }
+                  @if(record.owner){
+                    <button class="button report-button action-primary" type="button" [disabled]="reportSaving()" (click)="generateReport()">
+                      <app-icon name="Download"/>Générer le rapport PDF
+                    </button>
+                    @if(!record.humanDecision){
+                      @if(!record.reviewEmail){<button class="button" [disabled]="reviewSaving()" type="button" (click)="assignAdvisor()">Envoyer la demande au conseiller</button>}
+                      @else{<p>En attente de l’avis du conseiller.</p>}
+                      <p>Recommandation : demandez la confirmation du conseiller agricole avant toute décision.</p>
+                    }
+                  }
+                  @if(record.canReview){
+                    <div class="human-actions diagnostic-form" role="group" aria-label="Décision du conseiller agricole">
+                      <label>Hypothèse retenue
+                        <select [(ngModel)]="selectedClass">
+                          <option value="">Sélectionner une hypothèse</option>
+                          @for(item of topHypotheses(result);track item.classe){<option [value]="item.classe">{{ item.maladie }}</option>}
+                        </select>
+                      </label>
+                      <label>Explication obligatoire<textarea [(ngModel)]="reviewNote" maxlength="2000" rows="2"></textarea></label>
+                      <button class="button action-success" type="button" [disabled]="reviewSaving() || !selectedClass || !reviewNote.trim() || result.abstention" (click)="confirmHuman(true)">Confirmer</button>
+                      <button class="button action-danger" type="button" [disabled]="reviewSaving() || !reviewNote.trim()" (click)="confirmHuman(false)">Rejeter</button>
+                    </div>
+                  }
+                }
+              } @else if(!predictionError()){
+                <p>{{ page.slug === 'diagnostic' ? 'Résultat en attente. Analysez une photo ou ouvrez un diagnostic existant.' : 'Sélectionnez un diagnostic pour voir son résultat.' }}</p>
+              }
+              @if(predictionError()){<p class="error-message" role="alert">{{ predictionError() }}</p>}
             } @else if(page.slug==='tableau-de-bord' && panel.title==='Résultats des modèles IA'){
               <div class="models">@for(item of dashboardModels;track item.title){<a [routerLink]="['/',item.route]">@if($first){<img src="assets/images/feuille-accueil.png" [attr.alt]="'Feuille analysée' | localize">}@else{<app-icon [name]="item.icon"/>}<div><b>{{ (item.title) | localize }}</b><p>{{ (item.detail) | localize }}</p><small>{{ (item.annotation) | localize }}</small></div><strong>›</strong></a>}</div>
             } @else if(page.slug==='tableau-de-bord' && panel.title==='Suivi des interventions'){
@@ -109,12 +207,14 @@
           }
           }
           @case ('table') {
+            @if (panel.title === 'Historique des diagnostics' && historyLoading()) {<p role="status">Chargement des diagnostics…</p>}
+            @if (panel.title === 'Historique des diagnostics' && historyError()) {<p class="error-message" role="alert">{{ historyError() }}</p>}
             <div class="table-scroll"><table>
               <thead><tr>@for (head of panel.headers; track head){@if(showColumn(panel,$index)){@if(head === 'Résultat' && panel.title === 'Historique des diagnostics'){<th scope="col">{{ 'Image' | localize }}</th>}<th scope="col">{{ (head) | localize }}</th>}}<th scope="col">{{ 'Action' | localize }}</th></tr></thead>
               <tbody>
                 @for (row of visibleRows(panel); track $index; let rowIndex = $index) {
                   <tr [class.selected]="activeRow() === row">
-                    @for (cell of row; track $index) {@if(showColumn(panel,$index)){@if(panel.title === 'Historique des diagnostics' && $index===3){<td><img class="table-photo" [src]="'assets/images/diagnostic-'+((rowIndex % 3)+1)+'.png'" [attr.alt]="'Feuille analysée' | localize"></td>}<td><span [class.confidence]="panel.headers?.[$index] === 'Confiance'" [class.badge]="isBadge(cell)" [class.caution]="cell === 'À surveiller' || cell === 'Modérée'" [class.danger]="cell === 'À risque'">{{ (cell) | localize }}</span></td>}}
+                    @for (cell of row; track $index) {@if(showColumn(panel,$index)){@if(panel.title === 'Historique des diagnostics' && $index===3){<td><img class="table-photo" [ardDiseaseImage]="row[5]" alt="Feuille analysée"></td>}<td><span [class.confidence]="panel.headers?.[$index] === 'Confiance'" [class.badge]="isBadge(cell)" [class.caution]="cell === 'À surveiller' || cell === 'Modérée'" [class.danger]="cell === 'À risque'">{{ (cell) | localize }}</span></td>}}
                     <td><button class="small-button" (click)="selectRow(panel,row)" [attr.aria-label]="('Sélectionner '+row[0]) | localize"><app-icon name="Search"/></button></td>
                   </tr>
                 } @empty {<tr><td [attr.colspan]="(panel.headers?.length ?? 0)+1">{{ 'Aucun résultat pour ces filtres.' | localize }}</td></tr>}
@@ -171,11 +271,12 @@
           @case ('upload') {
             <div class="upload" (dragover)="$event.preventDefault()" (drop)="$event.preventDefault(); setImage($event.dataTransfer?.files?.[0])">
               <label><app-icon name="Upload"/><b>{{ 'Glissez-déposez une image ici' | localize }}</b><span>{{ 'ou choisissez un fichier' | localize }}</span>
-                <input type="file" accept="image/png,image/jpeg,image/webp" [attr.aria-label]="'Choisir une image' | localize" (change)="setImage($any($event.target).files?.[0])"><small>{{ 'PNG, JPEG, WEBP · 10 Mo max.' | localize }}</small>
+                <input type="file" accept="image/png,image/jpeg,image/webp" [disabled]="!auth.authenticated || analyzing()" [attr.aria-label]="'Choisir une image' | localize" (change)="setImage($any($event.target).files?.[0])"><small>{{ 'PNG, JPEG, WEBP · 10 Mo max.' | localize }}</small>
               </label>
-              <figure><img [src]="imageUrl() || 'assets/images/'+panel.asset+'.png'" [attr.alt]="'Aperçu de la feuille' | localize"><figcaption>{{ (fileName() || 'Exemple de feuille de tomate') | localize }}</figcaption></figure>
+              @if(imageUrl()){<figure><img [src]="imageUrl()" alt="Aperçu de la feuille"><figcaption>{{ fileName() }}</figcaption></figure>}
             </div>
-            <button class="button primary" (click)="analyze()"><app-icon name="Leaf"/>{{ (analyzed() ? 'Actualiser le résultat simulé' : 'Analyser l’image') | localize }}</button>
+            @if(predictionError()){<p class="error-message" role="alert">{{ predictionError() }}</p>}
+            <button class="button action-ai" [disabled]="!auth.authenticated || analyzing() || !parcelId() || !imageUrl()" (click)="analyze()"><app-icon name="Leaf"/>{{ (analyzing() ? 'Analyse en cours…' : (analyzed() ? 'Actualiser le diagnostic' : 'Analyser l’image')) | localize }}</button>
           }
           @case ('farms') {
             <div class="farms" [class.list]="tab() === 'Liste'">
@@ -215,7 +316,7 @@
           @if(title.startsWith('Ajouter') || title === 'Nouvelle intervention' || title === 'Modifier'){<label>{{ 'Nom ou description' | localize }} <input name="label" [(ngModel)]="form.label" required></label>}
           @if(title === 'Planifier une irrigation' || title === 'Nouvelle intervention'){
             <label>{{ 'Date' | localize }} <input type="date" name="date" [(ngModel)]="form.date" required></label>
-            <label>{{ 'Parcelle' | localize }} <select ardPicker name="plot" [(ngModel)]="form.plot">@for(plot of plotDirectory.plots();track plot.code){<option [value]="plot.code">{{ plot.code }}</option>}</select></label>
+            <label>{{ 'Parcelle' | localize }} <select ardPicker name="plot" [(ngModel)]="form.plot">@for(plot of options['Parcelle'];track plot){@if(plot!=='Toutes'){<option [value]="plot">{{ plot }}</option>}}</select></label>
           }
           @if(title === 'Planifier une irrigation'){<label>{{ 'Quantité (mm)' | localize }} <input type="number" min="1" max="150" name="amount" [(ngModel)]="form.amount" required></label>}
           <div class="actions"><button type="button" class="button" (click)="modal.set('')">{{ 'Annuler' | localize }}</button><button class="button primary" type="submit">{{ 'Confirmer' | localize }}</button></div>
@@ -224,7 +325,6 @@
     </div>
   }
 </section>
-
 
 
 

@@ -1,41 +1,58 @@
 import { StandardSelectDirective } from '../../standard-select.directive';
-import { Component, inject } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
+import { Component, inject, output } from '@angular/core';
+import { NgTemplateOutlet, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { LocalizePipe } from '../../localize.pipe';
 import { IconComponent } from '../../icon.component';
 import { ScreenComponent } from '../../screen/screen.component';
 import { SeriesChartComponent } from '../../screen/series-chart.component';
+import { DiseaseImageDirective } from '../../disease-image.directive';
 import { Panel } from '../../screen/model';
 import { AtlasRecords } from '../ferme/atlas-data';
 import { FarmDirectory } from '../exploitations/farm-data';
+import { WorkspaceStateService } from '../../workspace-state.service';
 
 @Component({
   selector:'app-screen[interventionFilters]', standalone:true,
-  imports:[StandardSelectDirective,NgTemplateOutlet,FormsModule,LocalizePipe,IconComponent,RouterLink,SeriesChartComponent],
+  imports:[StandardSelectDirective,NgTemplateOutlet,FormsModule,LocalizePipe,IconComponent,RouterLink,SeriesChartComponent,DiseaseImageDirective,DatePipe],
   templateUrl:'../../screen/screen.component.html',
   styleUrls:['../../screen/screen.component.scss','./intervention-controls.scss']
 })
 export class InterventionScreenComponent extends ScreenComponent {
+  readonly interventionSelected = output<string[]>();
   private readonly farms=inject(FarmDirectory);
   private readonly records=inject(AtlasRecords);
+  private readonly workspace=inject(WorkspaceStateService);
   override get options():Record<string,string[]>{
     const rows=this.farmRowsForFilters();
+    const farmName=this.value('Exploitation');
+    const farm=this.farms.farms().find(f=>f.name===farmName);
+    const plots=this.records.plots().filter(p=>!farm||((p.farmId??'atlas')===farm.id)).map(p=>p.code);
     return {...super.options,
       Exploitation:[...this.farms.farms().map(f=>f.name),'Toutes'],
-      Parcelle:['Toutes',...new Set([...rows.map(row=>row[2]),...(this.value('Exploitation')==='Toutes'||this.value('Exploitation')===this.farms.farms().find(f=>f.id==='atlas')?.name?this.records.plots().map(p=>p.code):[])])],
+      Parcelle:['Toutes',...new Set([...rows.map(row=>row[2]),...plots])],
       Culture:['Toutes',...new Set(rows.map(row=>row[3]))]};
   }
   private farmRowsForFilters(){
     const farm=this.value('Exploitation');
-    return ['Toutes',this.farms.farms().find(f=>f.id==='atlas')?.name].includes(farm)
-      ? [...(this.demo.additions()['interventions']??[]),...(this.screen.panels[0].rows??[])] : [];
+    const rows=this.demo.interventionRows(this.screen.panels[0].rows??[]);
+    if(farm==='Toutes')return rows;
+    const id=this.farms.farms().find(f=>f.name===farm)?.id;
+    return rows.filter(row=>(this.records.plots().find(p=>p.code===row[2])?.farmId??'atlas')===(id??'atlas'));
   }
   override value(field:string):string{
     if(field==='Exploitation')return this.filters[field]??this.farms.farms().find(f=>f.id==='atlas')?.name??'Toutes';
     if(field==='Période')return this.filters[field]??'Toutes';
     return super.value(field);
+  }
+  override supportsSelection(panel:Panel):boolean{
+    if(this.page.slug==='interventions')return true;
+    return super.supportsSelection(panel);
+  }
+  override selectRow(panel:Panel, row:string[]):void {
+    super.selectRow(panel, row);
+    if(panel===this.screen.panels[0]) this.interventionSelected.emit(row);
   }
   override changeFilter(field:string,value:string){
     super.changeFilter(field,value);
@@ -71,7 +88,10 @@ export class InterventionScreenComponent extends ScreenComponent {
   }
   get timelinePanel():Panel{
     const rows=this.rowsFor(this.screen.panels[0]);
-    return {...this.screen.panels[2],rows:rows.filter(r=>r[2]==='P-02').map(r=>[r[0],r[1]])};
+    const parcel=this.value('Parcelle');
+    const target=this.activeRow()?.[2]??(parcel!=='Toutes'?parcel:'');
+    const timeline=target?rows.filter(r=>r[2]===target):rows;
+    return {...this.screen.panels[2],title:target?`Chronologie des interventions (${target})`:'Chronologie des interventions',rows:timeline.map(r=>[r[0],r[1]])};
   }
   override factsFor(panel:Panel){return panel.rows??[];}
   override save(){
@@ -79,6 +99,7 @@ export class InterventionScreenComponent extends ScreenComponent {
     const plot=this.records.plots().find(p=>p.code===this.form.plot);
     if(!plot)return;
     this.demo.add('interventions',[this.form.date,'Irrigation',plot.code,plot.crop,this.form.label,'Planifiée']);
+    this.workspace.record('Intervention ajoutée : '+this.form.label+' · '+plot.code);
     this.modal.set('');this.form.label='';this.status.set('Enregistrement ajouté aux données de démonstration.');
   }
 }

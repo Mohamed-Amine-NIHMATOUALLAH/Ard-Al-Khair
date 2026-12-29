@@ -22,7 +22,7 @@ import ma.ardalkhair.access.entities.CompteEntity;
 public class ConfirmationChangementEmailJpa implements ConfirmationChangementEmail {
     private final CompteRepository repository;
 
-    ConfirmationChangementEmailJpa(CompteRepository repository) {
+    public ConfirmationChangementEmailJpa(CompteRepository repository) {
         this.repository = repository;
     }
 

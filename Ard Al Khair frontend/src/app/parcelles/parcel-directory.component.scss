@@ -1,0 +1,74 @@
+:host { display: block; color: #17372a; }
+.parcel-page { padding: clamp(12px, 2vw, 26px); }
+nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+nav a { color: #156233; }
+header { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin: 1.5rem 0; }
+header div { flex: 1 1 220px; }
+header app-icon { font-size: 2rem; color: #006019; }
+h1 { font-size: clamp(1.65rem, 3vw, 2.25rem); margin: 0; }
+h2 { font-size: 1.2rem; margin: 0 0 1rem; }
+header p, small { color: #50655a; }
+header p { margin: .35rem 0 0; }
+.workspace { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+.card { min-width: 0; background: #fff; padding: 1rem; border: 1px solid #dce6df; border-radius: 12px; }
+label { display: grid; gap: .35rem; min-width: 0; }
+input,button,textarea { font: inherit; border-radius: 7px; padding: .55rem .7rem; }
+input,textarea { width: 100%; border: 1.5px solid #b6c9bc; color: inherit; background: #fbfdfb; transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }
+input:focus,textarea:focus { outline: none; border-color: #198b45; background: #fff; box-shadow: 0 0 0 3px rgba(25, 139, 69, 0.14); }
+button { border: 1px solid #a7c0af; background: #fff; color: #12502b; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+.primary { background: #065d23; color: #fff; border-color: #065d23; }
+.danger { border-color: #bd6e60; color: #8b2719; }
+:focus-visible { outline: 2px solid #22844a; outline-offset: 2px; }
+.table-wrap { overflow-x: auto; margin-top: 1rem; border: 1px solid #e1ece4; border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; }
+th,td { text-align: start; border-block-end: 1px solid #e5efe8; padding: .78rem .85rem; overflow-wrap: anywhere; }
+thead { background: #eef6f0; }
+thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: #164f30; font-weight: 750; }
+tbody tr { transition: background-color .15s ease; }
+tbody tr:hover { background: #f5fbf7; }
+tbody tr.selected { background: #e8f5ec; box-shadow: inset 4px 0 0 #198b45; }
+form,.coordinates { display: grid; gap: .85rem; }
+.coordinates { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.agronomy-fields { display: grid; gap: .8rem; border: 1.5px solid #d4e4d9; border-radius: 12px; padding: 1.05rem; background: #f9fcfa; }
+.agronomy-fields legend { font-weight: 750; padding: 3px 12px; border-radius: 999px; background: #eaf5ec; color: #136d37; font-size: .85rem; }
+.agronomy-fields p { margin: 0; color: #50655a; }
+.missing-agronomy { display: grid; gap: .5rem; padding: .75rem; background: #fff7e6; border-radius: 7px; }
+.actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .75rem; }
+dl div { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .5rem; padding: .45rem 0; }
+dd { margin: 0; overflow-wrap: anywhere; }
+[role=alert] { color: #87291b; }
+.success { background: #eaf7ec; padding: .75rem; border-radius: 7px; }
+dialog { width: min(28rem,calc(100% - 2rem)); border: 1px solid #c1d5c5; border-radius: 10px; color: inherit; padding: 1.1rem; }
+dialog::backdrop { background: #09271980; }
+@media(max-width: 900px) { .workspace { grid-template-columns: minmax(0,1fr); } }
+
+/* The parcel overview uses a static layered map, so the visual never implies live field data. */
+.parcel-page { background: #f5f8f3; min-height: 100%; }
+.parcel-hero { position: relative; isolation: isolate; overflow: hidden; min-height: 190px; padding: clamp(1.25rem, 3vw, 2.2rem); border-radius: 18px; background: linear-gradient(120deg, #053b2e, #14664c); color: #f5fff7; box-shadow: 0 16px 32px #15452c28; }
+.parcel-hero > app-icon { z-index: 1; color: #bce9ba; }
+.parcel-hero > div:not(.parcel-orbit) { position: relative; z-index: 1; }
+.parcel-hero h1 { font-size: clamp(1.9rem, 3.4vw, 3rem); letter-spacing: -.04em; }
+.parcel-hero p { color: #d3e9da; line-height: 1.5; }
+.parcel-hero > button { z-index: 1; flex: none; background: #e8f6d2; border-color: #e8f6d2; color: #134b2c; font-weight: 750; }
+.parcel-orbit { position: absolute; right: 9%; top: 0; width: 245px; height: 180px; perspective: 550px; pointer-events: none; }
+.parcel-orbit span { position: absolute; left: 20%; top: 4%; width: 75%; height: 95%; border-radius: 21px; transform: rotateX(59deg) rotateZ(-30deg); }
+.parcel-orbit span:nth-child(1) { translate: 0 23px; background: #916c43; box-shadow: 0 12px 0 #624629; }
+.parcel-orbit span:nth-child(2) { translate: 0 10px; background: #2b744a; box-shadow: 0 9px 0 #205c3d; }
+.parcel-orbit span:nth-child(3) { border: 2px solid #b4efb6; background: repeating-linear-gradient(110deg, #51a65b 0 20px, #367e4d 20px 26px); }
+.parcel-orbit i { position: absolute; top: 18px; right: 49px; width: 15px; height: 15px; border: 4px solid #edfff0; border-radius: 50%; background: #68b85c; box-shadow: 0 0 0 7px #ffffff31; }
+dl div { border-bottom: 1px solid #e7efe9; padding: .55rem 0; align-items: center; }
+dl dt { font-weight: 650; color: #3d594c; }
+dl dd { font-weight: 700; color: #103524; }
+.workspace { grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); gap: clamp(1rem, 2vw, 1.5rem); }
+.table-wrap th:nth-child(3), .table-wrap td:nth-child(3), .table-wrap th:nth-child(4), .table-wrap td:nth-child(4) { white-space: nowrap; overflow-wrap: normal; }
+.table-wrap td:nth-child(4) button { white-space: nowrap; }
+.card { padding: clamp(1.15rem, 2vw, 1.7rem); border-color: #d6e5d8; border-radius: 15px; box-shadow: 0 7px 22px #183b2814; }
+.card h2 { letter-spacing: -.02em; }
+.card button { min-height: 42px; transition: transform .18s ease, box-shadow .18s ease; }
+.card button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 14px #17482b1c; }
+.card button:active:not(:disabled) { transform: translateY(0); }
+@media (max-width: 850px) { .parcel-orbit { right: 1%; opacity: .38; } }
+@media (max-width: 1150px) { .workspace { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .parcel-page { padding: .75rem; } .parcel-hero { margin: .8rem 0; gap: .5rem; } .parcel-hero > button { width: 100%; } .parcel-orbit { display: none; } }
+@media (prefers-reduced-motion: reduce) { .card button { transition: none; } }

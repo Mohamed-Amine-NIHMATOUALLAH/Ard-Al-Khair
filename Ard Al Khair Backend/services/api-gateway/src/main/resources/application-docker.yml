@@ -1,0 +1,2 @@
+gateway:
+  local-auth-bypass: false

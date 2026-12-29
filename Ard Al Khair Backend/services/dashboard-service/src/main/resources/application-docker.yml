@@ -1,0 +1,14 @@
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:9090/realms/ard-al-khair}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://keycloak:8080/realms/ard-al-khair/protocol/openid-connect/certs}
+
+dashboard:
+  parcel-service-url: http://parcel-service:8082
+  sensor-service-url: http://sensor-service:8083
+
+server:
+  port: 8084

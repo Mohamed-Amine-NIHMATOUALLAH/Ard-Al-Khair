@@ -20,7 +20,8 @@ public class IrrigationMapper {
         return new CalculationStatusResponse(job.getId(), job.getParcelId(), job.getFarmId(), job.getCropId(),
                 job.getOperation(), job.getStatus(), job.getScientificOutcome(), job.getCorrelationId(),
                 job.getErrorCode(), job.getErrorDetail(), job.getCreatedAt(), job.getExpiresAt(),
-                job.getCompletedAt(), result == null ? null : read(result.getResponseJson()).path("result"));
+                job.getCompletedAt(), result == null ? null : read(result.getResponseJson()).path("result"),
+                job.getReviewEmail(), job.getHumanDecision(), job.getHumanNote(), job.getReviewedAt());
     }
 
     public JsonNode read(String json) {

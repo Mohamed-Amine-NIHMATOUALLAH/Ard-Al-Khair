@@ -4,7 +4,7 @@ import { Observable, catchError, throwError, OperatorFunction } from 'rxjs';
 
 export type AccessRole = 'AGRICULTEUR' | 'CONSEILLER_AGRICOLE' | 'ADMINISTRATEUR';
 export type AccessStatus = 'EN_ATTENTE' | 'ACTIF' | 'BLOQUE' | 'DESACTIVE';
-export interface AccessProfile { id: string; role: AccessRole; statut: AccessStatus; creeLe: string; modifieLe: string; profil: { nom?: string; prenom?: string; telephone?: string }; version: number; }
+export interface AccessProfile { id: string; email?: string | null; role: AccessRole; statut: AccessStatus; creeLe: string; modifieLe: string; profil: { nom?: string; prenom?: string; telephone?: string }; version: number; }
 export interface AccessAccount { id: string; keycloakId: string; role: AccessRole; statut: AccessStatus; version: number; }
 export interface AccessCreateRequest { email: string; nom?: string; prenom?: string; }
 export interface AccessAccountRow { id:string; role:AccessRole; statut:AccessStatus; nom:string|null; prenom:string|null; creeLe:string; modifieLe:string; }
@@ -17,7 +17,8 @@ export class AccessService {
   sessionProfile(): Observable<AccessProfile> { return this.http.get<AccessProfile>(`${this.base}/me`); }
   me(): Observable<AccessProfile> { return this.sessionProfile().pipe(this.errors()); }
   updateProfile(value: { nom?: string; prenom?: string; telephone?: string; version: number }): Observable<AccessProfile> { return this.http.patch<AccessProfile>(`${this.base}/me`, value).pipe(this.errors()); }
-  register(): Observable<unknown> { return this.http.post(`${this.base}/register`, {}).pipe(this.errors()); }
+  registrationStatus() { return this.http.get<{statut: AccessStatus}>(`${this.base}/me/status`); }
+  register() { return this.http.post<{statut: AccessStatus}>(`${this.base}/register`, null); }
   prepareEmailChange(): Observable<unknown> { return this.http.post(`${this.base}/me/email-change`, {}).pipe(this.errors()); }
   confirmEmailChange(value: unknown): Observable<unknown> { return this.http.post(`${this.base}/me/email-change/confirm`, value).pipe(this.errors()); }
   list(page = 0, taille = 25, recherche = ''): Observable<AccessPage> { return this.http.get<AccessPage>(this.base, { params: { page, taille, recherche } }).pipe(this.errors()); }

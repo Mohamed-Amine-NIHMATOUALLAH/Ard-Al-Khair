@@ -31,14 +31,14 @@ public class ModificationProfilController {
         }
         var modification = new ProfilPersonnel(strip(demande.nom()), strip(demande.prenom()), strip(demande.telephone()));
         var compte = profils.modifier(ComptesPersonnelsController.identite(jwt), modification, demande.version());
-        return ComptesPersonnelsController.ProfilResponse.depuis(compte);
+        return ComptesPersonnelsController.ProfilResponse.depuis(compte, jwt);
     }
 
     private static String strip(String value) {
         return value == null ? null : value.strip();
     }
 
-    record Demande(
+    public record Demande(
             @Size(max = 100) @Pattern(regexp = ".*\\S.*") String nom,
             @Size(max = 100) @Pattern(regexp = ".*\\S.*") String prenom,
             @Pattern(regexp = "\\+?[0-9][0-9 ()-]{5,31}") String telephone,

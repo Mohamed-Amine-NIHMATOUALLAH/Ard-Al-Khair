@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.UUID;
 import ma.ardalkhair.irrigation.clients.ParcelAuthorizationClient;
 import ma.ardalkhair.irrigation.dtos.CreatePlanRequest;
+import ma.ardalkhair.irrigation.dtos.UpdatePlanScheduleRequest;
 import ma.ardalkhair.irrigation.dtos.IrrigationPlanResponse;
 import ma.ardalkhair.irrigation.entities.IrrigationPlan;
 import ma.ardalkhair.irrigation.entities.IrrigationPlanHistory;
@@ -109,6 +110,30 @@ public class IrrigationPlanService {
     }
 
     @Transactional
+    public IrrigationPlanResponse updateSchedule(UUID planId, UpdatePlanScheduleRequest request, Jwt userToken) {
+        IrrigationPlan plan = ownedPlan(planId, userToken);
+        ensureNoExecution(plan);
+        validateRequiredSlot(request.scheduledStart(), request.scheduledEnd());
+        PlanStatus current = plan.getStatus();
+        plan.reschedule(request.scheduledStart(), request.scheduledEnd());
+        history.save(new IrrigationPlanHistory(UUID.randomUUID(), plan.getId(), userToken.getSubject(),
+                current.name(), current.name(), userToken.getSubject(), request.reason(), Instant.now()));
+        return response(plan);
+    }
+
+    @Transactional
+    public IrrigationPlanResponse postpone(UUID planId, UpdatePlanScheduleRequest request, Jwt userToken) {
+        IrrigationPlan plan = ownedPlan(planId, userToken);
+        ensureNoExecution(plan);
+        validateRequiredSlot(request.scheduledStart(), request.scheduledEnd());
+        PlanStatus previous = plan.getStatus();
+        plan.postpone(request.scheduledStart(), request.scheduledEnd(), userToken.getSubject(), request.reason());
+        history.save(new IrrigationPlanHistory(UUID.randomUUID(), plan.getId(), userToken.getSubject(),
+                previous.name(), PlanStatus.POSTPONED.name(), userToken.getSubject(), request.reason(), Instant.now()));
+        return response(plan);
+    }
+
+    @Transactional
     public IrrigationPlanResponse reject(UUID planId, String reason, Jwt userToken) {
         IrrigationPlan plan = ownedPlan(planId, userToken);
         String owner = userToken.getSubject();
@@ -121,10 +146,7 @@ public class IrrigationPlanService {
     @Transactional
     public IrrigationPlanResponse cancel(UUID planId, String reason, Jwt userToken) {
         IrrigationPlan plan = ownedPlan(planId, userToken);
-        if (executions.existsByPlan_Id(plan.getId())) {
-            throw new IrrigationConflictException(
-                    "A plan cannot be cancelled after an irrigation execution has been recorded.");
-        }
+        ensureNoExecution(plan);
         PlanStatus previousStatus = plan.getStatus();
         plan.cancel(userToken.getSubject(), reason);
         history.save(new IrrigationPlanHistory(UUID.randomUUID(), plan.getId(), userToken.getSubject(),
@@ -133,6 +155,7 @@ public class IrrigationPlanService {
         return response(plan);
     }
 
+    @Transactional(readOnly = true)
     public Page<IrrigationPlanResponse> list(UUID parcelId, Jwt userToken, Pageable pageable) {
         parcelAuthorization.assertOwned(parcelId, userToken);
         Pageable bounded = PageRequest.of(pageable.getPageNumber(), Math.min(pageable.getPageSize(), 100),
@@ -147,6 +170,12 @@ public class IrrigationPlanService {
         return plan;
     }
 
+    private void ensureNoExecution(IrrigationPlan plan) {
+        if (executions.existsByPlan_Id(plan.getId())) {
+            throw new IrrigationConflictException("Un programme avec une exécution enregistrée ne peut plus être modifié.");
+        }
+    }
+
     private IrrigationPlanResponse response(IrrigationPlan plan) {
         return new IrrigationPlanResponse(plan.getId(), plan.getParcelId(), plan.getRecommendation().getId(),
                 plan.getRevisesPlanId(), plan.getStatus(), mapper.read(plan.getProposalJson()),
@@ -156,6 +185,12 @@ public class IrrigationPlanService {
 
     private static void validateSlot(Instant start, Instant end) {
         if ((start == null) != (end == null) || (start != null && !end.isAfter(start))) {
+            throw new IllegalArgumentException("Un créneau complet avec une fin postérieure au début est requis.");
+        }
+    }
+
+    private static void validateRequiredSlot(Instant start, Instant end) {
+        if (start == null || end == null || !end.isAfter(start)) {
             throw new IllegalArgumentException("Un créneau complet avec une fin postérieure au début est requis.");
         }
     }

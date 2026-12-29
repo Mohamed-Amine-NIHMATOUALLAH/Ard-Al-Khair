@@ -1,0 +1,10 @@
+{
+  "version": "crop-aptitude-v1",
+  "source_eau": "https://www.fao.org/4/s2022e/s2022e07.htm",
+  "cultures": [
+    {"id":"ble_tendre","nom":"Blé tendre","scientifique":"Triticum aestivum","ecocrop":2114,"temp_opt":[15,23],"temp_abs":[5,27],"ph_opt":[6,7],"ph_abs":[5.5,8.5],"cycle_jours":[90,250],"profondeur_min_cm":20,"profondeur_preferee_cm":50,"drainage":["bien_draine"],"eau_mm_cycle":[450,650]},
+    {"id":"mais_grain","nom":"Maïs grain","scientifique":"Zea mays","ecocrop":2175,"temp_opt":[18,33],"temp_abs":[10,47],"ph_opt":[5,7],"ph_abs":[4.5,8.5],"cycle_jours":[65,365],"profondeur_min_cm":20,"profondeur_preferee_cm":50,"drainage":null,"eau_mm_cycle":[500,800]},
+    {"id":"pomme_de_terre","nom":"Pomme de terre","scientifique":"Solanum tuberosum","ecocrop":1971,"temp_opt":[15,25],"temp_abs":[7,30],"ph_opt":[5,6.2],"ph_abs":[4.2,8.5],"cycle_jours":[90,160],"profondeur_min_cm":20,"profondeur_preferee_cm":50,"drainage":["bien_draine","excessif"],"eau_mm_cycle":[500,700]},
+    {"id":"tomate","nom":"Tomate","scientifique":"Solanum lycopersicum","ecocrop":1379,"temp_opt":[20,27],"temp_abs":[7,35],"ph_opt":[5.5,6.8],"ph_abs":[5,7.5],"cycle_jours":[70,150],"profondeur_min_cm":20,"profondeur_preferee_cm":20,"drainage":["bien_draine"],"eau_mm_cycle":[400,800]}
+  ]
+}

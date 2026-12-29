@@ -1,6 +1,7 @@
 package ma.ardalkhair.access.presentation.controller;
 
 import org.junit.jupiter.api.Test;
+import ma.ardalkhair.access.restcontrollers.ModificationProfilController;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;

@@ -1,6 +1,7 @@
 package ma.ardalkhair.access.domain.model;
 
 import java.time.Instant;
+import ma.ardalkhair.access.entities.AuthentificationRecente;
 
 import org.junit.jupiter.api.Test;
 

@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import ma.ardalkhair.access.exceptions.AccesCompteRefuse;
 import ma.ardalkhair.access.services.ConsultationAdministration;
+import ma.ardalkhair.access.restcontrollers.ConsultationAdministrationController;
 import ma.ardalkhair.access.entities.Droit;
 import ma.ardalkhair.access.entities.IdentiteKeycloak;
 import ma.ardalkhair.access.entities.Role;

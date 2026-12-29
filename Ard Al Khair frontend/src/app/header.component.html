@@ -23,20 +23,89 @@
               </div>
             }
           </div>
-        <ng-template #alertsContent><a routerLink="/notifications">{{ui.label('Ouvrir le centre de notifications')}}</a>@if(ui.agricultural()){<a routerLink="/alertes">{{ui.label('Consulter les alertes climatiques')}}</a>}</ng-template>
         <div class="header-command">
-          <button class="bare bell" (click)="ui.toggleMenu('alerts')" [attr.data-trigger]="'alerts'" [attr.aria-controls]="ui.menu()==='alerts'?'dashboard-account':null" [attr.aria-expanded]="ui.menu()==='alerts'" [attr.aria-label]="ui.label(ui.agricultural()?'Notifications, 3 alertes':'Notifications')">@if(ui.agricultural()){<b class="notice-count" aria-hidden="true">{{ui.noticeCount}}</b>}<img src="assets/images/dashboard/header-bell.png" alt=""></button>
+          <button class="bare bell" (click)="toggleNotifications()" data-trigger="alerts" [attr.aria-controls]="ui.menu()==='alerts'?'dashboard-account':null" [attr.aria-expanded]="ui.menu()==='alerts'"
+            [attr.aria-label]="ui.label('Notifications') + (notices.unread() === null ? '' : ', ' + notices.unread() + ' ' + ui.label('non lues'))">
+            <app-icon name="Bell"/>
+            @if(notices.unread(); as count){<b class="notice-count" aria-hidden="true">{{count}}</b>}
+          </button>
           @if(ui.menu()==='alerts'){<div class="popover account-popover command-menu alerts-menu" id="dashboard-account">
-            <ng-container [ngTemplateOutlet]="alertsContent"/>
+            <strong>{{ui.label('Notifications')}}</strong>
+            @if(notices.loginRequired()){
+              <button (click)="notices.auth.login()">{{ui.label('Se connecter')}}</button>
+            } @else if(notices.error()){
+              <p role="alert">{{ui.label(notices.error())}}</p>
+              <button (click)="notices.reload()">{{ui.label('Réessayer')}}</button>
+            } @else if(notices.unread() === null){
+              <p role="status">{{ui.label('Chargement…')}}</p>
+            } @else {
+              @if(notices.actionError()){<p role="alert">{{ui.label(notices.actionError())}}</p>}
+              <div class="notice-filters">
+                <label>Type
+                  <select [value]="notices.filterType()" (change)="notices.setFilter('type', $any($event.target).value)">
+                    <option value="">Tous</option>
+                    <option value="DIAGNOSTIC">Diagnostic</option>
+                    <option value="IRRIGATION">Irrigation</option>
+                    <option value="METEO">Météo</option>
+                    <option value="CAPTEUR">Capteurs</option>
+                    <option value="INTERVENTION">Interventions</option>
+                  </select>
+                </label>
+                <label>Statut
+                  <select [value]="notices.filterStatus()" (change)="notices.setFilter('status', $any($event.target).value)">
+                    <option value="">Tous</option>
+                    <option value="NON_LUE">Non lues</option>
+                    <option value="LUE">Lues</option>
+                    <option value="ARCHIVEE">Archivées</option>
+                  </select>
+                </label>
+              </div>
+              <button type="button" [disabled]="!notices.unread() || notices.marking()" (click)="notices.markAllRead()">Tout marquer comme lu</button>
+              <div class="notice-list">
+                @for(item of notices.items(); track item.id){
+                  <article [class.unread]="item.statut === 'NON_LUE'">
+                    <div class="notice-meta">
+                      <time [attr.datetime]="item.dateCreation">{{item.dateCreation | date:'dd/MM/yyyy HH:mm'}}</time>
+                      <small>{{ui.label(item.statut === 'NON_LUE' ? 'Non lue' : item.statut === 'LUE' ? 'Lue' : 'Archivée')}}</small>
+                    </div>
+                    <strong>{{ui.label(item.title)}}</strong>
+                    <p>{{ui.label(item.message)}}</p>
+                    <div class="notice-actions">
+                      @if(item.report; as report){
+                        <button [disabled]="opening()" (click)="openReport(report, reportDialog)">{{ui.label('Consulter le rapport')}}</button>
+                      }
+                      @if(item.diagnostic; as id){
+                        <a routerLink="/diagnostics" [queryParams]="{diagnostic:id}" (click)="ui.menu.set(null)">Consulter le diagnostic</a>
+                      }
+                      @if(item.statut === 'NON_LUE'){
+                        <button (click)="notices.markRead(item.id)">{{ui.label('Marquer comme lue')}}</button>
+                      }
+                    </div>
+                  </article>
+                } @empty {<p>{{ui.label('Aucune notification.')}}</p>}
+              </div>
+              @if(notices.total() > notices.pageSize){
+                <nav class="notice-actions" aria-label="Pages des notifications">
+                  <button type="button" [disabled]="notices.page() === 0" (click)="notices.setPage(notices.page() - 1)">Précédente</button>
+                  <small>Page {{ notices.page() + 1 }}</small>
+                  <button type="button" [disabled]="(notices.page() + 1) * notices.pageSize >= notices.total()" (click)="notices.setPage(notices.page() + 1)">Suivante</button>
+                </nav>
+              }
+            }
+            @if(ui.agricultural() && workspace.journal().length){
+              <div class="notice-list" aria-label="Activité agricole récente">
+                @for(item of workspace.journal().slice(0,5);track item.id){
+                  <article><div class="notice-meta"><time [attr.datetime]="item.occurredAt">{{item.occurredAt | date:'dd/MM/yyyy HH:mm'}}</time></div><strong>{{item.description}}</strong></article>
+                }
+              </div>
+            }
+            <a routerLink="/notifications">{{ui.label('Ouvrir le centre de notifications')}}</a>
           </div>}
         </div>
-        <ng-template #helpContent><span>{{ui.label('Données de démonstration.')}}</span>@if(ui.agricultural()){<a routerLink="/sources">{{ui.label('Consulter les sources')}}</a>}@else{<a routerLink="/aide">{{ui.label('Aide')}}</a>}</ng-template>
-        <div class="header-command">
-          <button class="bare" (click)="ui.toggleMenu('help')" [attr.data-trigger]="'help'" [attr.aria-controls]="ui.menu()==='help'?'dashboard-account':null" [attr.aria-expanded]="ui.menu()==='help'" [attr.aria-label]="ui.label('Aide')"><img width="32" src="assets/images/dashboard/header-help.png" alt=""></button>
-          @if(ui.menu()==='help'){<div class="popover account-popover command-menu help-menu" id="dashboard-account">
-            <ng-container [ngTemplateOutlet]="helpContent"/>
-          </div>}
-        </div>
+        <dialog #reportDialog class="report-preview" (close)="closeReport()" [attr.aria-label]="ui.label('Rapport PDF')">
+          <form method="dialog"><strong>{{ui.label('Rapport PDF')}}</strong><button>{{ui.label('Fermer')}}</button></form>
+          @if(preview(); as url){<iframe [title]="ui.label('Rapport PDF')" [src]="url"></iframe>}
+        </dialog>
         <button class="profile bare" (click)="ui.toggleMenu('profile')" [attr.data-trigger]="'profile'" [attr.aria-controls]="ui.menu()==='profile'?'dashboard-account':null" [attr.aria-expanded]="ui.menu()==='profile'" [attr.aria-label]="ui.label('Profil')+' · '+ui.account.profile().name">
             <img class="avatar" [src]="ui.avatar()" (error)="ui.failedPhoto.set(ui.account.profile().photoUrl)" alt="">
             <span><b dir="auto">{{ui.account.profile().name}}</b><small>{{ui.label(ui.account.profile().roleLabel)}}</small></span>
@@ -54,11 +123,9 @@
                       }
                     </div>
                   }
-                  @for(action of ui.accountActions;track action.key){
-                    <button class="personal-action" [class.sign-out]="action.key==='logout'" (click)="ui.openPanel(action.key)">
-                      <app-icon [name]="action.icon"/>{{ui.label(action.label)}}
-                    </button>
-                  }
+                  <button class="personal-action sign-out" (click)="ui.openPanel('logout')">
+                    <app-icon name="LogOut"/>{{ui.label('Se déconnecter')}}
+                  </button>
           </div>
         }
       </div>

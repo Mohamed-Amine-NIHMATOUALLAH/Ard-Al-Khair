@@ -57,7 +57,11 @@ public class KeycloakIdentitesAdapter implements IdentitesKeycloak {
             var subject = location.substring(location.lastIndexOf('/') + 1);
             var user = user(subject);
             user.roles().realmLevel().add(List.of(roleRepresentation(role)));
-            user.executeActionsEmail(List.of("VERIFY_EMAIL", "UPDATE_PASSWORD"));
+            try {
+                user.executeActionsEmail(List.of("VERIFY_EMAIL", "UPDATE_PASSWORD"));
+            } catch (Exception ignored) {
+                // SMTP local optionnel : le compte est déjà créé dans Keycloak.
+            }
             return new IdentiteKeycloak(issuer, subject);
         }
     }

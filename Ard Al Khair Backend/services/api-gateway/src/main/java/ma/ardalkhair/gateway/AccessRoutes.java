@@ -2,6 +2,7 @@ package ma.ardalkhair.gateway;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
@@ -10,7 +11,6 @@ import org.springframework.http.HttpMethod;
 
 @Configuration(proxyBeanMethods = false)
 class AccessRoutes {
-    private static final String ACCESS_SERVICE = "lb://access-service";
     private static final String ACCOUNTS = "/api/v1/accounts";
     private static final String ME = ACCOUNTS + "/me";
 
@@ -34,10 +34,11 @@ class AccessRoutes {
     );
 
     @Bean
-    RouteLocator accessRouteLocator(RouteLocatorBuilder builder) {
+    RouteLocator accessRouteLocator(RouteLocatorBuilder builder,
+            @Value("${GATEWAY_ACCESS_URI:lb://access-service}") String accessUri) {
         var routes = builder.routes();
         ROUTES.forEach(route -> routes.route(route.id(),
-                predicate -> predicate.path(false, route.paths()).and().method(route.method()).uri(ACCESS_SERVICE)));
+                predicate -> predicate.path(false, route.paths()).and().method(route.method()).uri(accessUri)));
         return routes.build();
     }
 

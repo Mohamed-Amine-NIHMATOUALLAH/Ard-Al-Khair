@@ -11,6 +11,8 @@ import ma.ardalkhair.access.entities.Role;
 import ma.ardalkhair.access.entities.StatutCompte;
 import ma.ardalkhair.access.entities.OutboxOperationEntity;
 import ma.ardalkhair.access.entities.CompteEntity;
+import ma.ardalkhair.access.repositories.CompteRepository;
+import ma.ardalkhair.access.repositories.OutboxOperationRepository;
 import ma.ardalkhair.access.schedulers.ReconciliationWorker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

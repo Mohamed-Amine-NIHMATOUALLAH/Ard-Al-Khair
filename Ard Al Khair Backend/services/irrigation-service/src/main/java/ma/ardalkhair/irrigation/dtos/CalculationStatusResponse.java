@@ -21,4 +21,8 @@ public record CalculationStatusResponse(
         Instant createdAt,
         Instant expiresAt,
         Instant completedAt,
-        JsonNode result) { }
+        JsonNode result,
+        String reviewEmail,
+        String humanDecision,
+        String humanNote,
+        Instant reviewedAt) { }

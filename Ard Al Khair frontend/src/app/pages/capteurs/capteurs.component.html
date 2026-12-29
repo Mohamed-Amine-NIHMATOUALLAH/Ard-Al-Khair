@@ -1,17 +1,123 @@
-<app-screen #ui columnsLayout="1.5fr 1fr 1fr" areasLayout="'kpis kpis kpis' 'chart chart sensor' 'map list list'">
-  @if (ui.panels.includes(ui.screen.panels[0])) {
-    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[0], area: 'kpis' }"/>
+<main class="sensor-page">
+  <header class="sensor-hero">
+    <div>
+      <p class="eyebrow">Réseau de terrain</p>
+      <h1>Capteurs</h1>
+      <p>Suivez les appareils enregistrés sur vos parcelles et leurs mesures réellement reçues.</p>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="secondary" (click)="toggleDemo()">
+        {{ demoMode() ? 'Quitter la démonstration' : 'Voir une démonstration' }}
+      </button>
+      <button type="button" class="secondary" (click)="refresh()" [disabled]="loading()">Actualiser</button>
+    </div>
+  </header>
+
+  @if (demoMode()) {
+    <section class="demo-banner" aria-label="Mode démonstration">
+      <strong>Mode démonstration — données simulées</strong>
+      <p>Ce scénario illustre un capteur d’humidité à 42 %. Il n’est ni connecté, ni enregistré, ni utilisé par le moteur d’irrigation.</p>
+      <div class="demo-gauge"><span style="width:42%"></span></div>
+      <small>Humidité simulée : 42 %</small>
+    </section>
+  } @else {
+    @if (error()) { <p class="message error" role="alert">{{ error() }}</p> }
+    @if (notice()) { <p class="message success" role="status">{{ notice() }}</p> }
+
+    <div class="sensor-grid">
+      <section class="panel sensor-list">
+        <div class="panel-heading">
+          <div><p class="eyebrow">Inventaire réel</p><h2>Appareils enregistrés</h2></div>
+          <strong class="count">{{ sensors().length }}</strong>
+        </div>
+        @if (loading()) {
+          <p class="empty">Chargement des capteurs…</p>
+        } @else if (!sensors().length) {
+          <p class="empty">Aucun capteur connecté. Vous pouvez consulter le scénario simulé avec le bouton « Voir une démonstration ».</p>
+        } @else {
+          <div class="sensor-items">
+            @for (sensor of sensors(); track sensor.id) {
+              <article class="sensor-item" [class.selected]="selectedId() === sensor.id">
+                <button type="button" class="sensor-select" (click)="select(sensor)"
+                  [attr.aria-label]="'Voir les mesures de ' + sensor.nom">
+                  <span class="sensor-dot" [class.muted]="!sensor.actif"></span>
+                  <span class="sensor-copy"><strong>{{ sensor.nom }}</strong><small>{{ parcelName(sensor.parcelleId) }} · {{ sensor.type }} · {{ sensor.unite }}</small></span>
+                  <span class="sensor-status">{{ status(sensor) }}</span>
+                </button>
+                <div class="item-actions">
+                  <button type="button" (click)="beginEdit(sensor)">Modifier</button>
+                  <button type="button" class="danger" (click)="remove(sensor)">Supprimer</button>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+
+      @if (editingId()) {
+      <section class="panel sensor-form">
+        <div class="panel-heading"><div><p class="eyebrow">Configuration</p><h2>Modifier le capteur</h2></div></div>
+        <p class="form-note">L’enregistrement d’un appareil ne prouve pas sa connexion physique. Seules les mesures reçues apparaissent dans l’historique.</p>
+        <form (ngSubmit)="save()" #sensorForm="ngForm">
+          <label>Parcelle
+            <select name="parcelleId" [(ngModel)]="form.parcelleId" required [disabled]="!!editingId()">
+              <option value="">Choisir une parcelle</option>
+              @for (parcel of parcels(); track parcel.id) { <option [value]="parcel.id">{{ parcel.nom }}</option> }
+            </select>
+          </label>
+          <label>Nom de l’appareil
+            <input name="nom" type="text" maxlength="120" [(ngModel)]="form.nom" required placeholder="Ex. Sonde nord" />
+          </label>
+          <div class="form-row">
+            <label>Type
+              <select name="type" [(ngModel)]="form.type" (ngModelChange)="onTypeChange()" required>
+                <option value="SOIL_MOISTURE">Humidité racinaire</option>
+                <option value="TEMPERATURE">Température</option>
+                <option value="AIR_HUMIDITY">Humidité de l’air</option>
+                <option value="OTHER">Autre</option>
+              </select>
+            </label>
+            <label>Unité
+              <input name="unite" type="text" maxlength="20" [(ngModel)]="form.unite" required placeholder="%, °C…" />
+            </label>
+          </div>
+          <p class="form-note">Pour l’irrigation, seules les mesures d’humidité racinaire en m3/m3, valides et récentes, sont prises en compte. Aucun résultat n’est fabriqué à partir du mode démonstration.</p>
+          @if (editingId()) {
+            <label class="checkbox"><input name="actif" type="checkbox" [(ngModel)]="form.actif" /> Capteur activé</label>
+            <p class="form-note">Pour changer de parcelle ou désassocier ce capteur, utilisez la section « Historique des mesures » après l’avoir sélectionné.</p>
+          }
+          <div class="form-actions">
+            @if (editingId()) { <button type="button" class="secondary" (click)="beginCreate()">Annuler</button> }
+            <button type="submit" [disabled]="saving() || sensorForm.invalid || !parcels().length">
+              {{ saving() ? 'Enregistrement…' : 'Enregistrer les modifications' }}
+            </button>
+          </div>
+        </form>
+      </section>
+      }
+    </div>
+
+    <section class="panel measurement-panel">
+      <div class="panel-heading"><div><p class="eyebrow">Télémétrie reçue</p><h2>Historique des mesures</h2></div></div>
+      @if (selected(); as sensor) {
+        <p class="form-note">{{ sensor.nom }} · {{ parcelName(sensor.parcelleId) }}. Dernière mesure enregistrée :
+          {{ latest(sensor)?.mesureeLe ? (latest(sensor)!.mesureeLe | date:'medium') : 'aucune' }}.</p>
+        <div class="association-row">
+          <label for="sensor-association">Parcelle associée</label>
+          <select id="sensor-association" [(ngModel)]="associationParcelId">
+            <option value="">Aucune parcelle</option>
+            @for (parcel of parcels(); track parcel.id) { <option [value]="parcel.id">{{ parcel.nom }}</option> }
+          </select>
+          <button type="button" (click)="saveAssociation(sensor)" [disabled]="associationParcelId === (sensor.parcelleId ?? '')">Enregistrer l’association</button>
+        </div>
+        @if (measurements()[sensor.id]?.length) {
+          <div class="measurement-list">
+            @for (measurement of measurements()[sensor.id]; track measurement.id) {
+              <div><time>{{ measurement.mesureeLe | date:'short' }}</time><strong>{{ measurement.valeur }} {{ sensor.unite }}</strong></div>
+            }
+          </div>
+        } @else { <p class="empty">Aucune mesure reçue pour cet appareil.</p> }
+      } @else { <p class="empty">Sélectionnez un capteur pour consulter ses mesures.</p> }
+    </section>
   }
-  @if (ui.panels.includes(ui.screen.panels[1])) {
-    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[1], area: 'chart' }"/>
-  }
-  @if (ui.panels.includes(ui.screen.panels[2])) {
-    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[2], area: 'sensor' }"/>
-  }
-  @if (ui.panels.includes(ui.screen.panels[3])) {
-    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[3], area: 'map' }"/>
-  }
-  @if (ui.panels.includes(ui.screen.panels[4])) {
-    <ng-container [ngTemplateOutlet]="ui.card" [ngTemplateOutletContext]="{ $implicit: ui.screen.panels[4], area: 'list' }"/>
-  }
-</app-screen>
+</main>

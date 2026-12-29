@@ -1,0 +1,16 @@
+{
+  "mode": "supervised",
+  "autonomous_diagnosis": false,
+  "automatic_treatment_recommendation": false,
+  "human_review_required": true,
+  "field_confidence_calibrated": false,
+  "abstention_threshold": null,
+  "allow_confirmed_healthy_status": false,
+  "allow_confirmed_disease_status": false,
+  "prediction_status": "hypothese_non_confirmee",
+  "experimental_models_enabled": false,
+  "store_uploaded_images": false,
+  "send_images_to_external_services": false,
+  "irrigation_interaction_enabled": false,
+  "message_fr": "Résultat indicatif généré par intelligence artificielle. Une vérification humaine est nécessaire avant toute décision agricole."
+}

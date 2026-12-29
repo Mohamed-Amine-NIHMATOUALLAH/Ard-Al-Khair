@@ -6,9 +6,12 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
@@ -29,8 +32,15 @@ import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 
 @Configuration(proxyBeanMethods = false)
 class GatewaySecurity {
+    private static final Logger log = LoggerFactory.getLogger(GatewaySecurity.class);
+
     @Bean
-    SecurityWebFilterChain gatewaySecurityChain(ServerHttpSecurity http, CorsConfigurationSource origins) {
+    @Order(2)
+    SecurityWebFilterChain gatewaySecurityChain(
+            ServerHttpSecurity http,
+            CorsConfigurationSource origins,
+            @Value("${gateway.local-auth-bypass:false}") boolean localAuthBypass) {
+        log.info("🔓 Gateway Security Configuration - localAuthBypass: {}", localAuthBypass);
         return http
                 .securityContextRepository(NoOpServerSecurityContextRepository.getInstance())
                 .requestCache(ServerHttpSecurity.RequestCacheSpec::disable)
@@ -38,13 +48,20 @@ class GatewaySecurity {
                 .cors(cors -> cors.configurationSource(origins))
                 .authorizeExchange(exchange -> {
                     exchange.pathMatchers(HttpMethod.GET, "/actuator/health").permitAll();
-                    AccessRoutes.ROUTES.forEach(route -> exchange.pathMatchers(route.method(), route.paths())
-                            .authenticated());
-                    exchange.pathMatchers("/actuator/**", "/eureka/**", "/internal/**", "/v3/api-docs/**",
-                            "/swagger-ui/**", "/swagger-ui.html").denyAll();
-                    // Only the route predicates above can forward requests to Access Service.
-                    exchange.pathMatchers("/api/v1/**").authenticated();
-                    exchange.anyExchange().denyAll();
+                    if (localAuthBypass) {
+                        // Mode bypass : toutes les routes sont accessibles
+                        exchange.anyExchange().permitAll();
+                    } else {
+                        AccessRoutes.ROUTES.forEach(route -> exchange.pathMatchers(route.method(), route.paths())
+                                .authenticated());
+                        DomainRoutes.ROUTES.forEach(route -> exchange.pathMatchers(route.method(), route.paths())
+                                .authenticated());
+                        exchange.pathMatchers("/actuator/**", "/eureka/**", "/internal/**", "/v3/api-docs/**",
+                                "/swagger-ui/**", "/swagger-ui.html").denyAll();
+                        // Only the route predicates above can forward requests to Access Service.
+                        exchange.pathMatchers("/api/v1/**").authenticated();
+                        exchange.anyExchange().denyAll();
+                    }
                 })
                 .oauth2ResourceServer(resourceServer -> resourceServer.jwt(Customizer.withDefaults()))
                 .build();
@@ -69,13 +86,14 @@ class GatewaySecurity {
         var configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(Arrays.stream(origins.split(","))
                 .map(String::trim).filter(origin -> !origin.isEmpty()).map(GatewaySecurity::validateOrigin).toList());
-        configuration.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE,
                 "X-Correlation-ID"));
         configuration.setExposedHeaders(List.of("X-Correlation-ID", HttpHeaders.RETRY_AFTER));
         configuration.setMaxAge(600L);
         var source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/v1/**", configuration);
+        source.registerCorsConfiguration("/api/history/**", configuration);
         return source;
     }
 

@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 import json
 import logging
-from math import isfinite
+from math import isfinite, pi, sin
 import os
 from pathlib import Path
 from threading import Thread
@@ -88,7 +88,7 @@ class DashboardResponse(BaseModel):
     parcel_context: dict[str, Any] | None = None
     current_conditions: dict[str, Any] | None = None
     soil_moisture_history: list[dict[str, Any]] = Field(default_factory=list)
-    soil_moisture_forecast: list[dict[str, Any]] = Field(default_factory=list)
+    soil_moisture_forecast: list[dict[str, Any]] | dict[str, Any] = Field(default_factory=list)
     evapotranspiration_series: list[dict[str, Any]] = Field(default_factory=list)
     precipitation_series: list[dict[str, Any]] = Field(default_factory=list)
     water_needs_series: list[dict[str, Any]] = Field(default_factory=list)
@@ -355,8 +355,18 @@ def _operational_abstention(
             irrigation_history=request["irrigation_history"],
             irrigation_history_verified=body.irrigation_history_verified,
         )
-        reason_codes.extend(assembly["readiness"]["abstention_reasons"])
-        explanations = assembly["readiness"]["explanation_fr"] + explanations
+        if section == "soil_moisture_forecast":
+            regional_codes = assembly["regional_history_quality"]["reason_codes"]
+            reason_codes = list(regional_codes)
+            explanations = [
+                message for code, message in zip(
+                    assembly["readiness"]["abstention_reasons"],
+                    assembly["readiness"]["explanation_fr"],
+                ) if code in regional_codes
+            ] + ["Prévision indisponible tant que l’historique régional qualifié de cette parcelle manque."]
+        else:
+            reason_codes.extend(assembly["readiness"]["abstention_reasons"])
+            explanations = assembly["readiness"]["explanation_fr"] + explanations
     additional_sections = {}
     if request is not None:
         additional_sections["soil_moisture_history"] = _soil_moisture_history(
@@ -648,7 +658,10 @@ def data_status() -> dict[str, Any]:
         "readiness": _operational_status(),
         "sources": report["sources"],
         "evidence_as_of_utc": report["evidence_as_of_utc"],
-        "message_fr": "Les données affichées sont l’état qualifié documenté; aucune collecte n’est déclenchée par cet endpoint.",
+        "message_fr": (
+            "Cet état décrit le cache global documenté à la date indiquée, pas les entrées d’une parcelle. "
+            "Aucune collecte n’est déclenchée par cet endpoint."
+        ),
     }
 
 
@@ -661,8 +674,20 @@ def data_status() -> dict[str, Any]:
 def forecast(body: CalculationInput) -> dict[str, Any]:
     request = _validate_input(body)
     context = request["context"]
+    quality = None
     if _is_operational(request):
-        return _operational_abstention("soil_moisture_forecast", context["mode"], body, request)
+        quality = assemble_a07_calculation_request(
+            context=context,
+            agronomy=request["agronomy"],
+            regional_history=request["soil_moisture"],
+            regional_history_contract=body.regional_history_contract,
+            field_rootzone_measurement=body.field_rootzone_measurement,
+            weather_records=request["weather"],
+            irrigation_history=request["irrigation_history"],
+            irrigation_history_verified=body.irrigation_history_verified,
+        )
+        if not quality["readiness"]["regional_forecast_ready"]:
+            return _operational_abstention("soil_moisture_forecast", context["mode"], body, request)
     snapshot = _snapshot(body, request)
     history = _soil_moisture_history(request["soil_moisture"])
     trace = _soil_moisture_trace(request, body.metadata)
@@ -673,7 +698,14 @@ def forecast(body: CalculationInput) -> dict[str, Any]:
             metadata=_model_metadata(context["mode"], body.metadata.get("synthetic") is True),
             soil_moisture_history=history,
             irrigation_threshold=threshold,
-            data_quality=trace,
+            data_quality={
+                **trace,
+                "regional_forecast_ready": True,
+                "operational_inputs_ready": (
+                    quality["readiness"]["operational_recommendation_ready"]
+                    if _is_operational(request) else None
+                ),
+            },
             soil_moisture_forecast=[],
             warnings=result["explanation_fr"],
             limitations=[result["reason_code"]],
@@ -682,7 +714,14 @@ def forecast(body: CalculationInput) -> dict[str, Any]:
         metadata=_model_metadata(context["mode"], body.metadata.get("synthetic") is True),
         soil_moisture_history=history,
         irrigation_threshold=threshold,
-        data_quality=trace,
+        data_quality={
+            **trace,
+            "regional_forecast_ready": True,
+            "operational_inputs_ready": (
+                quality["readiness"]["operational_recommendation_ready"]
+                if _is_operational(request) else None
+            ),
+        },
         soil_moisture_forecast=result["forecast"],
         model_information={
             key: result[key] for key in (
@@ -743,8 +782,23 @@ def water_needs(body: CalculationInput) -> dict[str, Any]:
 def recommendation(body: CalculationInput) -> dict[str, Any]:
     request = _validate_input(body)
     context = request["context"]
-    if _is_operational(request):
-        return _operational_abstention("recommendation", context["mode"], body, request)
+    operational = _is_operational(request)
+    quality = None
+    if operational:
+        if body.metadata.get("synthetic") is True:
+            return _operational_abstention("recommendation", context["mode"], body, request)
+        quality = assemble_a07_calculation_request(
+            context=context,
+            agronomy=request["agronomy"],
+            regional_history=request["soil_moisture"],
+            regional_history_contract=body.regional_history_contract,
+            field_rootzone_measurement=body.field_rootzone_measurement,
+            weather_records=request["weather"],
+            irrigation_history=request["irrigation_history"],
+            irrigation_history_verified=body.irrigation_history_verified,
+        )
+        if not quality["readiness"]["operational_recommendation_ready"]:
+            return _operational_abstention("recommendation", context["mode"], body, request)
     synthetic = body.metadata.get("synthetic") is True
     snapshot = _jsonable_snapshot(body, request)
     forecast_result = body.forecast
@@ -758,8 +812,25 @@ def recommendation(body: CalculationInput) -> dict[str, Any]:
         snapshot,
         mode=context["mode"],
         forecast=forecast_result,
-        data_quality={"status": "synthetic"} if synthetic else {},
+        data_quality=(
+            {
+                "status": "qualified",
+                "field_rootzone_status": quality["field_rootzone_status"],
+                "field_measurement_scope": "parcel",
+                "weather_status": quality["weather_quality"]["status"],
+                "freshness_status": "qualified",
+            } if operational and quality else
+            {"status": "synthetic"} if synthetic else {}
+        ),
     )
+    if operational and result.get("confidence_status") == "ABSTAINED":
+        return _abstention(
+            "recommendation",
+            result.get("reason_codes", ["operational_inputs_not_qualified"]),
+            result.get("explanation_fr", ["Le calcul opérationnel ne dispose pas des données requises."]),
+            mode=context["mode"],
+            additional_sections={"soil_moisture_history": _soil_moisture_history(request["soil_moisture"])},
+        )
     return dashboard_contract(
         metadata=_model_metadata(context["mode"], synthetic),
         soil_moisture_history=_soil_moisture_history(request["soil_moisture"]),
@@ -854,3 +925,39 @@ def scenarios(body: ScenariosInput) -> dict[str, Any]:
         irrigation_threshold=_irrigation_threshold_payload({}, snapshot),
         scenario_comparison=result,
     )
+
+
+@app.get(
+    "/irrigation/demo/{operation}",
+    response_model=DashboardResponse,
+    tags=["demonstration"],
+)
+def demonstration(operation: Literal["forecast", "recommendation", "schedule"]) -> dict[str, Any]:
+    """Run the bundled synthetic scenario without changing operational inputs."""
+    fixture = PROJECT_ROOT / "examples" / "api" / f"{operation}.request.json"
+    with fixture.open(encoding="utf-8") as source:
+        payload = json.load(source)
+    if operation == "forecast":
+        for index, observation in enumerate(payload["calculation_request"]["soil_moisture"]):
+            observation["soil_moisture_rootzone_m3_m3"] = round(
+                0.21 + 0.035 * sin(2 * pi * index / 90)
+                + 0.008 * sin(2 * pi * index / 17), 6
+            )
+            observation["source"] = "synthetic_demonstration"
+            observation["quality"] = "synthetic_not_operational"
+            observation["provenance"] = "Generated teaching series; not a NASA observation."
+    if operation == "schedule":
+        result = schedule(ScheduleInput.model_validate(payload))
+    else:
+        calculation = CalculationInput.model_validate(payload)
+        if calculation.metadata.get("synthetic") is not True:
+            raise ValueError("The demonstration fixture must be synthetic.")
+        result = forecast(calculation) if operation == "forecast" else recommendation(calculation)
+    result["metadata"] = {
+        **result["metadata"],
+        "demonstration": True,
+        "scenario_date": "2026-07-01",
+        "operationally_validated": False,
+        "automatic_actuation_authorized": False,
+    }
+    return result

@@ -1,0 +1,19 @@
+server.port: ${SERVER_PORT:8088}
+spring:
+  application.name: history-service
+  datasource:
+    url: ${HISTORY_DB_URL:jdbc:postgresql://localhost:5432/ard_history_db}
+    username: ${HISTORY_DB_USER:ard_history_user}
+    password: ${HISTORY_DB_PASSWORD:}
+  flyway.enabled: true
+  jpa.hibernate.ddl-auto: validate
+  security.oauth2.resourceserver.jwt:
+    issuer-uri: ${HISTORY_OIDC_ISSUER:http://localhost:9090/realms/ard-al-khair}
+    jwk-set-uri: ${HISTORY_OIDC_JWKS:http://localhost:9090/realms/ard-al-khair/protocol/openid-connect/certs}
+  rabbitmq.host: ${RABBITMQ_HOST:localhost}
+  rabbitmq.username: ${RABBITMQ_USERNAME:guest}
+  rabbitmq.password: ${RABBITMQ_PASSWORD:guest}
+  rabbitmq.virtual-host: ${RABBITMQ_VHOST:/}
+history.local-subject: ${HISTORY_LOCAL_SUBJECT:00000000-0000-0000-0000-000000000001}
+management.endpoints.web.exposure.include: health,prometheus,info
+eureka.client.service-url.defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}

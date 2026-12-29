@@ -1,0 +1,14 @@
+{
+  "default_model": "V7.6-E3",
+  "models": {
+    "V7.6-E3": {
+      "path": "experimental/v76-e3/model.keras",
+      "metadata": "experimental/v76-e3/metadata.json",
+      "sha256": "a0ac70a0bbdd8fc90407e5db8ba9ef9ed40538e34afe6be52f861b813dacea71",
+      "role": "academic_default",
+      "classes": 38,
+      "cultures": 14,
+      "experimental": true
+    }
+  }
+}

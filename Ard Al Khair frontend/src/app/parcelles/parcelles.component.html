@@ -1,3 +1,4 @@
+@if(preview){
 <section data-page="parcelles">
   <nav [attr.aria-label]="'Fil d’Ariane' | localize"><a routerLink="/tableau-de-bord" [attr.aria-label]="'Tableau de bord' | localize"><app-icon name="House"/></a> › <a routerLink="/exploitations">{{ 'Exploitations & Parcelles' | localize }}</a> › <strong>{{ 'Cartographie des parcelles' | localize }}</strong></nav>
   <header><img [src]="assets+'pin.png'" alt=""><div><h1>{{ 'Cartographie des parcelles' | localize }}</h1><p>{{ 'Visualisez, analysez et gérez géographiquement vos parcelles' | localize }}</p></div></header>
@@ -36,3 +37,6 @@
   </article></div>
   }@else{<div class="list"><table><thead><tr>@for(h of ['Code','Superficie','Culture','État','Action'];track h){<th>{{ (h) | localize }}</th>}</tr></thead><tbody>@for(p of rows;track p.code){<tr><td>{{ (p.code) | localize }}</td><td>{{ (p.hectares.toFixed(1)) | localize }} {{ 'ha' | localize }}</td><td>{{ (p.crop) | localize }}</td><td>{{ (p.state) | localize }}</td><td><button class="small-button" [attr.aria-label]="('Sélectionner '+p.code) | localize" (click)="select(p.code)">{{ 'Voir sur la carte' | localize }}</button></td></tr>}@empty{<tr><td colspan="5">{{ 'Aucune parcelle pour ces filtres.' | localize }}</td></tr>}</tbody></table></div>}
 </section>
+} @else {
+  <app-parcel-directory/>
+}
