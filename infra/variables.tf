@@ -1,3 +1,4 @@
+# Environnement cible avec validation stricte (dev, recette ou prod)
 variable "environnement" {
   description = "Nom de l'environnement (dev, recette, prod)"
   type        = string

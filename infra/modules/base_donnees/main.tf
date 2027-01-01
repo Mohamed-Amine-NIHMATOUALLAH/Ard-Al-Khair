@@ -1,3 +1,4 @@
+# Volume Docker persistant pour ne pas perdre les données PostgreSQL
 resource "docker_volume" "pgdata" {
   name = "${var.prefixe}-pgdata"
 }

@@ -1,3 +1,4 @@
+# Valeurs exposées après un `terraform apply` (lisibles via `terraform output`)
 output "environnement" {
   value = local.env
 }

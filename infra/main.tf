@@ -1,3 +1,4 @@
+# Variables locales : utilise le workspace Terraform actif (ou la variable environnement par défaut)
 locals {
   env     = terraform.workspace == "default" ? var.environnement : terraform.workspace
   prefixe = "${local.env}-ardalkhair"
